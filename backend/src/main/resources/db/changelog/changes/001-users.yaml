@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-users
+      author: life-dashboard
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: email, type: VARCHAR(255), constraints: { nullable: false, unique: true } }
+              - column: { name: password_hash, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: display_name, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: locale, type: VARCHAR(5), defaultValue: en, constraints: { nullable: false } }
+              - column: { name: time_zone, type: VARCHAR(50), defaultValue: Europe/Sofia, constraints: { nullable: false } }
+              - column: { name: week_start, type: VARCHAR(10), defaultValue: MONDAY, constraints: { nullable: false } }
+              - column: { name: currency, type: CHAR(3), defaultValue: EUR, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - sql:
+            sql: |
+              ALTER TABLE users ADD CONSTRAINT users_locale_check CHECK (locale IN ('en', 'bg'));
+              ALTER TABLE users ADD CONSTRAINT users_week_start_check CHECK (week_start IN ('MONDAY', 'SUNDAY'));
+              ALTER TABLE users ADD CONSTRAINT users_email_lowercase_check CHECK (email = lower(email));
+        - createTable:
+            tableName: user_settings
+            columns:
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    foreignKeyName: fk_user_settings_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: stretching_intro, type: TEXT }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
