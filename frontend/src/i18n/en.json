@@ -1,10 +1,95 @@
 {
   "app": { "name": "Life Dashboard" },
-  "common": { "loading": "Loading…", "error": "Something went wrong" },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "saved": "Saved",
+    "comingSoon": "This section is coming soon."
+  },
   "auth": {
     "login": "Log in",
     "email": "Email",
     "password": "Password",
-    "invalid": "Invalid email or password"
-  }
+    "confirmPassword": "Repeat password",
+    "displayName": "Display name",
+    "createAccount": "Create account",
+    "backToLogin": "Back to log in"
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Enter a valid email address",
+    "passwordMin": "Password must be at least 10 characters",
+    "passwordMax": "Password must be at most 72 characters",
+    "passwordMismatch": "Passwords do not match"
+  },
+  "errors": {
+    "unexpected": "Something went wrong. Please try again.",
+    "INVALID_CREDENTIALS": "Invalid email or password",
+    "TOO_MANY_ATTEMPTS": "Too many failed attempts. Try again in 15 minutes.",
+    "EMAIL_TAKEN": "This email is already registered",
+    "CURRENT_PASSWORD_INVALID": "Current password is wrong",
+    "TIME_ZONE_INVALID": "Unknown time zone",
+    "VALIDATION_FAILED": "Please check the highlighted fields",
+    "UNAUTHENTICATED": "Please log in again",
+    "ACCESS_DENIED": "You are not allowed to do this",
+    "CONFLICT": "This was changed elsewhere. Reload and try again."
+  },
+  "layout": {
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation",
+    "language": "Language"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "settings": "Settings",
+    "logout": "Log out",
+    "groups": {
+      "lifestyle": "Lifestyle",
+      "fitness": "Fitness",
+      "health": "Health",
+      "finances": "Finances",
+      "learning": "Learning",
+      "other": "Other",
+      "challenges": "Challenges"
+    },
+    "vision": "Vision of myself",
+    "goals": "Goals",
+    "planner": "Weekly planner",
+    "habits": "Habit tracker",
+    "fitnessPlanner": "Fitness planner",
+    "stretching": "Stretching",
+    "meals": "Meal planner",
+    "books": "Book tracker",
+    "finance": "Finance",
+    "travel": "Travel planner",
+    "events": "Events",
+    "documents": "Document hub",
+    "projects": "Projects",
+    "stylist": "Stylist",
+    "house": "House",
+    "challenges": "Challenges",
+    "checklists": "Checklists"
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    }
+  },
+  "settings": {
+    "profile": "Profile",
+    "preferences": "Preferences",
+    "language": "Language",
+    "timeZone": "Time zone",
+    "weekStart": "Week starts on",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "currency": "Currency",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password"
+  },
+  "notFound": { "title": "Page not found", "back": "Back to the dashboard" }
 }

@@ -1,11 +1,88 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import '@/i18n'
-import App from './App'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { meApi } from '@/features/auth/api'
+import { renderWithProviders, sampleMe } from '@/test/renderApp'
+import AppLayout from './AppLayout'
+import ModuleRoute from './ModuleRoute'
+import RequireAuth from './RequireAuth'
 
-describe('App', () => {
-  it('renders the app name', () => {
-    render(<App />)
-    expect(screen.getByRole('heading', { name: 'Life Dashboard' })).toBeInTheDocument()
+afterEach(() => vi.restoreAllMocks())
+
+function setup(route: string) {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/login" element={<p>login page</p>} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<p>dashboard content</p>} />
+          <Route
+            path="/tasks"
+            element={
+              <ModuleRoute module="tasks">
+                <p>tasks content</p>
+              </ModuleRoute>
+            }
+          />
+          <Route
+            path="/books"
+            element={
+              <ModuleRoute module="books">
+                <p>books content</p>
+              </ModuleRoute>
+            }
+          />
+        </Route>
+      </Route>
+    </Routes>,
+    { route },
+  )
+}
+
+describe('route protection', () => {
+  it('redirects to /login when there is no session', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(null)
+    setup('/tasks')
+
+    expect(await screen.findByText('login page')).toBeInTheDocument()
+  })
+
+  it('renders the layout with navigation for enabled modules only', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    setup('/')
+
+    const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
+    expect(nav).toHaveTextContent('Weekly planner')
+    expect(nav).toHaveTextContent('Habit tracker')
+    expect(nav).not.toHaveTextContent('Book tracker')
+    expect(nav).toHaveTextContent('Settings')
+  })
+
+  it('shows module content when the module is enabled', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    setup('/tasks')
+
+    expect(await screen.findByText('tasks content')).toBeInTheDocument()
+  })
+
+  it('shows not found for a module that is not enabled', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    setup('/books')
+
+    expect(await screen.findByText('Page not found')).toBeInTheDocument()
+    expect(screen.queryByText('books content')).not.toBeInTheDocument()
+  })
+
+  it('switching language saves the locale and translates the interface', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, locale: 'bg' })
+    setup('/')
+    await screen.findByRole('navigation', { name: 'Main navigation' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'bg' }))
+
+    expect(update).toHaveBeenCalledWith({ locale: 'bg' })
+    expect(await screen.findByText('Седмичен планер')).toBeInTheDocument()
   })
 })
