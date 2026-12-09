@@ -7,6 +7,7 @@ import RegisterPage from '@/features/auth/RegisterPage'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import SettingsPage from '@/features/settings/SettingsPage'
+import TasksPage from '@/features/tasks/TasksPage'
 import { setUnauthorizedHandler } from '@/lib/apiClient'
 import AppLayout from './AppLayout'
 import ComingSoonPage from './ComingSoonPage'
@@ -46,17 +47,27 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />
               <Route path="/settings" element={<SettingsPage />} />
-              {moduleRoutes.map((item) => (
-                <Route
-                  key={item.id}
-                  path={routePath(item)}
-                  element={
-                    <ModuleRoute module={item.module}>
-                      <ComingSoonPage />
-                    </ModuleRoute>
-                  }
-                />
-              ))}
+              <Route
+                path="/tasks"
+                element={
+                  <ModuleRoute module="tasks">
+                    <TasksPage />
+                  </ModuleRoute>
+                }
+              />
+              {moduleRoutes
+                .filter((item) => routePath(item) !== '/tasks')
+                .map((item) => (
+                  <Route
+                    key={item.id}
+                    path={routePath(item)}
+                    element={
+                      <ModuleRoute module={item.module}>
+                        <ComingSoonPage />
+                      </ModuleRoute>
+                    }
+                  />
+                ))}
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>

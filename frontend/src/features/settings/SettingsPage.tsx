@@ -9,6 +9,7 @@ import { meApi } from '@/features/auth/api'
 import type { Me } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { errorMessage } from '@/lib/errors'
+import { CategoriesSettings } from './CategoriesSettings'
 
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'BGN', 'CHF']
 
@@ -227,6 +228,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <ProfileForm me={me} />
       <PreferencesForm key={me.locale} me={me} />
+      {me.enabledModules.includes('tasks') && <CategoriesSettings />}
       <PasswordForm />
     </div>
   )

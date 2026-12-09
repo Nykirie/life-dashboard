@@ -1,10 +1,15 @@
 {
-  "app": { "name": "Life Dashboard" },
+  "app": {
+    "name": "Life Dashboard"
+  },
   "common": {
     "loading": "Loading…",
     "save": "Save",
     "saved": "Saved",
-    "comingSoon": "This section is coming soon."
+    "comingSoon": "This section is coming soon.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "auth": {
     "login": "Log in",
@@ -20,7 +25,8 @@
     "email": "Enter a valid email address",
     "passwordMin": "Password must be at least 10 characters",
     "passwordMax": "Password must be at most 72 characters",
-    "passwordMismatch": "Passwords do not match"
+    "passwordMismatch": "Passwords do not match",
+    "nonNegative": "Enter a whole number, 0 or more"
   },
   "errors": {
     "unexpected": "Something went wrong. Please try again.",
@@ -32,7 +38,39 @@
     "VALIDATION_FAILED": "Please check the highlighted fields",
     "UNAUTHENTICATED": "Please log in again",
     "ACCESS_DENIED": "You are not allowed to do this",
-    "CONFLICT": "This was changed elsewhere. Reload and try again."
+    "CONFLICT": "This was changed elsewhere. Reload and try again.",
+    "resource": {
+      "notFound": "This item no longer exists"
+    },
+    "task": {
+      "plannedDate": {
+        "required": "Choose a date"
+      },
+      "title": {
+        "required": "Enter a title"
+      },
+      "status": {
+        "required": "Choose a status"
+      },
+      "horizon": {
+        "required": "Choose when to plan it"
+      },
+      "category": {
+        "invalid": "This category is not available"
+      },
+      "range": {
+        "invalid": "Invalid date range"
+      }
+    },
+    "category": {
+      "name": {
+        "taken": "A category with this name already exists"
+      },
+      "order": {
+        "incomplete": "Reload the page and try again"
+      }
+    },
+    "BAD_REQUEST": "The request could not be understood"
   },
   "layout": {
     "openMenu": "Open menu",
@@ -91,5 +129,128 @@
     "currentPassword": "Current password",
     "newPassword": "New password"
   },
-  "notFound": { "title": "Page not found", "back": "Back to the dashboard" }
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the dashboard"
+  },
+  "categories": {
+    "system": {
+      "TRAVEL": "Travel",
+      "GOING_OUT": "Going out",
+      "TRAINING": "Training",
+      "DOCTOR": "Doctor",
+      "BEAUTY": "Beauty",
+      "ACTIVITY": "Activity",
+      "FAMILY": "Family",
+      "HOUSE": "House",
+      "EVENT": "Event",
+      "FOOD": "Food",
+      "HOUSING": "Housing",
+      "TRANSPORT": "Transport",
+      "HEALTH": "Health",
+      "ENTERTAINMENT": "Entertainment",
+      "SHOPPING": "Shopping",
+      "SUBSCRIPTIONS": "Subscriptions",
+      "OTHER": "Other",
+      "SALARY": "Salary",
+      "FREELANCE": "Freelance"
+    }
+  },
+  "categoriesSettings": {
+    "title": "Task categories",
+    "empty": "No categories yet. Add your first one below.",
+    "add": "Add category",
+    "name": "Name",
+    "color": "Color",
+    "event": "Is an event",
+    "eventBadge": "Event",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete category?",
+    "deleteBody_one": "“{{name}}” will be deleted. {{count}} task will be left without a category.",
+    "deleteBody_other": "“{{name}}” will be deleted. {{count}} tasks will be left without a category."
+  },
+  "tasks": {
+    "title": "Tasks",
+    "newTask": "New task",
+    "today": "Today",
+    "previous": "Previous period",
+    "next": "Next period",
+    "tabs": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "inbox": "Inbox"
+    },
+    "filters": {
+      "categories": "Categories",
+      "status": "Status",
+      "allStatuses": "All statuses"
+    },
+    "status": {
+      "TODO": "Not started",
+      "IN_PROGRESS": "In progress",
+      "DONE": "Done"
+    },
+    "priority": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
+    "horizon": {
+      "DAY": "Day",
+      "WEEK": "Week",
+      "MONTH": "Month",
+      "NONE": "No date"
+    },
+    "overdue": "Overdue",
+    "lastWeek": "Last week",
+    "lastMonth": "Last month",
+    "moveToToday": "Move to today",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "schedule": "Schedule",
+    "empty": {
+      "day": "Nothing planned for this day.",
+      "inbox": "Your inbox is empty. Tasks without a date land here."
+    },
+    "markDone": "Mark “{{title}}” as done",
+    "drag": "Drag “{{title}}”",
+    "addForDay": "Add a task on {{date}}",
+    "addForWeek": "Add a task for this week",
+    "addForMonth": "Add a task for this month",
+    "more": "+{{count}} more",
+    "minutes": "{{count}} min",
+    "table": {
+      "title": "All tasks this month",
+      "name": "Name",
+      "date": "Date",
+      "type": "Type",
+      "status": "Status",
+      "duration": "Estimated duration"
+    },
+    "form": {
+      "newTask": "New task",
+      "editTask": "Edit task",
+      "title": "Title",
+      "notes": "Notes (Markdown)",
+      "horizon": "Plan for",
+      "date": "Date",
+      "dateWeek": "Any day of the week",
+      "dateMonth": "Month",
+      "time": "Time",
+      "category": "Category",
+      "noCategory": "No category",
+      "status": "Status",
+      "priority": "Priority",
+      "noPriority": "No priority",
+      "estimated": "Estimated minutes",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "deleteTitle": "Delete task?",
+      "deleteBody": "“{{title}}” will be deleted permanently."
+    }
+  }
 }
