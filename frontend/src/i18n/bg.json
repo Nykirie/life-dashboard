@@ -1,10 +1,95 @@
 {
   "app": { "name": "Life Dashboard" },
-  "common": { "loading": "Зареждане…", "error": "Нещо се обърка" },
+  "common": {
+    "loading": "Зареждане…",
+    "save": "Запази",
+    "saved": "Запазено",
+    "comingSoon": "Този раздел скоро ще бъде готов."
+  },
   "auth": {
     "login": "Вход",
     "email": "Имейл",
     "password": "Парола",
-    "invalid": "Невалиден имейл или парола"
-  }
+    "confirmPassword": "Повтори паролата",
+    "displayName": "Име",
+    "createAccount": "Създай акаунт",
+    "backToLogin": "Към входа"
+  },
+  "validation": {
+    "required": "Полето е задължително",
+    "email": "Въведи валиден имейл",
+    "passwordMin": "Паролата трябва да е поне 10 символа",
+    "passwordMax": "Паролата трябва да е най-много 72 символа",
+    "passwordMismatch": "Паролите не съвпадат"
+  },
+  "errors": {
+    "unexpected": "Нещо се обърка. Опитай пак.",
+    "INVALID_CREDENTIALS": "Невалиден имейл или парола",
+    "TOO_MANY_ATTEMPTS": "Твърде много неуспешни опити. Опитай след 15 минути.",
+    "EMAIL_TAKEN": "Този имейл вече е регистриран",
+    "CURRENT_PASSWORD_INVALID": "Текущата парола е грешна",
+    "TIME_ZONE_INVALID": "Непозната часова зона",
+    "VALIDATION_FAILED": "Провери маркираните полета",
+    "UNAUTHENTICATED": "Моля, влез отново",
+    "ACCESS_DENIED": "Нямаш право да правиш това",
+    "CONFLICT": "Това е променено другаде. Презареди и опитай пак."
+  },
+  "layout": {
+    "openMenu": "Отвори менюто",
+    "closeMenu": "Затвори менюто",
+    "mainNavigation": "Основна навигация",
+    "language": "Език"
+  },
+  "nav": {
+    "dashboard": "Начало",
+    "settings": "Настройки",
+    "logout": "Изход",
+    "groups": {
+      "lifestyle": "Начин на живот",
+      "fitness": "Фитнес",
+      "health": "Здраве",
+      "finances": "Финанси",
+      "learning": "Учене",
+      "other": "Други",
+      "challenges": "Предизвикателства"
+    },
+    "vision": "Визия за мен",
+    "goals": "Цели",
+    "planner": "Седмичен планер",
+    "habits": "Навици",
+    "fitnessPlanner": "Фитнес планер",
+    "stretching": "Разтягане",
+    "meals": "Меню",
+    "books": "Книги",
+    "finance": "Финанси",
+    "travel": "Пътувания",
+    "events": "Събития",
+    "documents": "Документи",
+    "projects": "Проекти",
+    "stylist": "Стилист",
+    "house": "Дом",
+    "challenges": "Предизвикателства",
+    "checklists": "Чеклисти"
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Добро утро, {{name}}",
+      "afternoon": "Добър ден, {{name}}",
+      "evening": "Добър вечер, {{name}}"
+    }
+  },
+  "settings": {
+    "profile": "Профил",
+    "preferences": "Предпочитания",
+    "language": "Език",
+    "timeZone": "Часова зона",
+    "weekStart": "Седмицата започва от",
+    "monday": "Понеделник",
+    "sunday": "Неделя",
+    "currency": "Валута",
+    "changePassword": "Смяна на парола",
+    "currentPassword": "Текуща парола",
+    "newPassword": "Нова парола"
+  },
+  "notFound": { "title": "Страницата не е намерена", "back": "Към началото" }
 }

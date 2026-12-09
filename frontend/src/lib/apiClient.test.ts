@@ -17,11 +17,23 @@ describe('apiRequest', () => {
     expect(headers.get('X-XSRF-TOKEN')).toBe('abc123')
   })
 
-  it('calls the unauthorized handler on 401 and throws ApiError', async () => {
+  it('does not call the unauthorized handler for wrong credentials', async () => {
     const handler = vi.fn()
     setUnauthorizedHandler(handler)
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ code: 'auth.required' }), { status: 401 }),
+      new Response(JSON.stringify({ code: 'INVALID_CREDENTIALS' }), { status: 401 }),
+    )
+    await expect(apiRequest('/auth/login', { method: 'POST', body: '{}' })).rejects.toBeInstanceOf(
+      ApiError,
+    )
+    expect(handler).not.toHaveBeenCalled()
+  })
+
+  it('calls the unauthorized handler when the session is missing', async () => {
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ code: 'UNAUTHENTICATED' }), { status: 401 }),
     )
     await expect(apiRequest('/me')).rejects.toBeInstanceOf(ApiError)
     expect(handler).toHaveBeenCalled()

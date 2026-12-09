@@ -1,0 +1,100 @@
+import {
+  BookOpen,
+  CalendarDays,
+  CalendarHeart,
+  CheckCheck,
+  FileText,
+  FolderKanban,
+  Home,
+  ListChecks,
+  Plane,
+  Shirt,
+  Sparkles,
+  Target,
+  Trophy,
+  Utensils,
+  Wallet,
+  Activity,
+  Dumbbell,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+export interface NavItem {
+  id: string
+  to: string
+  icon: LucideIcon
+  /** Module key checked against `enabledModules`; the route returns 404 when it is not enabled. */
+  module: string
+}
+
+export interface NavGroup {
+  id: string
+  items: NavItem[]
+}
+
+/** Grouping and order follow SPEC 3.0. Dashboard and Settings are always available and live in the layout. */
+export const navGroups: NavGroup[] = [
+  {
+    id: 'lifestyle',
+    items: [
+      { id: 'vision', to: '/vision', icon: Sparkles, module: 'vision' },
+      { id: 'goals', to: '/goals', icon: Target, module: 'goals' },
+      { id: 'planner', to: '/tasks?view=week', icon: CalendarDays, module: 'tasks' },
+      { id: 'habits', to: '/habits', icon: CheckCheck, module: 'habits' },
+    ],
+  },
+  {
+    id: 'fitness',
+    items: [
+      { id: 'fitnessPlanner', to: '/fitness', icon: Dumbbell, module: 'fitness' },
+      { id: 'stretching', to: '/fitness/stretching', icon: Activity, module: 'fitness' },
+    ],
+  },
+  {
+    id: 'health',
+    items: [
+      { id: 'meals', to: '/meals', icon: Utensils, module: 'meals' },
+      { id: 'books', to: '/books', icon: BookOpen, module: 'books' },
+    ],
+  },
+  {
+    id: 'finances',
+    items: [
+      { id: 'finance', to: '/finance', icon: Wallet, module: 'finance' },
+      { id: 'travel', to: '/travel', icon: Plane, module: 'travel' },
+      { id: 'events', to: '/events', icon: CalendarHeart, module: 'events' },
+    ],
+  },
+  {
+    id: 'learning',
+    items: [
+      { id: 'documents', to: '/documents', icon: FileText, module: 'documents' },
+      { id: 'projects', to: '/projects', icon: FolderKanban, module: 'projects' },
+    ],
+  },
+  {
+    id: 'other',
+    items: [
+      { id: 'stylist', to: '/stylist', icon: Shirt, module: 'stylist' },
+      { id: 'house', to: '/house', icon: Home, module: 'house' },
+    ],
+  },
+  {
+    id: 'challenges',
+    items: [
+      { id: 'challenges', to: '/challenges', icon: Trophy, module: 'challenges' },
+      { id: 'checklists', to: '/checklists', icon: ListChecks, module: 'checklists' },
+    ],
+  },
+]
+
+export const routePath = (item: NavItem) => item.to.split('?')[0]
+
+export function visibleGroups(enabledModules: string[]): NavGroup[] {
+  return navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((i) => enabledModules.includes(i.module)),
+    }))
+    .filter((group) => group.items.length > 0)
+}

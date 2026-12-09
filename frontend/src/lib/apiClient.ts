@@ -42,9 +42,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   const response = await fetch(`/api/v1${path}`, { ...init, headers, credentials: 'same-origin' })
 
-  if (response.status === 401) onUnauthorized()
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}))
+    if (response.status === 401 && problem.code === 'UNAUTHENTICATED') onUnauthorized()
     throw new ApiError(
       response.status,
       problem.code ?? 'error.unexpected',
