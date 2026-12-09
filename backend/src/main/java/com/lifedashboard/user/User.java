@@ -1,0 +1,99 @@
+package com.lifedashboard.user;
+
+import com.lifedashboard.common.BaseEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import java.time.ZoneId;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Table(name = "users")
+public class User extends BaseEntity {
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    @Column(name = "display_name", nullable = false)
+    private String displayName;
+
+    @Column(nullable = false)
+    private String locale = "en";
+
+    @Column(name = "time_zone", nullable = false)
+    private String timeZone = "Europe/Sofia";
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "week_start", nullable = false)
+    private WeekStart weekStart = WeekStart.MONDAY;
+
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(nullable = false, length = 3)
+    private String currency = "EUR";
+
+    protected User() {
+    }
+
+    public User(String email, String passwordHash, String displayName) {
+        this.email = email.strip().toLowerCase();
+        this.passwordHash = passwordHash;
+        this.displayName = displayName.strip();
+    }
+
+    public void updatePreferences(String displayName, String locale, String timeZone, WeekStart weekStart,
+            String currency) {
+        if (displayName != null) {
+            this.displayName = displayName.strip();
+        }
+        if (locale != null) {
+            this.locale = locale;
+        }
+        if (timeZone != null) {
+            this.timeZone = ZoneId.of(timeZone).getId();
+        }
+        if (weekStart != null) {
+            this.weekStart = weekStart;
+        }
+        if (currency != null) {
+            this.currency = currency.toUpperCase();
+        }
+    }
+
+    public void changePasswordHash(String newHash) {
+        this.passwordHash = newHash;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public String getLocale() {
+        return locale;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public WeekStart getWeekStart() {
+        return weekStart;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+}
