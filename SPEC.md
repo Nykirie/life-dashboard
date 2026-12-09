@@ -1,0 +1,979 @@
+# SPEC.md — Life Dashboard
+
+> Спецификация за изграждане на приложението от нулата от AI агент (напр. Claude Code).
+> Източник на изискванията: Notion таблото „Life dashboard“ на собственичката.
+> Текстът е на български; всички идентификатори в кода (класове, таблици, полета, endpoints, ключове за преводи) са на английски.
+
+---
+
+## 0. Как да ползваш този документ (за агента)
+
+- Изграждай **по етапите в раздел 9**, в този ред. Не започвай следващ етап, преди текущият да покрива критериите за приемане от раздел 8.
+- Когато нещо не е описано тук, избери най-простото решение, което не нарушава правилата от раздел 5, и го запиши в `docs/DECISIONS.md` (дата, решение, причина).
+- Не добавяй функционалности от раздел 7 („Извън обхвата“).
+- Всеки модул (секция от менюто) е самостоятелен: собствен пакет в backend, собствена папка във frontend, собствени Liquibase changesets.
+
+---
+
+## 1. Цел, потребители и технологии
+
+### 1.1 Цел
+
+Лично уеб приложение тип „life dashboard“, което заменя таблото в Notion. Обединява на едно място:
+
+- задачи за деня, седмицата и месеца (agenda);
+- проследяване на навици (habit tracker) със серии (streaks) и месечна статистика;
+- цели, vision board и месечна рефлексия;
+- модули за фитнес, хранене, книги, финанси, пътувания, учене, проекти, гардероб, дом и предизвикателства (напр. „75 days challenge“).
+
+Основната разлика спрямо Notion: навиците, категориите и правилата са **данни (редове)**, а не колони. Статистиките (streaks, проценти, месечни отчети) се **изчисляват**, вместо да се поддържат ръчно в отделни таблици.
+
+### 1.2 Потребители и роли
+
+| Роля | Описание |
+|---|---|
+| `USER` | Единствената роля във v1. Вижда и променя **само своите** данни. |
+
+- Във v1 приложението се ползва от един човек (собственичката).
+- Архитектурата е **готова за много потребители**: всеки запис има `user_id`, всяка заявка се филтрира по текущия потребител.
+- Регистрацията е изключена по подразбиране (`app.registration.enabled=false`). Първият потребител се създава автоматично при стартиране от env променливи (виж BR-AUTH-2). Ако по-късно флагът се включи, приложението става многопотребителско без промени в схемата.
+- Роля `ADMIN` **не** се прави във v1.
+
+### 1.3 Среда на работа
+
+- **Етап 1:** локално на Mac (`docker compose up`), достъп през браузър на `http://localhost:8080`.
+- **По-късно:** хостнато + PWA, за да се инсталира на iPhone от Safari („Add to Home Screen“). Затова още от началото: responsive дизайн (mobile-first), вход с парола, конфигурация изцяло през env променливи.
+
+---
+
+
+### 1.4 Стек
+
+| Слой | Избор |
+|---|---|
+| Език / runtime | Java 25 |
+| Backend framework | Spring Boot 4.x (Web MVC, Data JPA, Security, Validation, Actuator) |
+| База данни | PostgreSQL 18 |
+| Миграции | Liquibase (YAML changelogs) |
+| Мапване DTO ↔ entity | MapStruct |
+| API документация | springdoc-openapi (Swagger UI на `/swagger-ui.html`) |
+| Тестове backend | JUnit 5, Mockito, Spring Boot Test, Testcontainers (PostgreSQL) |
+| Frontend | React 18 + TypeScript + Vite |
+| Рутиране | React Router |
+| Данни от сървъра | TanStack Query (кеширане, инвалидиране, optimistic updates) |
+| Форми | React Hook Form + Zod |
+| Стилове / UI | Tailwind CSS + shadcn/ui (Radix) |
+| Графики | Recharts |
+| Преводи | react-i18next (`en`, `bg`) |
+| Дати | date-fns (с локали `enUS`, `bg`) |
+| Тестове frontend | Vitest + React Testing Library; Playwright за e2e |
+| PWA (по-късен етап) | vite-plugin-pwa |
+| Контейнери | Docker, Docker Compose |
+
+### 1.5 Обосновка
+
+- **Spring Boot + PostgreSQL + Liquibase:** това е основният стек на собственичката, за да може сама да поддържа и разширява backend-а. PostgreSQL дава `date`, `numeric`, частични индекси и надеждни агрегации за статистиките.
+- **React + TypeScript:** изрично избран. Нужен е за богат интерактивен интерфейс: отметки без презареждане, календар, drag & drop, графики, PWA. TypeScript и Zod пазят договора с API-то типизиран.
+- **TanStack Query:** отметката на навик или задача трябва да е моментална (optimistic update) и да се синхронизира с dashboard-а без ръчно управление на състояние.
+- **Tailwind + shadcn/ui:** готови достъпни компоненти (dialog, drawer, dropdown, calendar) без тежка UI библиотека. Лесно се постига „Notion“ визия: спокойни бежови/кафяви тонове, много бяло пространство.
+- **Сесия с HttpOnly cookie, без JWT:** SPA-то и API-то са на един и същ origin, затова сесийната бисквитка е по-проста и по-сигурна от JWT в localStorage.
+
+### 1.6 Структура на repository-то
+
+```
+life-dashboard/
+├── SPEC.md
+├── README.md                 # как се стартира локално
+├── docs/DECISIONS.md
+├── docker-compose.yml        # db + app
+├── .env.example
+├── backend/
+│   ├── pom.xml
+│   └── src/main/java/com/lifedashboard/
+│       ├── common/           # BaseEntity, грешки, CurrentUser, Clock, пагинация
+│       ├── config/           # Security, CORS (само dev), OpenAPI, Jackson
+│       ├── auth/  user/  category/  file/
+│       ├── task/  habit/  thought/  reflection/  goal/  vision/
+│       ├── book/  fitness/  meal/  finance/  travel/
+│       ├── project/  document/  wardrobe/  challenge/  checklist/
+│       └── dashboard/        # агрегиран endpoint за началния екран
+│   └── src/main/resources/
+│       ├── application.yml
+│       └── db/changelog/
+│           ├── db.changelog-master.yaml
+│           └── changes/001-users.yaml, 002-categories.yaml, ...
+└── frontend/
+    ├── package.json
+    ├── vite.config.ts        # proxy /api → localhost:8080 в dev
+    └── src/
+        ├── app/              # router, layout, providers
+        ├── components/       # общи UI компоненти
+        ├── features/<module>/  # pages, components, api.ts, types.ts
+        ├── i18n/en.json, bg.json
+        └── lib/              # apiClient, dates, format
+```
+
+Всеки backend модул: `XxxController`, `XxxService`, `XxxRepository`, `Xxx` (entity), `dto/`, `XxxMapper`.
+
+### 1.7 Изпълнение
+
+- **Dev:** `docker compose up db`; backend с `./mvnw spring-boot:run` (порт 8080); frontend с `npm run dev` (порт 5173, proxy `/api` към 8080).
+- **„Prod“ локално и по-късно хостнато:** един Docker image. Maven build-ва frontend-а (frontend-maven-plugin) и копира `dist/` в `static/` на Spring Boot. Spring сервира SPA-то и API-то на порт 8080; всички пътища без `/api` и без файлово разширение се пренасочват към `index.html`.
+- Конфигурация само през env: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_INITIAL_USER_EMAIL`, `APP_INITIAL_USER_PASSWORD`, `APP_REGISTRATION_ENABLED`, `APP_STORAGE_PATH`, `APP_MODULES_ENABLED`.
+
+---
+
+## 2. Функционалности по приоритет
+
+Приоритети: **P0** = MVP (ползва се всеки ден), **P1** = скоро след MVP, **P2** = по-късно, **P3** = накрая.
+
+### P0 — MVP
+
+| # | Функционалност | Модул |
+|---|---|---|
+| F-01 | Вход/изход, сесия, настройки (език, часова зона, начало на седмицата, валута) | auth, user |
+| F-02 | Layout с лява навигация, групирана като в Notion; модулите, които още не са готови, са скрити | app |
+| F-03 | Начален екран (Dashboard): задачи за днес, навици за днес, мисъл за деня, мини-календар на месеца | dashboard |
+| F-04 | Задачи: създаване, редакция, изтриване, статус, категория, хоризонт (ден/седмица/месец/без дата), оценена продължителност | task |
+| F-05 | Изгледи на задачите: Днес, Седмица (колони по дни = „Weekly planner“), Месец (календар = „Monthly agenda“), Inbox (без дата) | task |
+| F-06 | Категории на задачите с цвят, предварително попълнени (Travel, Going out, Training, Doctor appointment, Beauty, Activity, Family, House, Event) | category |
+| F-07 | Навици: създаване, редакция, подреждане, архивиране; честота „всеки ден“ или „N пъти седмично“ | habit |
+| F-08 | Отмятане на навик за ден (днес и минали дни) | habit |
+| F-09 | Статистики на навиците: текуща и най-дълга серия, % за седмица/месец, месечен heatmap, седмичен изглед | habit |
+| F-10 | Мисъл за деня (една на ден) | thought |
+| F-11 | Двуезичен интерфейс (EN/BG) | i18n |
+
+### P1
+
+| # | Функционалност | Модул |
+|---|---|---|
+| F-20 | Повтарящи се задачи (напр. „масаж на 2 седмици“, „козметик всеки месец“) | task |
+| F-21 | Цели (Goals) с тагове (Fun, Improvement, Chill, Good), дата на изпълнение и снимка | goal |
+| F-22 | Vision board („Vision of myself“): секции със снимка и списък с отметки | vision |
+| F-23 | Месечна рефлексия: Highlights, Challenges, Reflection за всеки месец + обобщение на навиците | reflection |
+| F-24 | Book tracker: заглавие, автор, статус, начало/край, оценка 0–5 | book |
+| F-25 | Качване на снимки (общ файлов модул) | file |
+
+### P2
+
+| # | Функционалност | Модул |
+|---|---|---|
+| F-30 | Библиотека с упражнения (сила/стречинг/кардио) по мускулни зони, с описание и „какво прави“ | fitness |
+| F-31 | Дневник на тренировките: упражнения, серии, повторения, тежест; „копирай последната тренировка“ | fitness |
+| F-32 | Рецепти с макроси (калории, протеин, въглехидрати, мазнини, фибри), време, трудност, линк | meal |
+| F-33 | Седмично меню (Meal planner) по дни и хранения + дневни цели за макроси | meal |
+| F-34 | Финанси: приходи и разходи, категории, месечен отчет, топ 10 разхода за месеца, годишна графика | finance |
+| F-35 | Проекти с приоритет, дати и прогрес; задачи, свързани с проект | project |
+| F-36 | Document hub: Markdown бележки с категории и ниво на познание (Not familiar / Familiar / Good knowledge) | document |
+
+### P3
+
+| # | Функционалност | Модул |
+|---|---|---|
+| F-40 | Пътувания (Travel planner): дестинация, дати, бюджет, чеклист за багаж; показват се в месечния календар | travel |
+| F-41 | Events: списък с предстоящи събития (задачи от категории с флаг „събитие“) | task |
+| F-42 | Stylist: гардероб (дрехи със снимки, тип, цвят, сезон, wishlist) и комбинации (outfits) | wardrobe |
+| F-43 | House: задачи с категория House + повтарящи се домакински задачи | task |
+| F-44 | Предизвикателства (75 days challenge): правила, дневни отметки, строг режим | challenge |
+| F-45 | Чеклисти-шаблони (напр. „1 week reset“) с бутон за нулиране | checklist |
+| F-46 | PWA: manifest, икони, инсталиране на iPhone, офлайн app shell | frontend |
+
+---
+
+## 3. Екрани
+
+### 3.0 Общи елементи
+
+**Layout (всички екрани след вход):**
+
+- **Лява навигация** (на мобилно: hamburger → drawer). Групите и редът са като в Notion:
+  - *(горе)* Dashboard
+  - **Lifestyle:** Vision of myself, Goals, Weekly planner, Habit tracker
+  - **Fitness:** Fitness planner, Stretching
+  - **Health:** Meal planner, Book tracker
+  - **Finances:** Finance, Travel planner, Events
+  - **Learning:** Document hub, Projects
+  - **Other:** Stylist, House
+  - **Challenges:** Challenges, Checklists
+  - *(долу)* Settings, Logout
+- Всеки елемент има икона (lucide-react) и води към маршрута си. Активният елемент е маркиран.
+- Елемент на модул, който не е в `APP_MODULES_ENABLED`, не се показва, а маршрутът му връща 404 страница. Така се пускат готовите модули постепенно.
+- **Горна лента:** заглавие на страницата, бутон „+ Quick add“ (отваря диалог за бърза задача за днес), превключвател на езика EN/BG.
+- **Визия:** спокойна палитра (бежово/кафяво като в Notion: заглавия на секции върху светлобежов фон), светла тема; тъмна тема е извън обхвата.
+- **Празни състояния:** всеки списък без данни показва кратък текст и бутон за създаване на първия запис.
+- **Изтриване:** винаги с диалог за потвърждение.
+- **Грешки:** toast с преведено съобщение; формите показват грешките до полето.
+
+### 3.1 Login — `/login`
+
+- Полета: Email, Password. Бутон **Log in** → при успех към `/` (или към страницата, от която е пренасочен потребителят); при неуспех съобщение „Невалиден email или парола“.
+- Линк **Create account** се вижда само ако `registrationEnabled=true` (от `GET /api/v1/auth/config`) и води към `/register` (форма: имейл, име, парола, повторна парола → създава акаунт и влиза).
+
+### 3.2 Dashboard — `/`
+
+Три колони на desktop (≈ 20 / 55 / 25 %), една колона на мобилно (ред: Today → Habits → Thought → Calendar).
+
+- **Поздрав и дата:** „Добро утро, Стела — сряда, 9 декември“.
+- **Today (задачи):**
+  - Секция **Overdue** (ако има): задачи с хоризонт DAY и минала дата, неизпълнени. Всяка има бутон **Move to today**.
+  - Задачи за днес, сортирани по час (ако има), после по `sortOrder`. Чекбокс → DONE/TODO. Клик по заглавието → drawer с детайли (3.3.5).
+  - Под тях сгънат блок **This week / This month**: задачите с хоризонт WEEK и MONTH за текущия период.
+  - Поле **Add a task for today…** (Enter = създаване).
+- **Habits today:** списък с активните навици, планирани за днес. Чекбокс за всеки, текущата серия (🔥 12) и progress ring „X от Y“ за деня. Линк **Open habit tracker** → `/habits`.
+- **Daily positive thought:** текстът за днес или поле „Write today's thought…“ + **Save**. Бутон молив → редакция. Линк **All thoughts** → `/thoughts`.
+- **Month at a glance:** мини-календар на текущия месец; точки в цвета на категорията за дни със задачи. Клик по ден → `/tasks?view=day&date=YYYY-MM-DD`.
+- *(P3)* Активно предизвикателство: „75 days challenge — ден 23/75“ + чекбоксове за днес.
+
+Данните идват от един endpoint: `GET /api/v1/dashboard?date=`.
+
+### 3.3 Задачи (Monthly agenda / Weekly planner)
+
+Маршрут `/tasks` с табове **Day | Week | Month | Inbox**, запазени в URL (`?view=week&date=2026-12-07`). Линкът „Weekly planner“ в менюто води към `/tasks?view=week`.
+
+**Общо за всички табове:** навигация ◀ ▶ (предишен/следващ период), бутон **Today**, филтър по категория (multi-select), филтър по статус, бутон **+ New task** (отваря формата с попълнена дата и хоризонт според изгледа).
+
+#### 3.3.1 Day
+Списък със задачите за деня (същото като блока Today на dashboard-а, вкл. Overdue, ако денят е днес).
+
+#### 3.3.2 Week
+- 7 колони (понеделник–неделя, или от неделя според настройката), всяка с дата и задачите с хоризонт DAY за деня.
+- Над колоните лента **This week** със задачите с хоризонт WEEK.
+- Drag & drop на задача между колоните сменя `plannedDate`. Drag в лентата **This week** я прави WEEK.
+- **+** в долната част на колона → бърза задача за този ден.
+- Мобилно: колоните са вертикален списък по дни.
+
+#### 3.3.3 Month
+- Календарна мрежа на месеца. Клетката на всеки ден показва до 3 задачи (цветна лента по категория) и „+N more“.
+- Над мрежата лента **This month** със задачите с хоризонт MONTH.
+- *(P3)* Пътуванията се показват като ленти през дните си.
+- Клик по празно място в клетка → нова задача за този ден. Клик по задача → drawer. „+N more“ → превключва към Day за този ден.
+- Под календара таблица („Table view“ като в Notion): Name, Date, Type, Status, Estimated duration; сортиране по колона.
+
+#### 3.3.4 Inbox
+Задачи без дата (хоризонт NONE). Всяка има бутон **Schedule** → избор на ден/седмица/месец.
+
+#### 3.3.5 Задача — drawer/форма
+Полета: Title (задължително), Notes (Markdown), Horizon (Day/Week/Month/None), Date (според хоризонта: дата / седмица / месец), Time (по избор, само за Day), Category, Status (Not started / In progress / Done), Priority (Low/Medium/High, по избор), Estimated duration (минути), Project (P2).
+Бутони: **Save**, **Cancel**, **Delete** (с потвърждение), **Duplicate**, *(P1)* **Make recurring** → отваря формата за повторение.
+
+#### 3.3.6 Повтарящи се задачи — `/tasks/recurring` (P1)
+Списък с шаблоните: заглавие, правило („Every 2 weeks on Monday“), категория, активен/пауза. Бутони **New**, **Edit**, **Pause/Resume**, **Delete** (диалог: „Изтрий и бъдещите неизпълнени задачи“ да/не).
+
+### 3.4 Habit tracker — `/habits`
+
+- **Горе:** избор на месец ◀ ▶.
+- **Today:** чекбоксите на навиците за днес (същият компонент като на dashboard-а).
+- **Месечна мрежа:** редове = навици, колони = дни от месеца. Клетка: запълнена = изпълнен, празна = неизпълнен, сива = не е планиран/извън активния период, заключена = бъдещ ден. Клик по клетка от минал ден или от днес → toggle.
+- **Колони вдясно от мрежата:** текуща серия, най-дълга серия, % за месеца.
+- **Weekly summary:** таблица по седмици на месеца с % за всеки навик („Weekly Habit Summary“).
+- **Monthly summary:** бар графика с % по навик за месеца + общ % („Monthly Habit Summary“).
+- Бутон **Manage habits** → `/habits/manage`.
+- Клик по името на навик → `/habits/:id`.
+
+#### `/habits/manage`
+Списък с навиците (drag за подреждане). За всеки: икона/емоджи, цвят, име, честота, **Edit**, **Archive**. Секция **Archived** с бутон **Restore**. Бутон **+ New habit** → форма: Name, Icon (емоджи), Color, Frequency (Every day / N times per week + N), Start date (по подразбиране днес).
+Предварително попълнени при създаване на потребител (може да се изтрият): Slept 8 hours, Run, 10k steps, Stretch, Morning skincare, Breakfast, Lunch, Dinner, Workout, Night skincare, Drink 2l of water, Read, No smoking.
+
+#### `/habits/:id`
+Голям heatmap за последните 12 месеца (като GitHub contributions), текуща и най-дълга серия, % за 7/30/365 дни, линейна графика с % по месеци. Бутони **Edit**, **Archive**.
+
+### 3.5 Мисли за деня — `/thoughts`
+Списък в обратен хронологичен ред (дата + текст), с пагинация и търсене. Клик → inline редакция. **Delete** с потвърждение.
+
+### 3.6 Goals — `/goals` (P1)
+- Горе: vision board изображение (по избор; качва се с **Change image**).
+- Карти/галерия на целите: снимка, заглавие, тагове, статус. Филтри: All / Active / Completed, по таг.
+- **+ New goal** → форма: Title, Description, Tags (Fun, Improvement, Chill, Good + свои), Target date, Image.
+- На картата: **Mark completed** (записва `completedAt` = днес) / **Reopen**, **Edit**, **Delete**.
+
+### 3.7 Vision of myself — `/vision` (P1)
+- Вертикален списък от секции („Dress elegant“, „Have friends :)“, „Have my own project“, „Learn to cook“, „Be fit, flexible and healthy“, „Have a lot of different hobbies“…).
+- Всяка секция: снимка вляво, заглавие, сгъваеми подгрупи (по избор) и чеклист.
+- Бутони: **+ Add section**, в секцията **+ Add item**, **Edit**, **Delete**, drag за подреждане. Чекбоксът на елемент го маркира като изпълнен.
+- Елемент от чеклиста може да се превърне в задача (**→ Task**) или навик (**→ Habit**). Създава запис в съответния модул с попълнено заглавие и отваря формата му.
+
+### 3.8 Месечна рефлексия — `/reflections` (P1)
+Списък по месеци. Детайл `/reflections/2026-12`:
+- Три текстови полета (Markdown): **Highlights**, **Challenges**, **Reflection**. Автоматичен запис 1 s след последната промяна (debounce), с индикатор „Saved“.
+- Блок само за четене: % изпълнение на всеки навик за месеца, брой изпълнени задачи, цели, завършени през месеца.
+
+### 3.9 Book tracker — `/books` (P1)
+- Табове: **Reading | Want to read | Finished | All**.
+- Галерия/таблица: корица, заглавие, автор, оценка (звезди 0–5, стъпка 0.5), дати.
+- **+ Add book** → форма: Title, Author, Status, Started on, Finished on, Rating, Notes, Cover image.
+- Бързи действия: **Start reading** (статус READING, `startedOn` = днес), **Finish** (FINISHED, `finishedOn` = днес, отваря поле за оценка).
+- Горе: брой прочетени книги тази година.
+
+### 3.10 Fitness planner — `/fitness` (P2)
+Табове:
+- **Workouts:** списък с тренировки по дата. **+ New workout** → форма: Date, Title, Duration, Notes + редове с упражнения (избор от библиотеката) и серии (reps, weight kg или duration sec). Бутон **Copy last workout** попълва формата с последната тренировка със същото заглавие.
+- **Exercises:** библиотека с упражнения (тип STRENGTH/CARDIO), филтър по мускулна зона (Glutes, Legs, Core…). **+ New exercise**: Name, Type, Focus areas, Description, Video URL, Image.
+- **Progress:** избор на упражнение → графика на максималната тежест и обема по дати.
+
+### 3.11 Stretching — `/fitness/stretching` (P2)
+- Кратък въвеждащ текст (редактируем, Markdown) — като цитата в Notion.
+- Галерия с упражнения тип STRETCH, филтър по зона (Neck, Shoulders, Upper back, Lower back, Chest, Arms, Core, Hips, Legs, Feet). Картата показва Name, Description, What does it do, изображение.
+- **+ New stretch** (същата форма като упражнение, тип STRETCH).
+
+### 3.12 Meal planner — `/meals` (P2)
+- **Week plan:** мрежа 7 дни × хранения (Breakfast, Lunch, Late lunch, Dinner, Snack). Клетка: рецепта или свободен текст; клик → избор на рецепта (търсене) или текст. Чекбокс **Eaten**.
+- Под всеки ден сума на макросите за деня спрямо целите (лента: зелено ≤ цел, оранжево > цел).
+- Бутони: **Copy previous week**, **Clear week** (с потвърждение), **Generate shopping list** (обединява съставките на рецептите от седмицата в текстов чеклист, който може да се копира).
+- Таб **Recipes** `/meals/recipes`: галерия, филтри по тип хранене и трудност, търсене. Форма: Name, Image, URL, Cooking time (min), Difficulty (Easy/Medium/Hard), Meal types, Calories, Protein, Carbs, Fat, Fiber (на порция), Ingredients (по един на ред), Instructions (Markdown).
+- Таб **Nutrition targets**: дневни цели за калории и макроси.
+
+### 3.13 Finance — `/finance` (P2)
+- Избор на месец ◀ ▶.
+- **Карти:** Income, Expenses, Balance (Income − Expenses) за месеца; сравнение с предходния месец в %.
+- **Top 10 expenses for this month:** таблица.
+- **Expenses by category:** donut графика + таблица (категория, сума, %).
+- **Yearly expenses:** бар графика с приходи и разходи по месеци за избраната година.
+- **Transactions:** таблица (Date, Name/Source, Category, Type, Amount) с филтри по тип/категория и търсене; бутони **+ Income**, **+ Expense** → форма: Type, Name, Amount, Date, Category, Notes, Covers period from–to (по избор, напр. наем за месец).
+- **Manage categories** → диалог за категориите на приходите и разходите (име, цвят).
+
+### 3.14 Travel planner — `/travel` (P3)
+- Карти: Upcoming / Past пътувания (дестинация, дати, брой дни до заминаване).
+- **+ New trip** → Name, Destination, Start date, End date, Budget, Status (Idea/Planned/Booked/Done), Notes.
+- Детайл `/travel/:id`: информация, чеклист за багаж (добавяне, отмятане, подреждане), бутон **Copy checklist from trip…**, свързани разходи (транзакции с тага на пътуването; бутон **+ Expense**, който попълва пътуването), сума спрямо бюджета.
+
+### 3.15 Events — `/events` (P3)
+Списък с предстоящите задачи от категории с флаг `isEvent` (по подразбиране Going out, Event, Family, Travel), групирани по месец. **+ New event** отваря формата за задача с категория Event.
+
+### 3.16 Document hub — `/documents` (P2)
+- Таблица: Doc name, Categories (Learning, Databases, Version Control, Language, Caching, Testing, Framework, Tool, Other + свои), Knowledge (Not familiar / Familiar / Good knowledge), Created. Филтри и търсене (по заглавие и съдържание).
+- **+ New document** → `/documents/:id` редактор: заглавие, Markdown редактор с preview, тагове, ниво на познание, прикачени файлове. Автоматичен запис (debounce 1 s).
+
+### 3.17 Projects — `/projects` (P2)
+- Board по статус (Not started / In progress / Done) или таблица. Карта: име, приоритет, крайна дата, лента на прогреса.
+- **+ New project** → Name, Description, Status, Priority, Start date, End date, Progress mode (Tasks / Manual), Current value, Target value.
+- Детайл `/projects/:id`: описание, задачите на проекта (същият компонент като списъка със задачи; **+ Add task** ги създава с попълнен проект), прогрес.
+
+### 3.18 Stylist — `/stylist` (P3)
+- Табове **Wardrobe | Outfits | Wishlist**.
+- Wardrobe: галерия със снимки, филтри по тип (Top, Bottom, Dress, Outerwear, Shoes, Accessory), цвят, сезон. **+ Add item**: Image, Name, Type, Color, Season, Notes, Wishlist (да/не).
+- Outfits: **+ New outfit** → име + избор на дрехи от гардероба (колаж от снимките им).
+
+### 3.19 House — `/house` (P3)
+Задачи с категория House (същият списъков компонент) + списък с повтарящите се шаблони с категория House. Бутон **+ New house task**.
+
+### 3.20 Challenges — `/challenges` (P3)
+- Карти: активни, завършени, провалени. **+ New challenge** → Name, Description, Start date, Duration (days), Strict mode (да/не), Rules (списък с текстове, напр. Workout, Read, Drink 2l water, Eat good, No negativity).
+- Шаблон **75 days challenge** с горните правила, strict mode включен.
+- Детайл `/challenges/:id`: „Ден N от D“, мрежа дни × правила с отметки (само днес и минали дни), % изпълнени дни, статус. Ако е FAILED: бутон **Restart** (създава копие, започващо днес).
+
+### 3.21 Checklists — `/checklists` (P3)
+- Списък с чеклисти. Шаблон **1 week reset** със стъпки: *Step 1 Reset your space and plan your week* (clean your space, take a break from your phone, pick your meals for the week, write your grocery list, plan your workouts and priorities); *Step 2 Eat healthy + move your body*; *Step 3 Reward yourself*.
+- Детайл: секции с описание (Markdown) и елементи с отметки. Бутони **Reset** (изчиства всички отметки), **Edit**, **Delete**.
+
+### 3.22 Settings — `/settings`
+- **Profile:** display name, email (само за четене), смяна на парола (текуща + нова + повторение).
+- **Preferences:** Language (English/Български), Time zone (по подразбиране `Europe/Sofia`), Week starts on (Monday/Sunday), Currency (по подразбиране EUR).
+- **Task categories:** списък (име, цвят, isEvent), добавяне/редакция/изтриване/подреждане.
+- **Data:** **Export all data (JSON)** — изтегля всички данни на потребителя.
+
+---
+
+## 4. Модел на данните
+
+### 4.1 Общи правила
+
+- Всички таблици имат `id UUID PRIMARY KEY` (генерира се от приложението), `created_at TIMESTAMPTZ NOT NULL`, `updated_at TIMESTAMPTZ NOT NULL`.
+- Всички таблици с потребителски данни имат `user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE` и индекс, започващ с `user_id`. Дъщерните таблици (напр. `workout_sets`) наследяват собственика от родителя си и **нямат** собствен `user_id`, освен ако не е отбелязано иначе.
+- Дати без час: `DATE`. Суми: `NUMERIC(12,2)`. Enum-ите се пазят като `VARCHAR` с `CHECK` ограничение.
+- Имената на таблиците и колоните са в `snake_case`, а полетата в Java/JSON в `camelCase`.
+
+### 4.2 Таблици
+
+#### users
+| Колона | Тип | Бележки |
+|---|---|---|
+| email | VARCHAR(255) | UNIQUE, lowercase |
+| password_hash | VARCHAR(100) | BCrypt |
+| display_name | VARCHAR(100) | |
+| locale | VARCHAR(5) | `en` \| `bg`, default `en` |
+| time_zone | VARCHAR(50) | IANA, default `Europe/Sofia` |
+| week_start | VARCHAR(10) | `MONDAY` \| `SUNDAY`, default `MONDAY` |
+| currency | CHAR(3) | default `EUR` |
+
+#### categories
+| Колона | Тип | Бележки |
+|---|---|---|
+| user_id | UUID | |
+| kind | VARCHAR(10) | `TASK` \| `INCOME` \| `EXPENSE` |
+| system_key | VARCHAR(40) | NULL за собствените категории; напр. `TRAVEL`; използва се за превода |
+| name | VARCHAR(60) | NULL, ако се ползва преводът на `system_key` |
+| color | VARCHAR(7) | hex |
+| is_event | BOOLEAN | само за TASK; default false |
+| sort_order | INT | |
+
+UNIQUE (`user_id`, `kind`, `system_key`). CHECK: `system_key` или `name` е NOT NULL.
+
+#### tasks
+| Колона | Тип | Бележки |
+|---|---|---|
+| user_id | UUID | |
+| title | VARCHAR(200) | задължително |
+| notes | TEXT | Markdown |
+| horizon | VARCHAR(5) | `DAY` \| `WEEK` \| `MONTH` \| `NONE` |
+| planned_date | DATE | NULL само при NONE; нормализиране → BR-TASK-1 |
+| start_time | TIME | само при DAY |
+| status | VARCHAR(12) | `TODO` \| `IN_PROGRESS` \| `DONE` |
+| priority | VARCHAR(6) | `LOW` \| `MEDIUM` \| `HIGH`, NULL |
+| estimated_minutes | INT | ≥ 0, NULL |
+| category_id | UUID | FK categories, ON DELETE SET NULL |
+| project_id | UUID | FK projects, ON DELETE SET NULL (P2) |
+| recurrence_id | UUID | FK task_recurrences, ON DELETE SET NULL (P1) |
+| completed_at | TIMESTAMPTZ | |
+| sort_order | INT | |
+
+Индекси: (`user_id`, `planned_date`), (`user_id`, `status`). UNIQUE (`recurrence_id`, `planned_date`) WHERE `recurrence_id IS NOT NULL`.
+
+#### task_recurrences (P1)
+| Колона | Тип | Бележки |
+|---|---|---|
+| user_id | UUID | |
+| title, notes, category_id, estimated_minutes, start_time | | копират се в генерираните задачи |
+| frequency | VARCHAR(8) | `DAILY` \| `WEEKLY` \| `MONTHLY` |
+| interval_count | INT | ≥ 1 (напр. 2 = през седмица) |
+| days_of_week | VARCHAR(30) | за WEEKLY, напр. `MON,THU` |
+| day_of_month | INT | за MONTHLY, 1–31 (ако месецът е по-кратък → последният ден) |
+| start_date | DATE | |
+| end_date | DATE | NULL = без край |
+| active | BOOLEAN | |
+| generated_until | DATE | докъде вече са генерирани инстанции |
+
+#### habits
+| Колона | Тип | Бележки |
+|---|---|---|
+| user_id | UUID | |
+| system_key | VARCHAR(40) | NULL за собствените навици; напр. `SLEPT_8_HOURS`; използва се за превода |
+| name | VARCHAR(80) | NULL, ако се ползва преводът на `system_key`; CHECK: едно от двете е NOT NULL |
+| icon | VARCHAR(16) | емоджи |
+| color | VARCHAR(7) | |
+| frequency | VARCHAR(12) | `DAILY` \| `WEEKLY_TARGET` |
+| weekly_target | INT | 1–7, само при WEEKLY_TARGET |
+| start_date | DATE | |
+| archived_at | DATE | NULL = активен |
+| sort_order | INT | |
+
+#### habit_logs
+| Колона | Тип | Бележки |
+|---|---|---|
+| user_id | UUID | дублиран за бързи заявки по потребител |
+| habit_id | UUID | FK habits ON DELETE CASCADE |
+| log_date | DATE | |
+
+UNIQUE (`habit_id`, `log_date`). **Наличието на ред означава „изпълнен“**; toggle създава или изтрива реда.
+
+#### daily_thoughts
+`user_id`, `thought_date DATE`, `text VARCHAR(1000)`. UNIQUE (`user_id`, `thought_date`).
+
+#### monthly_reflections (P1)
+`user_id`, `month DATE` (винаги 1-во число), `highlights TEXT`, `challenges TEXT`, `reflection TEXT`. UNIQUE (`user_id`, `month`).
+
+#### files (P1)
+`user_id`, `original_name VARCHAR(255)`, `content_type VARCHAR(100)`, `size_bytes BIGINT`, `storage_key VARCHAR(255)` (път спрямо `APP_STORAGE_PATH`).
+
+#### goals (P1)
+`user_id`, `title VARCHAR(200)`, `description TEXT`, `target_date DATE`, `completed_at DATE`, `image_file_id UUID FK files ON DELETE SET NULL`, `sort_order INT`.
+**goal_tags:** `goal_id FK CASCADE`, `tag VARCHAR(40)`; PK (`goal_id`, `tag`).
+Статусът се извежда: `completed_at IS NULL` → ACTIVE, иначе COMPLETED.
+
+#### vision_sections / vision_items (P1)
+- `vision_sections`: `user_id`, `title VARCHAR(200)`, `image_file_id`, `sort_order`.
+- `vision_items`: `section_id FK CASCADE`, `group_title VARCHAR(200) NULL` (подзаглавие/toggle), `text VARCHAR(300)`, `done BOOLEAN`, `sort_order`.
+- Настройки на ниво потребител са в таблица `user_settings` (`user_id PK`, `vision_board_image_file_id UUID NULL`, `stretching_intro TEXT NULL`); създава се заедно с потребителя.
+
+#### books (P1)
+`user_id`, `title VARCHAR(200)`, `author VARCHAR(200)`, `status` (`WANT` | `READING` | `FINISHED` | `ABANDONED`), `started_on DATE`, `finished_on DATE`, `rating NUMERIC(2,1)` (0–5, стъпка 0.5), `notes TEXT`, `cover_file_id`.
+
+#### exercises (P2)
+`user_id`, `name VARCHAR(120)`, `type` (`STRENGTH` | `CARDIO` | `STRETCH`), `description TEXT`, `benefits TEXT` („What does it do“), `video_url VARCHAR(500)`, `image_file_id`.
+**exercise_focus_areas:** `exercise_id FK CASCADE`, `area` (`GLUTES`, `LEGS`, `CORE`, `ARMS`, `CHEST`, `SHOULDERS`, `NECK`, `UPPER_BACK`, `LOWER_BACK`, `HIPS`, `FEET`, `FULL_BODY`); PK (`exercise_id`, `area`).
+
+#### workouts / workout_sets (P2)
+- `workouts`: `user_id`, `workout_date DATE`, `title VARCHAR(120)`, `duration_minutes INT`, `notes TEXT`.
+- `workout_sets`: `workout_id FK CASCADE`, `exercise_id FK exercises ON DELETE RESTRICT`, `position INT` (ред на упражнението), `set_number INT`, `reps INT NULL`, `weight_kg NUMERIC(6,2) NULL`, `duration_seconds INT NULL`. CHECK: поне едно от `reps` и `duration_seconds` е попълнено.
+
+#### recipes (P2)
+`user_id`, `name VARCHAR(150)`, `url VARCHAR(500)`, `cooking_minutes INT`, `difficulty` (`EASY` | `MEDIUM` | `HARD`), `calories NUMERIC(7,1)`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (`NUMERIC(6,1)`), `ingredients TEXT` (по един на ред), `instructions TEXT`, `image_file_id`.
+**recipe_meal_types:** `recipe_id FK CASCADE`, `meal_type`; PK двете.
+
+#### meal_plan_entries (P2)
+`user_id`, `plan_date DATE`, `meal_type` (`BREAKFAST` | `LUNCH` | `LATE_LUNCH` | `DINNER` | `SNACK`), `recipe_id FK recipes ON DELETE SET NULL`, `custom_text VARCHAR(200)`, `servings NUMERIC(4,2) DEFAULT 1`, `eaten BOOLEAN`.
+CHECK: `recipe_id` или `custom_text` е NOT NULL. Една клетка може да има повече от един запис.
+
+#### nutrition_targets (P2)
+`user_id PK`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g`.
+
+#### transactions (P2)
+`user_id`, `type` (`INCOME` | `EXPENSE`), `name VARCHAR(150)` (за приход = източник), `amount NUMERIC(12,2)` (> 0), `currency CHAR(3)`, `tx_date DATE`, `category_id FK categories ON DELETE SET NULL`, `trip_id FK trips ON DELETE SET NULL` (P3), `period_start DATE NULL`, `period_end DATE NULL`, `notes TEXT`.
+Индекс (`user_id`, `tx_date`).
+
+#### projects (P2)
+`user_id`, `name VARCHAR(150)`, `description TEXT`, `status` (`NOT_STARTED` | `IN_PROGRESS` | `DONE`), `priority` (`LOW` | `MEDIUM` | `HIGH`), `start_date`, `end_date`, `progress_mode` (`TASKS` | `MANUAL`), `current_value NUMERIC(10,2)`, `target_value NUMERIC(10,2)`.
+
+#### documents (P2)
+`user_id`, `title VARCHAR(200)`, `content_md TEXT`, `knowledge` (`NOT_FAMILIAR` | `FAMILIAR` | `GOOD`).
+**document_tags:** `document_id FK CASCADE`, `tag VARCHAR(40)`. **document_files:** `document_id`, `file_id`.
+Пълнотекстово търсене: генерирана колона `tsvector` от `title` и `content_md` с GIN индекс (конфигурация `simple`, за да работи и за двата езика).
+
+#### trips / trip_checklist_items (P3)
+- `trips`: `user_id`, `name`, `destination`, `start_date`, `end_date`, `budget NUMERIC(12,2)`, `status` (`IDEA` | `PLANNED` | `BOOKED` | `DONE`), `notes`.
+- `trip_checklist_items`: `trip_id FK CASCADE`, `text`, `done`, `sort_order`.
+
+#### wardrobe_items / outfits / outfit_items (P3)
+- `wardrobe_items`: `user_id`, `name`, `type` (`TOP` | `BOTTOM` | `DRESS` | `OUTERWEAR` | `SHOES` | `ACCESSORY`), `color VARCHAR(40)`, `season` (`ALL` | `SPRING` | `SUMMER` | `AUTUMN` | `WINTER`), `wishlist BOOLEAN`, `image_file_id`, `notes`.
+- `outfits`: `user_id`, `name`.
+- `outfit_items`: `outfit_id FK CASCADE`, `item_id FK wardrobe_items CASCADE`; PK двете.
+
+#### challenges / challenge_rules / challenge_checks (P3)
+- `challenges`: `user_id`, `name`, `description`, `start_date`, `duration_days INT` (1–365), `strict BOOLEAN`, `abandoned_at DATE NULL`. Статусът се изчислява (BR-CH-*).
+- `challenge_rules`: `challenge_id FK CASCADE`, `text VARCHAR(150)`, `sort_order`.
+- `challenge_checks`: `rule_id FK CASCADE`, `check_date DATE`; UNIQUE (`rule_id`, `check_date`).
+
+#### checklists / checklist_sections / checklist_items (P3)
+- `checklists`: `user_id`, `title`, `description TEXT`.
+- `checklist_sections`: `checklist_id FK CASCADE`, `title`, `description_md TEXT`, `sort_order`.
+- `checklist_items`: `section_id FK CASCADE`, `text`, `done`, `sort_order`.
+
+### 4.3 Връзки (обобщение)
+
+```
+users 1─* categories, tasks, task_recurrences, habits, habit_logs, daily_thoughts,
+          monthly_reflections, files, goals, vision_sections, books, exercises, workouts,
+          recipes, meal_plan_entries, transactions, projects, documents, trips,
+          wardrobe_items, outfits, challenges, checklists
+users 1─1 user_settings, nutrition_targets
+categories 1─* tasks, transactions
+projects 1─* tasks
+task_recurrences 1─* tasks
+habits 1─* habit_logs
+goals 1─* goal_tags
+vision_sections 1─* vision_items
+exercises 1─* exercise_focus_areas, workout_sets
+workouts 1─* workout_sets
+recipes 1─* recipe_meal_types, meal_plan_entries
+documents 1─* document_tags, document_files
+trips 1─* trip_checklist_items, transactions
+outfits *─* wardrobe_items (outfit_items)
+challenges 1─* challenge_rules 1─* challenge_checks
+checklists 1─* checklist_sections 1─* checklist_items
+files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items, document_files
+```
+
+### 4.4 Начални данни (при създаване на потребител)
+
+- Категории TASK с `system_key`: TRAVEL, GOING_OUT, TRAINING, DOCTOR, BEAUTY, ACTIVITY, FAMILY, HOUSE, EVENT (`is_event` = true за GOING_OUT, EVENT, FAMILY, TRAVEL).
+- Категории EXPENSE: FOOD, HOUSING, TRANSPORT, BEAUTY, HEALTH, ENTERTAINMENT, SHOPPING, TRAVEL, SUBSCRIPTIONS, OTHER. INCOME: SALARY, FREELANCE, OTHER.
+- Навиците от 3.4.
+- *(P3, ако модулът е включен)* шаблоните „75 days challenge“ (не се стартира автоматично; бутон **Use template**) и чеклист „1 week reset“.
+
+Начални данни се създават от `UserOnboardingService` (не от Liquibase), за да важат и за бъдещи потребители.
+
+---
+
+## 5. Бизнес правила
+
+### Общи
+- **BR-GEN-1 Собственост:** всяка операция работи само с данните на текущия потребител. Достъп до чужд или несъществуващ ресурс → **404** (никога 403, за да не се издава съществуването му).
+- **BR-GEN-2 „Днес“:** изчислява се в часовата зона на потребителя (`users.time_zone`). Backend-ът ползва инжектиран `java.time.Clock`, за да е тестваем.
+- **BR-GEN-3 Седмица:** започва от `users.week_start`. Всички изчисления „по седмица“ ползват тази настройка.
+- **BR-GEN-4 Грешки и валидация:** всяка грешка е тялото `ApiError { timestamp, status, error, code, message, path, fieldErrors[{field, message}] }` (не `ProblemDetail`). `code` е стабилен машинен ключ (напр. `VALIDATION_FAILED`, `resource.notFound`); frontend-ът превежда по `code`, никога по `message`.
+- **BR-GEN-5 Бъдещи отметки:** навици, предизвикателства и „eaten“ не могат да се отмятат за бъдеща дата → 400 `date.future.notAllowed`.
+
+### Auth
+- **BR-AUTH-1:** паролата е поне 10 символа. Хешира се с BCrypt.
+- **BR-AUTH-2:** при стартиране, ако таблицата `users` е празна и са зададени `APP_INITIAL_USER_EMAIL`/`APP_INITIAL_USER_PASSWORD`, се създава потребител и се пускат началните данни (4.4).
+- **BR-AUTH-3:** `POST /auth/register` връща 404, когато `app.registration.enabled=false`.
+- **BR-AUTH-4:** сесията се пази в PostgreSQL (Spring Session JDBC), за да оцелява при рестарт. Бисквитката е HttpOnly, SameSite=Lax, Secure извън dev. Сесията изтича след 30 дни неактивност.
+- **BR-AUTH-5:** CSRF защита с `CookieCsrfTokenRepository` (frontend-ът чете `XSRF-TOKEN` и го праща в хедър `X-XSRF-TOKEN`).
+- **BR-AUTH-6:** след 5 неуспешни опита за вход за 15 минути от един имейл → 429 за 15 минути.
+
+### Категории
+- **BR-CAT-1:** при изтриване на категория свързаните задачи/транзакции остават без категория (`category_id = NULL`). Диалогът показва броя засегнати записи.
+- **BR-CAT-2:** името (или преводът на `system_key`) е уникално в рамките на `kind` за потребителя (case-insensitive).
+
+### Задачи
+- **BR-TASK-1 Нормализиране на датата:** при `WEEK` `planned_date` се записва като първия ден на седмицата (по BR-GEN-3); при `MONTH` като 1-во число на месеца; при `NONE` е NULL; при `DAY` е самата дата. `start_time` се пази само при `DAY`.
+- **BR-TASK-2:** при преминаване в `DONE` се записва `completed_at = now()`; при излизане от `DONE` се изчиства.
+- **BR-TASK-3 Overdue:** задача е просрочена, ако `horizon = DAY`, `planned_date < днес` и `status ≠ DONE`. WEEK/MONTH задачите стават просрочени след края на периода си и се показват в Overdue с етикет „Last week“ / „Last month“.
+- **BR-TASK-4:** „Move to today“ задава `horizon = DAY`, `planned_date = днес`.
+- **BR-TASK-5 Изглед за ден:** показват се задачите с `horizon = DAY` за тази дата. Изгледът за седмица включва DAY задачите в седмицата + WEEK задачите за нея. Изгледът за месец включва DAY задачите в месеца + MONTH задачите за него (WEEK задачите, чийто понеделник е в месеца, се показват в лентата на съответната седмица в Week изгледа, не в Month).
+- **BR-TASK-6 Сортиране:** по `start_time` (NULL накрая), после `sort_order`, после `created_at`.
+- **BR-TASK-7 Повтарящи се (P1):** инстанциите се генерират идемпотентно (UNIQUE `recurrence_id + planned_date`) за прозорец **днес + 60 дни**: при всяка заявка за период, при запис на шаблон и ежедневно в 03:00 (`@Scheduled`). Минали дати не се генерират назад, освен `start_date ≥ днес`.
+- **BR-TASK-8:** промяна на шаблон изтрива и генерира наново само бъдещите (`planned_date > днес`) инстанции със статус `TODO`, които не са редактирани ръчно (`updated_at = created_at`). Ръчно редактирана инстанция остава.
+- **BR-TASK-9:** изтриването на шаблон пита дали да се изтрият и бъдещите `TODO` инстанции. Ако не, инстанциите остават като обикновени задачи (`recurrence_id = NULL`).
+
+### Навици
+- **BR-HAB-1 Планиран ден:** за DAILY навик всеки ден от `start_date` до днес (или до `archived_at`) е планиран. За WEEKLY_TARGET няма конкретни дни: целта е `weekly_target` отметки в рамките на седмицата.
+- **BR-HAB-2 Отметки:** могат да се правят за днес и за минали дни ≥ `start_date`. Отметка преди `start_date` → 400. Архивиран навик не може да се отмята, но историята му се пази и показва.
+- **BR-HAB-3 Текуща серия (DAILY):** брой последователни изпълнени дни, като се брои назад от днес. **Ако днес още не е отметнат, броенето започва от вчера** (денят не е свършил, затова не прекъсва серията).
+- **BR-HAB-4 Текуща серия (WEEKLY_TARGET):** брой последователни седмици с ≥ `weekly_target` отметки. Текущата седмица се брои, ако целта вече е изпълнена; ако не е, не прекъсва серията.
+- **BR-HAB-5 Най-дълга серия:** максималната серия в цялата история (по същите правила).
+- **BR-HAB-6 % за период:** DAILY = изпълнени планирани дни / планирани дни в периода до днес включително. WEEKLY_TARGET = Σ min(отметки в седмицата, target) / (target × брой седмици в периода до текущата). Периодът се реже до `start_date` и `archived_at`. Ако няма планирани дни → `null` (показва се „—“).
+- **BR-HAB-7 Дневен прогрес:** отметнати DAILY навици днес / активни DAILY навици. WEEKLY_TARGET навиците се показват на dashboard-а с брояч „2/3 this week“ и не участват в дневния процент.
+- **BR-HAB-8:** изтриването на навик (а не архивирането) изтрива и историята му; диалогът изрично предупреждава и предлага Archive.
+- **BR-HAB-9:** статистиките се изчисляват в един SQL/сервизен метод за месец (без N+1), за да се отварят месечната мрежа и dashboard-ът за < 300 ms при 20 навика × 2 години история.
+
+### Мисли и рефлексии
+- **BR-THT-1:** най-много една мисъл на ден. `PUT /thoughts/{date}` е upsert. Празен текст изтрива записа.
+- **BR-REF-1:** рефлексията за месец се създава при първия запис (upsert по `month`). Може да е за минал или текущ месец, но не за бъдещ.
+
+### Цели и Vision
+- **BR-GOAL-1:** `completed_at` не може да е в бъдещето. Reopen го изчиства.
+- **BR-VIS-1:** **→ Task / → Habit** не маркира елемента като изпълнен; само създава новия запис с текста на елемента като заглавие.
+
+### Книги
+- **BR-BOOK-1:** `finished_on ≥ started_on`, ако двете са попълнени.
+- **BR-BOOK-2:** при статус `FINISHED` без `finished_on` се задава днес. При `READING` без `started_on` се задава днес.
+- **BR-BOOK-3:** `rating` е между 0 и 5, кратно на 0.5; позволен е само при `FINISHED` или `ABANDONED`.
+
+### Фитнес
+- **BR-FIT-1:** упражнение, използвано в тренировка, не може да се изтрие (409 `exercise.inUse`). Предлага се преименуване.
+- **BR-FIT-2:** „Copy last workout“ копира упражненията и сериите от последната тренировка със същото заглавие (case-insensitive) с нова дата днес; не записва, докато потребителят не натисне Save.
+- **BR-FIT-3 Прогрес:** за упражнение и дата максимална тежест = max(`weight_kg`), обем = Σ(`reps` × `weight_kg`).
+
+### Хранене
+- **BR-MEAL-1:** макросите за ден = Σ(макроси на рецептата × `servings`) за записите с рецепта. Свободният текст няма макроси.
+- **BR-MEAL-2:** „Copy previous week“ копира записите от предходната седмица в текущата, без да изтрива съществуващите; отметката `eaten` не се копира.
+- **BR-MEAL-3 Shopping list:** съставките на всички рецепти от седмицата, като еднаквите редове (след trim, case-insensitive) се обединяват с брояч „×2“. Без разбор на количества.
+
+### Финанси
+- **BR-FIN-1:** `amount > 0`. Знакът се определя от `type`.
+- **BR-FIN-2:** месечните отчети (приход, разход, баланс, по категории, топ 10) са по `tx_date`. Полетата `period_*` са информативни и не разпределят сумата между месеци.
+- **BR-FIN-3:** категорията на транзакцията трябва да е от `kind`, съответстващ на `type` (INCOME/EXPENSE) → иначе 400.
+- **BR-FIN-4:** всички суми са във валутата на потребителя. Конвертиране няма (виж раздел 7).
+- **BR-FIN-5:** закръгляне HALF_UP до 2 знака. Процентите по категории се показват с 1 знак след запетаята.
+
+### Проекти
+- **BR-PRJ-1:** при `progress_mode = TASKS` прогресът = DONE задачи / всички задачи на проекта (0 %, ако няма задачи). При `MANUAL` = `current_value / target_value`, ограничено до [0, 100] %; `target_value > 0`.
+- **BR-PRJ-2:** изтриването на проект не изтрива задачите му; те остават без проект.
+
+### Пътувания
+- **BR-TRV-1:** `end_date ≥ start_date`. Пътуване е „Upcoming“, ако `end_date ≥ днес`.
+- **BR-TRV-2:** изразходвано = Σ EXPENSE транзакции с `trip_id` на пътуването. Над бюджета се показва в червено.
+
+### Предизвикателства
+- **BR-CH-1:** денят е „завършен“, ако всички правила са отметнати за него.
+- **BR-CH-2 Статус** (изчислява се при четене): `ABANDONED`, ако `abandoned_at` е попълнено; `FAILED`, ако `strict` и има минал ден в периода (< днес), който не е завършен; `COMPLETED`, ако днес > последния ден и (не е strict или всички дни са завършени); `UPCOMING`, ако днес < `start_date`; иначе `ACTIVE`.
+- **BR-CH-3:** при FAILED и ABANDONED отметките са само за четене.
+- **BR-CH-4:** „Restart“ създава ново предизвикателство със същите име, правила и настройки и `start_date = днес`. Старото остава в историята.
+- **BR-CH-5:** правилата могат да се редактират само докато предизвикателството е UPCOMING или в първия си ден.
+
+### Чеклисти
+- **BR-CL-1:** „Reset“ задава `done = false` на всички елементи в чеклиста с една транзакция.
+
+### Файлове
+- **BR-FILE-1:** позволени типове: `image/jpeg`, `image/png`, `image/webp`, `image/heic` за снимки; за документи още `application/pdf`. Максимум 10 MB на файл. Типът се проверява по съдържанието (Apache Tika), не само по разширението.
+- **BR-FILE-2:** файловете се пазят на диск в `APP_STORAGE_PATH/{userId}/{fileId}` зад интерфейс `StorageService` (по-късно може да се смени със S3 без промени в другия код).
+- **BR-FILE-3:** файл се сервира само на собственика му (`GET /api/v1/files/{id}`), с `Cache-Control: private, max-age=86400`.
+- **BR-FILE-4:** при изтриване на запис, който сочи към файл, файлът се изтрива, ако никой друг запис не го ползва (проверка в същата транзакция; физическото изтриване от диска става след commit).
+
+### i18n
+- **BR-I18N-1:** всеки текст в интерфейса е ключ в `en.json` и `bg.json`; липсващ ключ в един от двата файла чупи CI (тест, който сравнява ключовете).
+- **BR-I18N-2:** потребителските данни (заглавия, бележки) не се превеждат. Системните категории и началните навици се показват с превода на `system_key`, докато потребителят не ги преименува.
+- **BR-I18N-3:** датите, числата и валутата се форматират според езика (`Intl` / date-fns locale): BG → `9 декември 2026`, `1 234,50 €`; EN → `December 9, 2026`, `€1,234.50`.
+- **BR-I18N-4:** езикът се пази в `users.locale`; превключвателят в горната лента го сменя веднага и го записва.
+
+---
+
+## 6. API endpoints
+
+- Base path: `/api/v1`. JSON. Датите са ISO-8601 (`2026-12-09`), месецът е `YYYY-MM`.
+- Списъците, които могат да растат неограничено, са пагинирани: `?page=0&size=50` → `{ content, page, size, totalElements }`.
+- Отговори: 200 / 201 (+ `Location`) / 204 / 400 / 401 / 404 / 409 / 429.
+- Всички endpoints, освен `auth/login`, `auth/register` и `auth/config`, изискват сесия.
+
+### Auth и потребител
+| Метод | Път | Описание |
+|---|---|---|
+| GET | `/auth/config` | `{ registrationEnabled }` |
+| POST | `/auth/login` | `{ email, password }` → 204 + сесия |
+| POST | `/auth/logout` | 204 |
+| POST | `/auth/register` | `{ email, displayName, password }` → 201 (BR-AUTH-3) |
+| GET | `/me` | профил + настройки + `enabledModules` |
+| PATCH | `/me` | `{ displayName?, locale?, timeZone?, weekStart?, currency? }` |
+| POST | `/me/password` | `{ currentPassword, newPassword }` → 204 |
+| GET | `/me/export` | JSON с всички данни на потребителя (attachment) |
+
+### Dashboard
+| GET | `/dashboard?date=` | `{ date, overdue[], today[], thisWeek[], thisMonth[], habits[{habit, done, currentStreak, weekCount?}], habitProgress{done,total}, thought, monthDots[{date, categoryColors[]}], activeChallenge? }` |
+|---|---|---|
+
+### Категории
+| GET | `/categories?kind=` | списък |
+|---|---|---|
+| POST | `/categories` | създаване |
+| PATCH | `/categories/{id}` | |
+| DELETE | `/categories/{id}` | BR-CAT-1 |
+| PUT | `/categories/order` | `{ kind, ids[] }` |
+
+### Задачи
+| Метод | Път | Описание |
+|---|---|---|
+| GET | `/tasks?from=&to=&horizon=&status=&categoryId=&projectId=` | задачи в диапазона (по `planned_date`) |
+| GET | `/tasks/inbox` | `horizon = NONE` |
+| GET | `/tasks/overdue?date=` | BR-TASK-3 |
+| GET | `/tasks/events?from=` | задачи от категории с `is_event`, от дата нататък |
+| GET | `/tasks/{id}` | |
+| POST | `/tasks` | `{ title, notes?, horizon, plannedDate?, startTime?, status?, priority?, estimatedMinutes?, categoryId?, projectId? }` |
+| PATCH | `/tasks/{id}` | частична промяна (вкл. статус, дата при drag & drop) |
+| POST | `/tasks/{id}/move-to-today` | BR-TASK-4 |
+| POST | `/tasks/{id}/duplicate` | |
+| DELETE | `/tasks/{id}` | |
+| PUT | `/tasks/order` | `{ ids[] }` — подреждане в рамките на ден/период |
+| GET/POST | `/task-recurrences` | (P1) |
+| PATCH/DELETE | `/task-recurrences/{id}` | DELETE `?deleteFutureTasks=true|false` |
+
+### Навици
+| Метод | Път | Описание |
+|---|---|---|
+| GET | `/habits?includeArchived=` | |
+| POST | `/habits` | |
+| PATCH | `/habits/{id}` | |
+| POST | `/habits/{id}/archive` / `/restore` | |
+| DELETE | `/habits/{id}` | BR-HAB-8 |
+| PUT | `/habits/order` | `{ ids[] }` |
+| PUT | `/habits/{id}/logs/{date}` | отметка (идемпотентно) → 204 |
+| DELETE | `/habits/{id}/logs/{date}` | премахва отметка → 204 |
+| GET | `/habits/month?month=YYYY-MM` | `{ habits[{ id, name, icon, color, frequency, doneDates[], plannedDates[] or weekCounts[], currentStreak, longestStreak, monthRate }], weeks[{ start, end, rates{habitId: %} }], overallRate }` |
+| GET | `/habits/{id}/stats` | `{ currentStreak, longestStreak, rate7, rate30, rate365, monthlyRates[{month, rate}], heatmap[{date, done}] (365 дни) }` |
+
+### Мисли и рефлексии
+| GET | `/thoughts?page=&q=` | |
+|---|---|---|
+| GET | `/thoughts/{date}` | 404, ако няма |
+| PUT | `/thoughts/{date}` | `{ text }` (BR-THT-1) |
+| DELETE | `/thoughts/{date}` | |
+| GET | `/reflections` | списък по месеци |
+| GET | `/reflections/{month}` | `{ month, highlights, challenges, reflection, summary{ habitRates[], tasksDone, goalsCompleted[] } }` |
+| PUT | `/reflections/{month}` | upsert |
+
+### Файлове
+| POST | `/files` | multipart `file` → `{ id, originalName, contentType, sizeBytes, url }` |
+|---|---|---|
+| GET | `/files/{id}` | съдържанието |
+| DELETE | `/files/{id}` | 409, ако се ползва |
+
+### Цели, Vision
+| GET/POST | `/goals` | `?status=ACTIVE|COMPLETED&tag=` |
+|---|---|---|
+| GET/PATCH/DELETE | `/goals/{id}` | |
+| POST | `/goals/{id}/complete` / `/reopen` | |
+| GET | `/vision` | секции с елементите + `boardImage` |
+| PUT | `/vision/board-image` | `{ fileId \| null }` |
+| POST | `/vision/sections` | |
+| PATCH/DELETE | `/vision/sections/{id}` | |
+| PUT | `/vision/sections/order` | |
+| POST | `/vision/sections/{id}/items` | |
+| PATCH/DELETE | `/vision/items/{id}` | |
+| POST | `/vision/items/{id}/to-task` / `/to-habit` | → 201 с новия запис |
+
+### Книги
+| GET/POST | `/books` | `?status=&page=` |
+|---|---|---|
+| GET/PATCH/DELETE | `/books/{id}` | |
+| POST | `/books/{id}/start` / `/finish` | BR-BOOK-2 |
+| GET | `/books/stats?year=` | `{ finishedCount, averageRating }` |
+
+### Фитнес
+| GET/POST | `/exercises` | `?type=&area=&q=` |
+|---|---|---|
+| GET/PATCH/DELETE | `/exercises/{id}` | BR-FIT-1 |
+| GET | `/exercises/{id}/progress` | `[{ date, maxWeight, volume }]` |
+| GET/POST | `/workouts` | `?from=&to=&page=` |
+| GET/PUT/DELETE | `/workouts/{id}` | PUT заменя целия набор серии |
+| GET | `/workouts/last?title=` | за „Copy last workout“ (BR-FIT-2) |
+| GET/PUT | `/settings/stretching-intro` | `{ markdown }` |
+
+### Хранене
+| GET/POST | `/recipes` | `?mealType=&difficulty=&q=&page=` |
+|---|---|---|
+| GET/PATCH/DELETE | `/recipes/{id}` | |
+| GET | `/meal-plan?weekStart=` | записи + дневни суми макроси + цели |
+| POST | `/meal-plan/entries` | |
+| PATCH/DELETE | `/meal-plan/entries/{id}` | |
+| POST | `/meal-plan/copy-previous-week?weekStart=` | BR-MEAL-2 |
+| DELETE | `/meal-plan?weekStart=` | изчиства седмицата |
+| GET | `/meal-plan/shopping-list?weekStart=` | `[{ text, count }]` |
+| GET/PUT | `/nutrition-targets` | |
+
+### Финанси
+| GET/POST | `/transactions` | `?from=&to=&type=&categoryId=&tripId=&q=&page=` |
+|---|---|---|
+| GET/PATCH/DELETE | `/transactions/{id}` | |
+| GET | `/finance/summary?month=` | `{ income, expenses, balance, prevMonthChange{income%, expenses%}, byCategory[{categoryId, name, color, amount, percent}], topExpenses[10] }` |
+| GET | `/finance/yearly?year=` | `[{ month, income, expenses }]` ×12 |
+
+### Проекти, документи
+| GET/POST | `/projects` | `?status=` (с изчислен `progress`) |
+|---|---|---|
+| GET/PATCH/DELETE | `/projects/{id}` | |
+| GET/POST | `/documents` | `?q=&tag=&knowledge=&page=` (без `contentMd` в списъка) |
+| GET/PATCH/DELETE | `/documents/{id}` | |
+| POST/DELETE | `/documents/{id}/files/{fileId}` | прикачване/откачване |
+
+### Пътувания, гардероб
+| GET/POST | `/trips` | `?when=UPCOMING|PAST` (с `spent`) |
+|---|---|---|
+| GET/PATCH/DELETE | `/trips/{id}` | |
+| POST | `/trips/{id}/checklist` | добавя елемент |
+| PATCH/DELETE | `/trips/{id}/checklist/{itemId}` | |
+| POST | `/trips/{id}/checklist/copy-from/{otherTripId}` | |
+| GET/POST | `/wardrobe` | `?type=&season=&wishlist=` |
+| GET/PATCH/DELETE | `/wardrobe/{id}` | |
+| GET/POST | `/outfits` | `{ name, itemIds[] }` |
+| GET/PUT/DELETE | `/outfits/{id}` | |
+
+### Предизвикателства, чеклисти
+| GET/POST | `/challenges` | `?status=` (с изчислен `status`, `dayNumber`, `completedDays`) |
+|---|---|---|
+| GET | `/challenges/templates` | вградени шаблони |
+| GET/PATCH/DELETE | `/challenges/{id}` | BR-CH-5 |
+| PUT/DELETE | `/challenges/{id}/rules/{ruleId}/checks/{date}` | BR-CH-1..3 |
+| POST | `/challenges/{id}/abandon` / `/restart` | |
+| GET/POST | `/checklists` | |
+| GET/PUT/DELETE | `/checklists/{id}` | PUT заменя секциите и елементите |
+| PATCH | `/checklists/items/{itemId}` | `{ done }` |
+| POST | `/checklists/{id}/reset` | BR-CL-1 |
+
+---
+
+## 7. Извън обхвата (v1)
+
+Агентът **не** прави следното, дори да изглежда полезно:
+
+- Нативни мобилни приложения (iOS/Android); само PWA.
+- Импорт от Notion или друг източник (може да се добави по-късно като отделен модул).
+- Споделяне на данни между потребители, колаборация, публични профили.
+- Роли освен `USER`, администраторски панел.
+- Push или имейл известия и напомняния (възможно след PWA етапа).
+- Синхронизация с Google/Apple календар.
+- AI функции (напр. AI блокът от Notion), генериране на мисли за деня.
+- Свързване с банки, автоматично импортиране на транзакции, бюджети и прогнози, конвертиране между валути.
+- Офлайн режим с промени и разрешаване на конфликти (PWA кешира само app shell).
+- Тъмна тема.
+- Widget-и от Notion като часовник и бутони-автоматизации (заменени от вградените действия).
+- Социален вход (Google/Apple), 2FA, възстановяване на парола по имейл (при един потребител паролата се сменя през env и рестарт).
+- Разбор на количествата в съставките, калориен калкулатор по продукти, база данни с храни.
+- Kubernetes, мониторинг (Dynatrace/Splunk) и CI/CD деплой. Достатъчни са Dockerfile, docker-compose и GitHub Actions за build и тестове.
+
+---
+
+## 8. Критерии за приемане
+
+### 8.1 Обща „Definition of Done“ за всяка функционалност
+
+1. Liquibase changeset-ите се прилагат върху празна база без грешки; `ddl-auto=validate` минава.
+2. Има unit тестове за всяко бизнес правило от раздел 5, свързано с функционалността, и интеграционен тест (MockMvc + Testcontainers) за всеки endpoint: успех, валидационна грешка, **достъп до чужд ресурс → 404**.
+3. Endpoint-ите се виждат в Swagger UI с примерни заявки.
+4. Екранът работи на 375 px (iPhone) и на 1440 px ширина без хоризонтален скрол.
+5. Всички текстове са в `en.json` и `bg.json`; тестът за еднакви ключове минава.
+6. Няма грешки в конзолата на браузъра; `npm run lint`, `npm run typecheck` и `./mvnw verify` минават.
+7. Празните състояния, зареждането (skeleton) и грешките са обработени.
+8. Действията с отметки (задача, навик, правило, eaten, елемент на чеклист) обновяват интерфейса веднага (optimistic) и се връщат обратно с toast при грешка от сървъра.
+
+### 8.2 Специфични критерии (Given / When / Then)
+
+**Auth**
+- AC-AUTH-1: При празна база и зададени `APP_INITIAL_USER_*`, след старт мога да вляза с тях и виждам началните категории и 13-те навика.
+- AC-AUTH-2: Без сесия всяко `/api/v1/**` (без auth endpoints) връща 401, а frontend-ът пренасочва към `/login` и след вход ме връща на исканата страница.
+- AC-AUTH-3: При `APP_REGISTRATION_ENABLED=false` линкът за регистрация не се вижда и `POST /auth/register` връща 404.
+- AC-AUTH-4: Сесията оцелява при рестарт на backend-а.
+
+**Dashboard и задачи**
+- AC-DASH-1: Като създам задача за днес през „Add a task for today…“, тя се появява веднага в Today и в Day изгледа на `/tasks`.
+- AC-DASH-2: Задача за вчера, неизпълнена, се показва в Overdue; „Move to today“ я премества в Today.
+- AC-TASK-1: Задача с хоризонт WEEK, създадена в сряда 9.12.2026, се записва с `plannedDate = 2026-12-07` (понеделник) и се вижда в лентата „This week“.
+- AC-TASK-2: Drag на задача от понеделник в четвъртък в Week изгледа сменя датата ѝ; след презареждане тя е в четвъртък.
+- AC-TASK-3: В Month изгледа ден с 5 задачи показва 3 и „+2 more“; клик по „+2 more“ отваря Day изгледа за този ден.
+- AC-TASK-4: Отметка DONE записва `completedAt`; премахването на отметката го изчиства.
+- AC-TASK-5 (P1): Шаблон „на всеки 2 седмици в понеделник“ от 7.12.2026 генерира задачи на 7.12, 21.12, 4.01… до днес + 60 дни. Повторното извикване не създава дубликати.
+
+**Навици**
+- AC-HAB-1: Отметка на навик на dashboard-а се отразява веднага в месечната мрежа на `/habits` (и обратно) без ръчно презареждане.
+- AC-HAB-2: Навик, отметнат на 6, 7 и 8 декември, но не и на 9-ти, на 9.12 има текуща серия **3**. След отметка на 9-ти серията е **4**.
+- AC-HAB-3: Навик с пропуснат 8 декември, отметнат на 7-ми и 9-ти, има текуща серия **1** на 9.12.
+- AC-HAB-4: WEEKLY_TARGET навик с цел 3 и отметки пн, ср, пт за 3 поредни седмици има серия **3**; текущата седмица с 1 отметка не я прекъсва.
+- AC-HAB-5: Отметка за бъдеща дата или преди `start_date` връща 400, а клетката в мрежата е заключена.
+- AC-HAB-6: Архивиран навик изчезва от dashboard-а, но историята му се вижда в `/habits/:id`, а процентите за минали месеци не се променят.
+- AC-HAB-7: Месечният % за навик, създаден на 15-ти, се изчислява само от 15-ти нататък.
+- AC-HAB-8: `/habits/month` за 20 навика с 2 години история отговаря за < 300 ms локално.
+
+**Мисли, рефлексии, цели, книги (P1)**
+- AC-THT-1: Втори запис на мисъл за същия ден я заменя; запис с празен текст я изтрива.
+- AC-REF-1: Рефлексията за декември показва % на навиците за декември, изчислени като в `/habits`.
+- AC-GOAL-1: „Mark completed“ премества целта във филтъра Completed с днешна дата.
+- AC-BOOK-1: „Finish“ на книга задава днешна дата и позволява оценка 4.5; оценка 4.3 връща 400.
+
+**P2/P3**
+- AC-FIT-1: „Copy last workout“ за „Glutes day“ попълва формата с упражненията и сериите от последната такава тренировка с днешна дата; нищо не се записва преди Save.
+- AC-FIT-2: Опит за изтриване на упражнение, използвано в тренировка, показва съобщение и не го изтрива (409).
+- AC-MEAL-1: Седмица с рецепта 400 kcal × 1.5 порции в понеделник показва 600 kcal за понеделник.
+- AC-FIN-1: При приходи 2000 € и разходи 1250,40 € за месеца картите показват баланс 749,60 € (BG формат), а топ 10 е сортиран по сума низходящо.
+- AC-FIN-2: Транзакция тип EXPENSE с категория от тип INCOME връща 400.
+- AC-PRJ-1: Проект с 4 задачи, от които 1 DONE, показва 25 %.
+- AC-CH-1: Strict предизвикателство, започнало преди 3 дни, с непълен вчерашен ден е FAILED, отметките му са заключени, а „Restart“ създава ново, започващо днес.
+- AC-CL-1: „Reset“ на „1 week reset“ премахва всички отметки.
+- AC-PWA-1: На iPhone (Safari) приложението се инсталира от „Add to Home Screen“, отваря се без адресна лента и показва app shell без мрежа.
+
+**i18n**
+- AC-I18N-1: Превключване на BG сменя всички текстове, имената на системните категории и навици (ако не са преименувани), формата на датите и валутата, без презареждане; изборът се пази след logout/login.
+
+---
+
+## 9. Стъпки за изграждане по ред
+
+Всяка стъпка завършва с минаващи тестове, commit и обновен `README.md`, ако има нови команди.
+
+**Етап 0 — Основа**
+1. Monorepo структура (1.6), `.gitignore`, `.env.example`, `docker-compose.yml` с PostgreSQL 18.
+2. Backend скелет: Spring Boot 4 + Java 25, зависимости (1.4), `application.yml` с env променливи, Actuator health, springdoc.
+3. `common`: `BaseEntity` (UUID, `createdAt`, `updatedAt`), `ApiError` + `GlobalExceptionHandler`, `Clock` bean, `CurrentUser` helper, пагинационен DTO.
+4. Testcontainers базов клас за интеграционни тестове.
+5. Frontend скелет: Vite + React + TS, Tailwind, shadcn/ui, React Router, TanStack Query, react-i18next (`en`, `bg` + тест за ключовете), ESLint/Prettier, Vitest; `apiClient` с CSRF хедър и обработка на 401.
+6. GitHub Actions: `./mvnw verify` и `npm ci && npm run lint && npm run typecheck && npm test`.
+
+**Етап 1 — Auth и layout (F-01, F-02, F-11)**
+7. Liquibase: `users`, `user_settings`, Spring Session таблици. Security config (сесия, CSRF, BCrypt, BR-AUTH-1..6), `/auth/*`, `/me`.
+8. `UserOnboardingService` + създаване на първоначалния потребител (BR-AUTH-2). Засега само скелет на началните данни.
+9. Frontend: Login страница, защитени маршрути, layout с навигация (3.0), филтриране по `enabledModules`, превключвател на езика, Settings → Preferences и смяна на парола.
+
+**Етап 2 — Задачи (F-04, F-05, F-06)**
+10. `categories` + начални категории + CRUD API.
+11. `tasks` + правилата BR-TASK-1..6 + API.
+12. Frontend: форма/drawer за задача, Day, Week (с drag & drop чрез dnd-kit), Month (календар + таблица), Inbox; Settings → Task categories.
+
+**Етап 3 — Навици (F-07, F-08, F-09)**
+13. `habits`, `habit_logs` + начални навици + CRUD, archive/restore, подреждане.
+14. `HabitStatsService`: серии и проценти (BR-HAB-1..9), първо с обширни unit тестове (AC-HAB-2..4, 7), после `/habits/month` и `/habits/{id}/stats`.
+15. Frontend: `/habits` (мрежа, обобщения, графики), `/habits/manage`, `/habits/:id` с heatmap.
+
+**Етап 4 — Мисъл за деня и Dashboard (F-10, F-03) → край на MVP**
+16. `daily_thoughts` + API; `/thoughts` страница.
+17. `GET /dashboard` (един агрегиран отговор) + екранът Dashboard (3.2).
+18. Playwright e2e: вход → задача за днес → отметка → отметка на навик → мисъл → проверка на dashboard-а и на `/habits`.
+19. Dockerfile (multi-stage: Node build → Maven build → JRE 21 образ) и пълен `docker compose up`; README „Как да стартирам“.
+
+**Етап 5 — P1**
+20. Модул `files` (BR-FILE-1..4).
+21. Повтарящи се задачи (F-20, BR-TASK-7..9) + `@Scheduled` генериране.
+22. Goals → Vision → Monthly reflections → Book tracker (в този ред).
+
+**Етап 6 — P2**
+23. Fitness: exercises (вкл. STRETCH) → workouts → progress; Stretching страница.
+24. Meals: recipes → meal plan → nutrition targets → shopping list.
+25. Finance: категории INCOME/EXPENSE → transactions → summary/yearly → екран с графиките.
+26. Projects (+ `project_id` в задачите) → Document hub (с пълнотекстово търсене).
+
+**Етап 7 — P3**
+27. Travel (+ `trip_id` в транзакциите и ленти в Month изгледа) → Events изглед → House изглед.
+28. Stylist (wardrobe, outfits).
+29. Challenges (+ блок на dashboard-а) → Checklists (+ шаблон „1 week reset“).
+30. `GET /me/export`.
+
+**Етап 8 — PWA и хостинг**
+31. vite-plugin-pwa: manifest (име, икони 192/512, `display: standalone`, theme color), кеширане на app shell; Apple meta tags и иконa за iOS.
+32. Профил `prod`: Secure бисквитки, HTTPS зад reverse proxy (Caddy в docker-compose), `APP_STORAGE_PATH` в volume, backup на базата (`pg_dump` cron в compose) — описано в README.
+33. Финална проверка по раздел 8 за всички включени модули.
