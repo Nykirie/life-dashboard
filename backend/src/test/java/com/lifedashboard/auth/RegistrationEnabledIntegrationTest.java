@@ -7,16 +7,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lifedashboard.ApiTestSupport;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 
-@AutoConfigureMockMvc
 @TestPropertySource(properties = "app.registration.enabled=true")
-class RegistrationEnabledIntegrationTest extends AuthTestSupport {
+class RegistrationEnabledIntegrationTest extends ApiTestSupport {
 
     private String body(String email, String password) {
         return "{\"email\":\"%s\",\"displayName\":\"New User\",\"password\":\"%s\"}".formatted(email, password);
