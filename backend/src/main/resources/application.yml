@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: life-dashboard
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/lifedashboard}
+    username: ${DB_USER:lifedashboard}
+    password: ${DB_PASSWORD:lifedashboard}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  registration:
+    enabled: ${APP_REGISTRATION_ENABLED:false}
+  storage-path: ${APP_STORAGE_PATH:./storage}
+  modules-enabled: ${APP_MODULES_ENABLED:tasks,habits,thoughts}
+  initial-user:
+    email: ${APP_INITIAL_USER_EMAIL:}
+    password: ${APP_INITIAL_USER_PASSWORD:}
