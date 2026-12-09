@@ -1,0 +1,10 @@
+{
+  "app": { "name": "Life Dashboard" },
+  "common": { "loading": "Loading…", "error": "Something went wrong" },
+  "auth": {
+    "login": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "invalid": "Invalid email or password"
+  }
+}

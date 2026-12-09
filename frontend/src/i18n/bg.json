@@ -1,0 +1,10 @@
+{
+  "app": { "name": "Life Dashboard" },
+  "common": { "loading": "Зареждане…", "error": "Нещо се обърка" },
+  "auth": {
+    "login": "Вход",
+    "email": "Имейл",
+    "password": "Парола",
+    "invalid": "Невалиден имейл или парола"
+  }
+}
