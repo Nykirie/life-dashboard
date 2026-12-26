@@ -65,6 +65,9 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onEdit, onDel
               )
             })}
           </div>
+          {active && dayToSave(challenge, today) && (
+            <p className="rounded-xl bg-soft p-3 text-sm">{t('challenges.saveYesterday')}</p>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" disabled={busy} onClick={onEdit}>
               {t('challenges.change')}
@@ -80,30 +83,25 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onEdit, onDel
           </div>
         </div>
         {active && (
-          <div className="space-y-4">
-            {dayToSave(challenge, today) && (
-              <p className="rounded-xl bg-soft p-3 text-sm">{t('challenges.saveYesterday')}</p>
-            )}
-            <div>
-              <div className="mb-1 flex items-center gap-1">
-                <IconButton
-                  icon={ChevronLeft}
-                  label={t('body.previousDay')}
-                  disabled={date <= first}
-                  onClick={() => setChosen(shiftDay(date, -1))}
-                />
-                <h3 className="text-sm font-medium first-letter:uppercase" aria-live="polite">
-                  {formatDay(date, 'EEEE, d MMMM', locale)}
-                </h3>
-                <IconButton
-                  icon={ChevronRight}
-                  label={t('body.nextDay')}
-                  disabled={date >= latest}
-                  onClick={() => setChosen(shiftDay(date, 1))}
-                />
-              </div>
-              <RuleChecklist challenge={challenge} rules={rulesOn(challenge, date)} date={date} />
+          <div>
+            <div className="mb-1 flex items-center gap-1">
+              <IconButton
+                icon={ChevronLeft}
+                label={t('body.previousDay')}
+                disabled={date <= first}
+                onClick={() => setChosen(shiftDay(date, -1))}
+              />
+              <h3 className="text-sm font-medium first-letter:uppercase" aria-live="polite">
+                {formatDay(date, 'EEEE, d MMMM', locale)}
+              </h3>
+              <IconButton
+                icon={ChevronRight}
+                label={t('body.nextDay')}
+                disabled={date >= latest}
+                onClick={() => setChosen(shiftDay(date, 1))}
+              />
             </div>
+            <RuleChecklist challenge={challenge} rules={rulesOn(challenge, date)} date={date} />
           </div>
         )}
         {status === 'UPCOMING' && (
