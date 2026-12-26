@@ -616,7 +616,12 @@
     "waterLiters": "Вода, л",
     "sleepHours": "Сън, ч",
     "stretchMinutes": "Разтягане, мин",
-    "yes": "Да"
+    "yes": "Да",
+    "bottle": "+1 бутилка",
+    "moreBottle": "Добави 1 бутилка вода",
+    "lessBottle": "Махни 1 бутилка вода",
+    "bottleSize": "Размер на бутилката",
+    "bottleLiters": "{{liters}} л"
   },
   "fitness": {
     "next": "Следваща по програмата",

@@ -15,6 +15,7 @@ let stored: BodyDay | null
 
 beforeEach(() => {
   stored = null
+  localStorage.clear()
   vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, enabledModules: ['fitness'] })
   vi.spyOn(dashboardApi, 'get').mockImplementation(async () =>
     dashboard({ date: today, body: stored }),
@@ -38,6 +39,22 @@ describe('BodyCard', () => {
       expect(stored).toEqual({ date: today, waterMl: 500, sleepHours: 7.5, stretchMinutes: 0 }),
     )
     expect(screen.getByText('0.5 of 2 l')).toBeInTheDocument()
+  })
+
+  it('adds a whole bottle of the chosen size and remembers the size', async () => {
+    const { unmount } = renderWithProviders(<DashboardPage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Add 1 bottle of water' }))
+    await waitFor(() => expect(stored?.waterMl).toBe(1180))
+
+    await userEvent.selectOptions(screen.getByLabelText('Bottle size'), '1.4 l')
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 bottle of water' }))
+    await waitFor(() => expect(stored?.waterMl).toBe(2580))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove 1 bottle of water' }))
+    await waitFor(() => expect(stored?.waterMl).toBe(1180))
+
+    unmount()
+    renderWithProviders(<DashboardPage />)
+    expect(await screen.findByLabelText('Bottle size')).toHaveValue('1400')
   })
 
   it('goes back to what is saved when saving fails', async () => {

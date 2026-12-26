@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Field'
 import { formatNumber } from '@/lib/numbers'
 import { SLEEP_GOAL_HOURS, WATER_GOAL_ML } from './api'
 import type { BodyDay } from './api'
+import { BOTTLE_SIZES_ML, useBottle } from './bottle'
 import { useSaveBody } from './hooks'
 
 const MAX_WATER_ML = 10_000
@@ -49,6 +50,7 @@ interface TapProps {
 export function BodyTracker({ day }: { day: BodyDay }) {
   const { t, i18n } = useTranslation()
   const save = useSaveBody()
+  const [bottle, chooseBottle] = useBottle()
   const liters = (ml: number) => new Intl.NumberFormat(i18n.language).format(ml / 1000)
   const water = (by: number) =>
     save.mutate({ ...day, waterMl: Math.min(MAX_WATER_ML, Math.max(0, day.waterMl + by)) })
@@ -84,6 +86,30 @@ export function BodyTracker({ day }: { day: BodyDay }) {
               +{ml} {t('body.ml')}
             </Tap>
           ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Tap
+            label={t('body.lessBottle')}
+            disabled={day.waterMl === 0}
+            onClick={() => water(-bottle)}
+          >
+            −1
+          </Tap>
+          <Tap label={t('body.moreBottle')} onClick={() => water(bottle)}>
+            {t('body.bottle')}
+          </Tap>
+          <Select
+            aria-label={t('body.bottleSize')}
+            className="!w-auto !py-1 text-sm"
+            value={bottle}
+            onChange={(e) => chooseBottle(Number(e.target.value))}
+          >
+            {BOTTLE_SIZES_ML.map((ml) => (
+              <option key={ml} value={ml}>
+                {t('body.bottleLiters', { liters: liters(ml) })}
+              </option>
+            ))}
+          </Select>
         </div>
       </Row>
       <Row icon={Moon}>

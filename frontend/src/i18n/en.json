@@ -616,7 +616,12 @@
     "waterLiters": "Water, l",
     "sleepHours": "Sleep, h",
     "stretchMinutes": "Stretching, min",
-    "yes": "Yes"
+    "yes": "Yes",
+    "bottle": "+1 bottle",
+    "moreBottle": "Add 1 bottle of water",
+    "lessBottle": "Remove 1 bottle of water",
+    "bottleSize": "Bottle size",
+    "bottleLiters": "{{liters}} l"
   },
   "fitness": {
     "next": "Next in your program",
