@@ -14,7 +14,7 @@ function RuleCheck({ id, rule, date }: { id: string; rule: ChallengeRule; date: 
       <label className="flex cursor-pointer items-center gap-3 rounded-lg py-1">
         <input
           type="checkbox"
-          className="size-5 shrink-0"
+          className="size-4.5 shrink-0"
           checked={kept}
           disabled={set.isPending}
           onChange={() => set.mutate({ id, ruleId: rule.id, date, kept: !kept })}

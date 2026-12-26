@@ -29,9 +29,9 @@ export function HabitCheck({ item, onToggle, className = '', children }: Props) 
       {children}
       <span
         aria-hidden
-        className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-white ${item.done ? 'border-accent bg-accent' : 'border-muted/70'}`}
+        className={`flex size-4.5 shrink-0 items-center justify-center rounded-full border text-white ${item.done ? 'border-accent bg-accent' : 'border-muted bg-white'}`}
       >
-        {item.done && <Check size={16} strokeWidth={3} />}
+        {item.done && <Check size={12} strokeWidth={3.5} />}
       </span>
     </label>
   )

@@ -33,7 +33,14 @@ export function MyDay({ data, has }: Props) {
   const check = (key: string) => {
     const item = habits.find((h) => h.habit.systemKey === key)
     return (
-      item && <HabitCheck item={item} onToggle={() => onToggle(item)} className="rounded-full" />
+      item && (
+        // Easier to tap than the circle looks.
+        <HabitCheck
+          item={item}
+          onToggle={() => onToggle(item)}
+          className="rounded-full after:absolute after:-inset-2"
+        />
+      )
     )
   }
   const day = data.body ?? emptyDay(date)
