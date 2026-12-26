@@ -73,7 +73,7 @@ export function Island({ groups, currentId, title }: Props) {
             aria-current={current ? 'true' : undefined}
             className={`flex h-10 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full text-sm transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-reduce:transition-none ${
               compact && !kept ? 'invisible max-w-0 px-0 opacity-0' : 'max-w-72 px-3 opacity-100'
-            } ${current ? 'bg-sage-dark font-medium' : 'hover:bg-sage-dark/50'}`}
+            } ${current ? 'bg-sage-dark' : 'hover:bg-sage-dark/50'}`}
           >
             <Icon size={18} className="shrink-0" aria-hidden />
             <span className={compact && kept ? '' : 'hidden lg:inline'}>

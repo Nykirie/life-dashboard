@@ -43,6 +43,11 @@
 }
 
 @layer base {
+  /* Short and long pages have the same width, so nothing jumps sideways between them. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-wash text-ink antialiased;
   }

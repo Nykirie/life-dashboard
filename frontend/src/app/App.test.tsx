@@ -62,6 +62,18 @@ describe('route protection', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument()
   })
 
+  it('starts a chosen page from its top', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    setup('/')
+    const area = await screen.findByRole('link', { name: 'Lifestyle' })
+    expect(scroll).not.toHaveBeenCalled()
+
+    await userEvent.click(area)
+    expect(await screen.findByText('tasks content')).toBeInTheDocument()
+    expect(scroll).toHaveBeenCalledWith(0, 0)
+  })
+
   it('has no side menu on the home screen', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
     setup('/')

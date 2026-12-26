@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { LogOut, Settings } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Sprig } from '@/components/ui/Sprig'
 import { authApi, meApi } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
@@ -47,6 +48,7 @@ export default function AppLayout() {
   const { t } = useTranslation()
   const { data: me } = useMe()
   const location = useLocation()
+  const navigationType = useNavigationType()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -57,6 +59,11 @@ export default function AppLayout() {
       navigate('/login', { replace: true })
     },
   })
+
+  // A chosen page starts from its top; "back" returns to where it was.
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [location.pathname, navigationType])
 
   const groups = visibleGroups(me?.enabledModules ?? [])
   const current = navItemOf(location.pathname)
@@ -75,7 +82,11 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex h-16 items-center justify-between gap-3 px-4 md:px-6">
+      {/* First on the page and with one place on the screen, whether the page is scrolled or not. */}
+      <div className="pointer-events-none sticky top-2 z-30 mt-2 flex h-14 items-start justify-center px-2">
+        <Island groups={groups} currentId={currentId} title={title} />
+      </div>
+      <header className="flex h-16 2xl:-mt-15 items-center justify-between gap-3 px-4 md:px-6">
         <span className="truncate text-lg font-medium">{t('app.name')}</span>
         <div className="flex shrink-0 items-center gap-1.5">
           {me?.enabledModules.includes('tasks') && <QuickAdd timeZone={me.timeZone} />}
@@ -101,9 +112,6 @@ export default function AppLayout() {
           </button>
         </div>
       </header>
-      <div className="pointer-events-none sticky top-2 z-30 flex h-14 items-start justify-center px-2 2xl:-mt-15">
-        <Island groups={groups} currentId={currentId} title={title} />
-      </div>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:px-6">
         {area && area.items.length > 1 && <AreaMenu group={area} />}
         <main className="mx-auto w-full min-w-0 max-w-6xl flex-1">
