@@ -55,6 +55,12 @@
     @apply bg-wash text-ink antialiased;
   }
 
+  /* The browser's own hint is too pale to read on white. */
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
   /* Tables are thin lines, without boxes. */
   tbody tr {
     @apply border-t border-line;

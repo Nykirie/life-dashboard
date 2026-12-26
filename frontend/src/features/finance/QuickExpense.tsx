@@ -40,6 +40,7 @@ export function QuickExpense({ today }: { today: string }) {
 
   return (
     <form onSubmit={submit} className="space-y-2">
+      <p className="text-sm font-medium">{t('finance.newExpense')}</p>
       <div className="flex flex-wrap gap-2">
         <AmountInput
           aria-label={t('finance.spentAmount')}

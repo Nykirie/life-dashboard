@@ -49,7 +49,7 @@ function DashboardContent({ me }: { me: Me }) {
   const { data, isPending, error } = useDashboard(today)
   const has = (module: string) => me.enabledModules.includes(module)
   const score = data ? dayScore(data) : null
-  // In the shorter column: the first one, unless challenges fill it.
+  // In the shortest column: the first one, unless challenges fill it.
   const thought = data && has('thoughts') && (
     <div className="order-3">
       <ThoughtCard date={today} thought={data.thought} />
@@ -71,7 +71,12 @@ function DashboardContent({ me }: { me: Me }) {
           <p className="mt-0.5 text-muted">{formatDay(today, 'EEEE, d MMMM yyyy', locale)}</p>
         </div>
         {score && score.total > 0 && (
-          <ProgressRing {...score} label={t('dashboard.dayScore', { ...score })} />
+          <div className="flex items-center gap-3">
+            <p className="hidden text-sm text-muted sm:block" aria-hidden>
+              {t('dashboard.dayScore', { ...score })}
+            </p>
+            <ProgressRing {...score} label={t('dashboard.dayScore', { ...score })} />
+          </div>
         )}
       </header>
 
@@ -121,19 +126,6 @@ function DashboardContent({ me }: { me: Me }) {
                 <MoneyCard today={today} value={data.money} />
               </div>
             )}
-            {data.challenges.length > 0 && thought}
-          </div>
-          <div className={`${COLUMN} lg:max-xl:col-span-2`}>
-            {has('habits') && data.habits.length > 0 && (
-              <div className="order-2">
-                <WeekCard today={today} weekStart={me.weekStart} />
-              </div>
-            )}
-            {has('fitness') && (
-              <div className="order-3">
-                <BodyCard date={today} day={data.body} workedOut={data.workedOut} />
-              </div>
-            )}
             {has('mood') && (
               <Card
                 title={t('mood.today')}
@@ -148,6 +140,21 @@ function DashboardContent({ me }: { me: Me }) {
                 <MoodPicker date={today} value={data.mood} />
               </Card>
             )}
+          </div>
+          <div
+            className={`${COLUMN} lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-2 lg:max-xl:items-start lg:max-xl:gap-5 lg:max-xl:space-y-0`}
+          >
+            {has('habits') && data.habits.length > 0 && (
+              <div className="order-2">
+                <WeekCard today={today} weekStart={me.weekStart} />
+              </div>
+            )}
+            {has('fitness') && (
+              <div className="order-3">
+                <BodyCard date={today} day={data.body} workedOut={data.workedOut} />
+              </div>
+            )}
+            {data.challenges.length > 0 && thought}
           </div>
         </div>
       )}

@@ -19,7 +19,7 @@ function Landscape() {
         </linearGradient>
       </defs>
       <rect width="1200" height="240" fill="url(#banner-sky)" />
-      <circle cx="860" cy="104" r="40" fill="#fff6e2" />
+      <circle cx="560" cy="132" r="34" fill="#fff6e2" />
       <path d="M0 150c140-50 250-40 380-8s240 20 380-22 290-30 440 14v106H0Z" fill="#ccd4bd" />
       <path d="M0 184c170-46 300-30 450-4s290 12 430-22 220-14 320 8v74H0Z" fill="#a3af8d" />
       <path d="M0 214c200-34 350-22 540-6s420 4 660-26v58H0Z" fill="#76805f" />
@@ -40,7 +40,7 @@ export function HomeBanner() {
   const { data } = useVision()
   const image = data?.boardImageFileId
   return (
-    <div className="relative h-32 overflow-hidden rounded-2xl bg-sage-soft md:h-52">
+    <div className="relative h-32 overflow-hidden rounded-2xl bg-sage-soft md:h-40">
       {image && <img src={fileUrl(image)} alt="" className="h-full w-full object-cover" />}
       {data && !image && (
         <>

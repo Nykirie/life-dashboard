@@ -54,7 +54,7 @@ export function WeekCard({ today, weekStart }: Props) {
           return (
             <li key={day.date} className="flex flex-col items-center gap-1.5">
               <span
-                className={`flex size-6 items-center justify-center rounded-full text-white ${DOT[level]}`}
+                className={`flex size-6 items-center justify-center rounded-full text-white ${day.planned ? DOT[level] : 'border border-dashed border-muted/50'}`}
                 aria-hidden
               >
                 {level === 4 && <Check size={14} strokeWidth={3} />}

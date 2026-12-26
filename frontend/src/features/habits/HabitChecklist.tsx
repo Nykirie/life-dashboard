@@ -68,10 +68,7 @@ export function HabitChecklist({ habits, date }: { habits: HabitToday[]; date: s
               )}
               <span
                 aria-hidden
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-white ${done ? '' : 'border-line'}`}
-                style={
-                  done ? { backgroundColor: habit.color, borderColor: habit.color } : undefined
-                }
+                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-white ${done ? 'border-accent bg-accent' : 'border-muted/70'}`}
               >
                 {done && <Check size={16} strokeWidth={3} />}
               </span>

@@ -13,5 +13,5 @@ frontend/coverage/
 /local/
 
 # Impeccable: only its config is shared
-/.impeccable/*
+**/.impeccable/*
 !/.impeccable/config.json

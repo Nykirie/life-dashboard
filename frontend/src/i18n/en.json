@@ -615,7 +615,7 @@
   },
   "body": {
     "today": "Body today",
-    "open": "Open",
+    "open": "Open body",
     "trackerTitle": "Water, sleep, stretching",
     "water": "Water",
     "liters": "{{done}} of {{goal}} l",
@@ -1026,6 +1026,7 @@
       "undo": "Remove {{amount}} from {{date}}",
       "deleteTitle": "Delete it?",
       "deleteBody": "“{{name}}” and its history will be deleted for good."
-    }
+    },
+    "newExpense": "New expense"
   }
 }
