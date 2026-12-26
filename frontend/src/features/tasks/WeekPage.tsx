@@ -67,17 +67,19 @@ function WeekContent({ me }: { me: Me }) {
             label={t('tasks.previous')}
             onClick={() => go(shiftDate('week', date, -1))}
           />
-          <Button variant="secondary" onClick={() => go(today)}>
-            {t('tasks.today')}
-          </Button>
+          <span className="min-w-48 text-center font-medium" aria-live="polite">
+            {periodLabel('week', date, me.weekStart, locale)}
+          </span>
           <IconButton
             icon={ChevronRight}
             label={t('tasks.next')}
             onClick={() => go(shiftDate('week', date, 1))}
           />
-          <span className="ml-2 font-medium" aria-live="polite">
-            {periodLabel('week', date, me.weekStart, locale)}
-          </span>
+          {!days.includes(today) && (
+            <Button variant="secondary" className="ml-2" onClick={() => go(today)}>
+              {t('tasks.thisWeek')}
+            </Button>
+          )}
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <details className="relative">

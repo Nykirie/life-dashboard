@@ -199,4 +199,13 @@ describe('WeekPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add a task without a date' }))
     expect(screen.getByLabelText('Plan for')).toHaveValue('NONE')
   })
+
+  it('offers the way back only from another week', async () => {
+    mockApi({})
+    renderWithProviders(<WeekPage />, { route: '/week' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Next period' }))
+    await userEvent.click(screen.getByRole('button', { name: 'This week' }))
+    expect(screen.queryByRole('button', { name: 'This week' })).not.toBeInTheDocument()
+  })
 })
