@@ -9,10 +9,12 @@ interface Props {
   today: string
   /** Habits that already have a check elsewhere; their rules are not repeated. */
   listedKeys: string[]
+  /** It has the whole row for itself. */
+  wide: boolean
 }
 
 /** A running challenge on the home screen. */
-export function ChallengeToday({ challenge, today, listedKeys }: Props) {
+export function ChallengeToday({ challenge, today, listedKeys, wide }: Props) {
   const { t } = useTranslation()
   const { name, dayNumber, durationDays, rules } = challenge
   const rest = rulesOn(challenge, today).filter(
@@ -44,7 +46,7 @@ export function ChallengeToday({ challenge, today, listedKeys }: Props) {
           {rest.length < rules.length && (
             <p className="mb-1 text-xs text-muted">{t('challenges.countedAbove')}</p>
           )}
-          <RuleChecklist challenge={challenge} rules={rest} date={today} />
+          <RuleChecklist challenge={challenge} rules={rest} date={today} wide={wide} />
         </>
       )}
     </section>

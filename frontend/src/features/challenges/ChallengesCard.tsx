@@ -38,6 +38,7 @@ export function ChallengesCard({ challenges, today, listedKeys }: Props) {
             challenge={challenge}
             today={today}
             listedKeys={listedKeys}
+            wide={challenges.length === 1}
           />
         ))}
       </div>

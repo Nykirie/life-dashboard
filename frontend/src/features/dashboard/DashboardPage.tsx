@@ -85,7 +85,12 @@ function DashboardContent({ me }: { me: Me }) {
       {data && (
         <>
           <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-            {has('tasks') && <TodayTasks data={data} weekStart={me.weekStart} />}
+            {(has('tasks') || has('goals')) && (
+              <div className="flex min-w-0 flex-col gap-5">
+                {has('tasks') && <TodayTasks data={data} />}
+                {has('goals') && <GoalsCard />}
+              </div>
+            )}
             {(has('habits') || has('fitness') || has('finance')) && (
               <div className="flex min-w-0 flex-col gap-5">
                 {(has('habits') || has('fitness')) && <MyDay data={data} has={has} />}
@@ -117,26 +122,13 @@ function DashboardContent({ me }: { me: Me }) {
               </div>
             )}
           </div>
-          <div className="grid gap-5 xl:grid-cols-3">
-            {has('challenges') && (
-              <div className={`grid min-w-0 ${data.challenges.length > 1 ? 'xl:col-span-3' : ''}`}>
-                <ChallengesCard
-                  challenges={data.challenges}
-                  today={today}
-                  listedKeys={
-                    has('habits') ? data.habits.flatMap((h) => h.habit.systemKey ?? []) : []
-                  }
-                />
-              </div>
-            )}
-            {has('goals') && (
-              <div
-                className={`grid min-w-0 ${has('challenges') && data.challenges.length < 2 ? 'xl:col-span-2' : 'xl:col-span-3'}`}
-              >
-                <GoalsCard />
-              </div>
-            )}
-          </div>
+          {has('challenges') && (
+            <ChallengesCard
+              challenges={data.challenges}
+              today={today}
+              listedKeys={has('habits') ? data.habits.flatMap((h) => h.habit.systemKey ?? []) : []}
+            />
+          )}
         </>
       )}
     </div>

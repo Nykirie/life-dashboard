@@ -2,9 +2,6 @@ package com.lifedashboard.dashboard;
 
 
 import com.lifedashboard.body.BodyService;
-import com.lifedashboard.category.CategoryKind;
-import com.lifedashboard.category.CategoryResponse;
-import com.lifedashboard.category.CategoryService;
 import com.lifedashboard.challenge.ChallengeService;
 import com.lifedashboard.challenge.ChallengeStatus;
 import com.lifedashboard.finance.FinanceService;
@@ -21,13 +18,8 @@ import com.lifedashboard.thought.ThoughtService;
 import com.lifedashboard.user.UserCalendar;
 import com.lifedashboard.user.UserCalendars;
 import java.time.LocalDate;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,8 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 class DashboardService {
-
-    private static final String NO_CATEGORY_COLOR = "#B0A99F";
 
     private final TaskService tasks;
     private final HabitService habits;
@@ -46,12 +36,11 @@ class DashboardService {
     private final WorkoutService workouts;
     private final ChallengeService challenges;
     private final FinanceService finance;
-    private final CategoryService categories;
     private final UserCalendars calendars;
 
     DashboardService(TaskService tasks, HabitService habits, ThoughtService thoughts, MoodService moods,
             BodyService body, WorkoutService workouts, ChallengeService challenges, FinanceService finance,
-            CategoryService categories, UserCalendars calendars) {
+            UserCalendars calendars) {
         this.tasks = tasks;
         this.habits = habits;
         this.thoughts = thoughts;
@@ -60,7 +49,6 @@ class DashboardService {
         this.workouts = workouts;
         this.challenges = challenges;
         this.finance = finance;
-        this.categories = categories;
         this.calendars = calendars;
     }
 
@@ -85,8 +73,7 @@ class DashboardService {
                 body.find(userId, date).orElse(null),
                 !workouts.range(userId, date, date).isEmpty(),
                 challenges.list(userId).stream().filter(c -> c.status() == ChallengeStatus.ACTIVE).toList(),
-                finance.today(userId),
-                monthDots(userId, planned, month));
+                finance.today(userId));
     }
 
     private static List<TaskResponse> plannedFor(List<TaskResponse> tasks, Horizon horizon, LocalDate date) {
@@ -98,18 +85,5 @@ class DashboardService {
                 .filter(h -> h.habit().frequency() == HabitFrequency.DAILY).toList();
         return new DashboardResponse.HabitProgress(daily.stream().filter(HabitTodayResponse::done).count(),
                 daily.size());
-    }
-
-    private List<DashboardResponse.MonthDot> monthDots(UUID userId, List<TaskResponse> tasks, LocalDate month) {
-        Map<UUID, String> colors = categories.list(userId, CategoryKind.TASK).stream()
-                .collect(Collectors.toMap(CategoryResponse::id, CategoryResponse::color));
-        Map<LocalDate, Set<String>> byDay = new TreeMap<>();
-        tasks.stream()
-                .filter(t -> t.horizon() == Horizon.DAY && !t.plannedDate().isBefore(month))
-                .forEach(t -> byDay.computeIfAbsent(t.plannedDate(), day -> new LinkedHashSet<>())
-                        .add(t.categoryId() == null ? NO_CATEGORY_COLOR
-                                : colors.getOrDefault(t.categoryId(), NO_CATEGORY_COLOR)));
-        return byDay.entrySet().stream()
-                .map(e -> new DashboardResponse.MonthDot(e.getKey(), List.copyOf(e.getValue()))).toList();
     }
 }

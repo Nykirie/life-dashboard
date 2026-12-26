@@ -23,5 +23,4 @@ export interface Dashboard {
   /** The running ones. */
   challenges: Challenge[]
   money: MoneyToday
-  monthDots: { date: string; categoryColors: string[] }[]
 }

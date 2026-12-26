@@ -7,8 +7,7 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Goal } from './api'
 import { useGoals, useStepMutations } from './hooks'
 
-/** Two rows on a wide screen. */
-const SHOWN = 6
+const SHOWN = 3
 
 /** One goal on the home screen: how far it is and what comes next. */
 function NextStep({ goal }: { goal: Goal }) {
@@ -58,6 +57,7 @@ export function GoalsCard() {
     <Card
       title={t('nav.goals')}
       icon={Target}
+      className="flex-1"
       action={
         <Link to="/goals" className="shrink-0 text-sm text-muted hover:underline">
           {t('goals.open')}
@@ -66,7 +66,7 @@ export function GoalsCard() {
     >
       <ErrorNote error={error} />
       {active?.length === 0 && <p className="text-sm text-muted">{t('goals.empty')}</p>}
-      <ul className="grid gap-x-8 gap-y-5 md:grid-cols-3">
+      <ul className="space-y-5">
         {active?.map((goal) => (
           <NextStep key={goal.id} goal={goal} />
         ))}

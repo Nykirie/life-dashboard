@@ -191,8 +191,7 @@
     "openWeek": "Open week",
     "openHabits": "Open habit tracker",
     "myDay": "My day",
-    "openBoard": "Open vision board",
-    "weekOf": "Open the week of {{date}}"
+    "openBoard": "Open vision board"
   },
   "settings": {
     "profile": "Profile",

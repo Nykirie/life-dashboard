@@ -34,12 +34,14 @@ interface Props {
   date: string
   /** Only some of the rules. */
   rules?: ChallengeRule[]
+  /** The rules stand side by side. */
+  wide?: boolean
 }
 
 /** The rules of a challenge for one day. */
-export function RuleChecklist({ challenge, date, rules = challenge.rules }: Props) {
+export function RuleChecklist({ challenge, date, rules = challenge.rules, wide }: Props) {
   return (
-    <ul className="space-y-1 text-sm">
+    <ul className={`grid gap-x-10 gap-y-1 text-sm ${wide ? 'md:grid-cols-2 xl:grid-cols-3' : ''}`}>
       {rules.map((rule) => (
         <RuleCheck key={`${rule.id}-${date}`} id={challenge.id} rule={rule} date={date} />
       ))}

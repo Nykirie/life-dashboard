@@ -191,8 +191,7 @@
     "openWeek": "Към седмицата",
     "openHabits": "Към навиците",
     "myDay": "Моят ден",
-    "openBoard": "Отвори vision board",
-    "weekOf": "Отвори седмицата на {{date}}"
+    "openBoard": "Отвори vision board"
   },
   "settings": {
     "profile": "Профил",

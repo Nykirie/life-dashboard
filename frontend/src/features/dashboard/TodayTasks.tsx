@@ -9,19 +9,14 @@ import { Input } from '@/components/ui/Field'
 import { TaskDrawer } from '@/features/tasks/TaskDrawer'
 import { TaskRow } from '@/features/tasks/TaskRow'
 import { useCategories, useTaskMutations } from '@/features/tasks/hooks'
-import { formatDay } from '@/features/tasks/dates'
-import type { WeekStart } from '@/features/auth/api'
-import { useDateLocale } from '@/lib/useDateLocale'
-import { MiniCalendar } from './MiniCalendar'
 import type { Task } from '@/features/tasks/types'
 import type { Dashboard } from './types'
 
 const SUBHEADING = 'mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted'
 
-/** Everything to do: late, today, this week and this month, with the month below. */
-export function TodayTasks({ data, weekStart }: { data: Dashboard; weekStart: WeekStart }) {
+/** Everything to do: late, today, this week and this month. */
+export function TodayTasks({ data }: { data: Dashboard }) {
   const { t } = useTranslation()
-  const locale = useDateLocale()
   const { data: categories = [] } = useCategories('TASK')
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
   const { create, update, moveToToday } = useTaskMutations()
@@ -69,14 +64,13 @@ export function TodayTasks({ data, weekStart }: { data: Dashboard; weekStart: We
     <Card
       title={t('tasks.title')}
       icon={ListTodo}
-      className="flex flex-col"
       action={
         <Link to="/week" className="text-sm text-muted hover:underline">
           {t('dashboard.openWeek')}
         </Link>
       }
     >
-      <div className="mb-5 space-y-4">
+      <div className="space-y-4">
         {data.overdue.length > 0 && (
           <section aria-label={t('tasks.overdue')}>
             <h3 className={SUBHEADING}>{t('tasks.overdue')}</h3>
@@ -137,10 +131,6 @@ export function TodayTasks({ data, weekStart }: { data: Dashboard; weekStart: We
             <div className="space-y-1.5">{group.tasks.map((task) => row(task))}</div>
           </section>
         ))}
-      </div>
-      <div className="mt-auto border-t border-line pt-4">
-        <h3 className={`${SUBHEADING} text-center`}>{formatDay(data.date, 'LLLL yyyy', locale)}</h3>
-        <MiniCalendar today={data.date} weekStart={weekStart} dots={data.monthDots} />
       </div>
       {open && (
         <TaskDrawer
