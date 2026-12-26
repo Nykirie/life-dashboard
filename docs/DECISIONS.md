@@ -33,3 +33,8 @@
 | 2026-12-26 | The daily app uses port 8090 and only listens on this computer | 8080 is used for development |
 | 2026-12-26 | Habits are reordered with arrow buttons, and percent by month is a bar chart | Arrows also work with a keyboard; bars match the other percentages |
 | 2026-12-26 | Registration is removed completely, not only switched off | Owner decision: the app has exactly one user; the account comes from `APP_INITIAL_USER_*` on the first start |
+| 2026-12-26 | Images can be JPEG, PNG or WebP, not HEIC | Chrome cannot show HEIC |
+| 2026-12-26 | Goals, vision sections and items are saved with `PUT` (the whole record) and `GET /goals` returns everything | Each has one small form; the filters work in the browser on a short list |
+| 2026-12-26 | "→ Task" and "→ Habit" open the prefilled form; there are no `to-task`/`to-habit` endpoints | Cancelling must not leave a record behind |
+| 2026-12-26 | An image is uploaded when its form is saved, and there is no `DELETE /files/{id}` | Files disappear with the last record that uses them (BR-FILE-4). If saving fails after the upload, the unused file stays on disk |
+| 2026-12-26 | Notion data comes in through a general JSON import that skips titles already there; photos are added by hand | No Notion key in the app, no personal data in git, and loading twice is safe |

@@ -291,8 +291,8 @@ life-dashboard/
 ### 3.7 Vision of myself — `/vision` (P1)
 - Вертикален списък от секции („Dress elegant“, „Have friends :)“, „Have my own project“, „Learn to cook“, „Be fit, flexible and healthy“, „Have a lot of different hobbies“…).
 - Всяка секция: снимка вляво, заглавие, сгъваеми подгрупи (по избор) и чеклист.
-- Бутони: **+ Add section**, в секцията **+ Add item**, **Edit**, **Delete**, drag за подреждане. Чекбоксът на елемент го маркира като изпълнен.
-- Елемент от чеклиста може да се превърне в задача (**→ Task**) или навик (**→ Habit**). Създава запис в съответния модул с попълнено заглавие и отваря формата му.
+- Бутони: **+ Add section**, в секцията **+ Add item**, **Edit**, **Delete**, стрелки за подреждане. Чекбоксът на елемент го маркира като изпълнен.
+- Елемент от чеклиста може да се превърне в задача (**→ Task**) или навик (**→ Habit**). Отваря формата на съответния модул с попълнено заглавие; записът се създава при **Save**.
 
 ### 3.8 Месечна рефлексия — `/reflections` (P1)
 Списък по месеци. Детайл `/reflections/2026-12`:
@@ -667,7 +667,7 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 - **BR-CL-1:** „Reset“ задава `done = false` на всички елементи в чеклиста с една транзакция.
 
 ### Файлове
-- **BR-FILE-1:** позволени типове: `image/jpeg`, `image/png`, `image/webp`, `image/heic` за снимки; за документи още `application/pdf`. Максимум 10 MB на файл. Типът се проверява по съдържанието (Apache Tika), не само по разширението.
+- **BR-FILE-1:** позволени типове: `image/jpeg`, `image/png`, `image/webp` за снимки; за документи още `application/pdf`. Максимум 10 MB на файл. Типът се проверява по съдържанието (Apache Tika), не само по разширението.
 - **BR-FILE-2:** файловете се пазят на диск в `APP_STORAGE_PATH/{userId}/{fileId}` зад интерфейс `StorageService` (по-късно може да се смени със S3 без промени в другия код).
 - **BR-FILE-3:** файл се сервира само на собственика му (`GET /api/v1/files/{id}`), с `Cache-Control: private, max-age=86400`.
 - **BR-FILE-4:** при изтриване на запис, който сочи към файл, файлът се изтрива, ако никой друг запис не го ползва (проверка в същата транзакция; физическото изтриване от диска става след commit).
@@ -756,21 +756,20 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 | POST | `/files` | multipart `file` → `{ id, originalName, contentType, sizeBytes, url }` |
 |---|---|---|
 | GET | `/files/{id}` | съдържанието |
-| DELETE | `/files/{id}` | 409, ако се ползва |
 
 ### Цели, Vision
-| GET/POST | `/goals` | `?status=ACTIVE|COMPLETED&tag=` |
+| GET/POST | `/goals` | всички цели; филтрите са във frontend-а |
 |---|---|---|
-| GET/PATCH/DELETE | `/goals/{id}` | |
+| PUT/DELETE | `/goals/{id}` | PUT записва цялата цел |
 | POST | `/goals/{id}/complete` / `/reopen` | |
-| GET | `/vision` | секции с елементите + `boardImage` |
+| GET | `/vision` | секции с елементите + `boardImageFileId` |
 | PUT | `/vision/board-image` | `{ fileId \| null }` |
 | POST | `/vision/sections` | |
-| PATCH/DELETE | `/vision/sections/{id}` | |
+| PUT/DELETE | `/vision/sections/{id}` | |
 | PUT | `/vision/sections/order` | |
 | POST | `/vision/sections/{id}/items` | |
-| PATCH/DELETE | `/vision/items/{id}` | |
-| POST | `/vision/items/{id}/to-task` / `/to-habit` | → 201 с новия запис |
+| PUT/DELETE | `/vision/items/{id}` | |
+| POST | `/import` | `{ goals, visionSections }` → брой добавени и пропуснати; съществуващите заглавия се пропускат |
 
 ### Книги
 | GET/POST | `/books` | `?status=&page=` |
