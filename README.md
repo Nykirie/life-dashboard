@@ -1,6 +1,7 @@
 # Life Dashboard
 
-Personal life dashboard: tasks, habits, goals, a vision page, a daily thought, mood and a monthly reflection. See `SPEC.md`.
+Personal life dashboard: tasks, habits, goals, a vision page, a daily thought, mood, workouts, stretching,
+meals, challenges, a weekly review and a monthly reflection. See `SPEC.md`.
 
 ## Daily use (Mac, Docker Desktop)
 
@@ -32,17 +33,21 @@ scripts/life-dashboard.sh remind on 21:00
 `scripts/life-dashboard.sh autostart off` stops opening it by itself and `scripts/life-dashboard.sh stop` stops the app.
 Your data stays in the Docker volume `dbdata`. `DB_PASSWORD` is fixed when that volume is first created.
 
-### Import goals and vision
+### Import
 
-**Settings → Import** reads a JSON file. Goals and sections whose title is already there are skipped, so the
-same file can be loaded twice. Keep such files in `local/`, which git ignores.
+**Settings → Import** reads a JSON file. Anything whose title or name is already there is skipped, so the same
+file can be loaded twice. Every part is optional. Keep such files in `local/`, which git ignores.
 
 ```json
 {
   "goals": [{ "title": "Read 12 books", "tags": ["Improvement"], "targetDate": "2027-12-31" }],
   "visionSections": [
     { "title": "Learn to cook", "items": [{ "text": "A new recipe", "groupTitle": "Every week" }] }
-  ]
+  ],
+  "workoutPlans": [{ "name": "Day 1", "exercises": [{ "name": "Squat", "sets": 4, "reps": 12 }] }],
+  "stretches": [{ "name": "Cat stretch", "description": "Round the back", "areas": ["UPPER_BACK"] }],
+  "recipes": [{ "name": "Soup", "difficulty": "EASY", "macros": { "calories": 320, "protein": 12 } }],
+  "nutritionTargets": { "calories": 1700, "protein": 120, "carbs": 150, "fat": 60, "fiber": 30 }
 }
 ```
 

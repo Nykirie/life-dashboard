@@ -45,9 +45,19 @@ class HabitStatsTest {
     }
 
     @Test
-    void currentStreak_missedYesterday_startsAgain() {
-        assertThat(stats(daily(LONG_AGO), days(7, 9)).currentStreak()).isEqualTo(1);
-        assertThat(stats(daily(LONG_AGO), days(6, 7)).currentStreak()).isZero();
+    void currentStreak_forgivesOneMissedDayAWeek() {
+        assertThat(stats(daily(LONG_AGO), days(6, 7, 9)).currentStreak()).isEqualTo(3);
+        assertThat(stats(daily(LONG_AGO), days(6, 7)).currentStreak()).isEqualTo(2);
+        // Thursday 3 December and Tuesday 8 December are in different weeks.
+        assertThat(stats(daily(LONG_AGO), days(1, 2, 4, 5, 6, 7, 9)).currentStreak()).isEqualTo(7);
+    }
+
+    @Test
+    void currentStreak_twoMissedDays_breakIt() {
+        assertThat(stats(daily(LONG_AGO), days(4, 5, 6)).currentStreak()).isZero();
+        assertThat(stats(daily(LONG_AGO), days(5, 8, 9)).currentStreak()).isEqualTo(2);
+        // Wednesday 2 and Friday 4 December are in the same week; the later one is forgiven.
+        assertThat(stats(daily(LONG_AGO), days(1, 3, 5, 6, 7, 8)).currentStreak()).isEqualTo(5);
     }
 
     @Test
@@ -82,7 +92,9 @@ class HabitStatsTest {
 
     @Test
     void longestStreak_findsTheLongestRunInHistory() {
-        assertThat(stats(daily(LONG_AGO), days(1, 2, 3, 4, 6, 7, 9)).longestStreak()).isEqualTo(4);
+        assertThat(stats(daily(LONG_AGO), days(1, 2, 3, 4, 6, 7, 9)).longestStreak()).isEqualTo(7);
+        assertThat(stats(daily(LONG_AGO), days(1, 3, 5, 6, 7, 8)).longestStreak()).isEqualTo(5);
+        assertThat(stats(daily(LONG_AGO), days(1, 2, 3, 6, 7)).longestStreak()).isEqualTo(3);
         assertThat(stats(daily(LONG_AGO)).longestStreak()).isZero();
         assertThat(stats(weekly(LONG_AGO, 1), LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 17), dec(8))
                 .longestStreak()).isEqualTo(2);

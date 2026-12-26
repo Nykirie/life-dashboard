@@ -67,10 +67,8 @@ class ReflectionService {
     private ReflectionResponse.Summary summary(UUID userId, YearMonth month) {
         LocalDate first = month.atDay(1);
         LocalDate last = month.atEndOfMonth();
-        List<ReflectionResponse.HabitRate> rates = habits.month(userId, month).habits().stream()
-                .map(row -> new ReflectionResponse.HabitRate(row.habit(), row.monthRate())).toList();
         List<MoodResponse> days = moods.range(userId, first, last);
-        return new ReflectionResponse.Summary(rates, tasks.countCompleted(userId, first, last),
+        return new ReflectionResponse.Summary(habits.rates(userId, first, last), tasks.countCompleted(userId, first, last),
                 goals.completedBetween(userId, first, last), average(days, MoodResponse::mood),
                 average(days, MoodResponse::energy));
     }

@@ -139,13 +139,65 @@ public class HabitService {
         if (date.isBefore(habit.getStartDate())) {
             throw ApiException.badRequest("habit.log.beforeStart", "The date is before the habit started");
         }
-        logs.add(userId, id, date);
+        logs.add(userId, id, date, false);
     }
 
     @Transactional
     void unmarkDone(UUID userId, UUID id, LocalDate date) {
         findActive(userId, id);
         logs.remove(id, date);
+    }
+
+    /** BR-HAB-10: another module knows whether the starter habit was done. A tick made by hand is never taken away. */
+    @Transactional
+    public void markAutomatically(UUID userId, String systemKey, LocalDate date, boolean done) {
+        for (Habit habit : openHabits(userId, systemKey, date)) {
+            if (done) {
+                logs.add(userId, habit.getId(), date, true);
+            } else {
+                logs.removeAutomatic(habit.getId(), date);
+            }
+        }
+    }
+
+    /** The same as ticking the starter habit by hand; does nothing when it is archived or had not started. */
+    @Transactional
+    public void setDoneByKey(UUID userId, String systemKey, LocalDate date, boolean done) {
+        for (Habit habit : openHabits(userId, systemKey, date)) {
+            if (done) {
+                logs.add(userId, habit.getId(), date, false);
+            } else {
+                logs.remove(habit.getId(), date);
+            }
+        }
+    }
+
+    public Map<String, Set<LocalDate>> doneDaysByKey(UUID userId) {
+        Map<UUID, Set<LocalDate>> doneDays = logs.doneDaysOf(userId);
+        Map<String, Set<LocalDate>> byKey = new HashMap<>();
+        for (Habit habit : repository.findByUserIdOrderBySortOrderAscCreatedAtAsc(userId)) {
+            if (habit.getSystemKey() != null) {
+                byKey.computeIfAbsent(habit.getSystemKey(), key -> new HashSet<>())
+                        .addAll(doneDays.getOrDefault(habit.getId(), Set.of()));
+            }
+        }
+        return byKey;
+    }
+
+    /** How much of the plan was done in the period, for every habit that was active in it. */
+    public List<HabitRateResponse> rates(UUID userId, LocalDate first, LocalDate last) {
+        UserCalendar calendar = calendars.of(userId);
+        Map<UUID, Set<LocalDate>> doneDays = logs.doneDaysOf(userId);
+        return repository.findByUserIdOrderBySortOrderAscCreatedAtAsc(userId).stream()
+                .filter(habit -> overlaps(habit, first, last))
+                .map(habit -> new HabitRateResponse(HabitResponse.of(habit),
+                        statsOf(habit, doneDays, calendar).rate(first, last)))
+                .toList();
+    }
+
+    private List<Habit> openHabits(UUID userId, String systemKey, LocalDate date) {
+        return repository.findByUserIdAndSystemKeyAndArchivedAtIsNull(userId, systemKey).stream()
+                .filter(habit -> habit.isActiveOn(date)).toList();
     }
 
     /** The active habits as of one day, for the home screen. */

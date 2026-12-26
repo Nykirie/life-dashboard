@@ -6,6 +6,8 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { ApiError } from '@/lib/apiClient'
 import { importApi } from './importApi'
 
+const COUNTED = ['goals', 'visionSections', 'workoutPlans', 'stretches', 'recipes'] as const
+
 async function importFile(file: File) {
   let data: unknown
   try {
@@ -16,7 +18,7 @@ async function importFile(file: File) {
   return importApi.run(data)
 }
 
-/** Loads goals and vision sections from a JSON file. What is already there is left alone. */
+/** Loads goals, vision, workouts, stretches and recipes from a JSON file. What is already there is left alone. */
 export function ImportSettings() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -24,6 +26,13 @@ export function ImportSettings() {
     mutationFn: importFile,
     onSuccess: () => queryClient.invalidateQueries(),
   })
+
+  const added = [
+    ...COUNTED.filter((key) => run.data?.[key]).map((key) =>
+      t(`import.counts.${key}`, { count: run.data?.[key] }),
+    ),
+    ...(run.data?.nutritionTargets ? [t('import.counts.nutritionTargets')] : []),
+  ]
 
   return (
     <Card title={t('import.title')} className="max-w-lg">
@@ -46,7 +55,8 @@ export function ImportSettings() {
         </label>
         {run.data && (
           <p role="status" className="text-green-800">
-            {t('import.done', { ...run.data })}
+            {added.length > 0 ? t('import.done', { list: added.join(', ') }) : t('import.nothing')}{' '}
+            {run.data.skipped > 0 && t('import.skipped', { count: run.data.skipped })}
           </p>
         )}
         <ErrorNote error={run.error} />

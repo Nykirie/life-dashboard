@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
+import { Chip } from '@/components/ui/Chip'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
@@ -19,11 +20,6 @@ type Status = (typeof STATUSES)[number]
 
 const hasStatus = (goal: Goal, status: Status) =>
   status === 'all' || (goal.completedAt !== null) === (status === 'completed')
-
-const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-brown-600 ${
-    on ? 'border-brown-600 bg-brown-600 text-white' : 'border-sand-200 bg-white hover:bg-sand-100'
-  }`
 
 function GoalsContent({ me }: { me: Me }) {
   const { t } = useTranslation()
@@ -59,29 +55,17 @@ function GoalsContent({ me }: { me: Me }) {
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <div role="group" aria-label={t('goals.filterStatus')} className="flex flex-wrap gap-2">
             {STATUSES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={status === s}
-                onClick={() => setStatus(s)}
-                className={chip(status === s)}
-              >
+              <Chip key={s} on={status === s} onClick={() => setStatus(s)}>
                 {t(`goals.status.${s}`)} {goals.filter((g) => hasStatus(g, s)).length}
-              </button>
+              </Chip>
             ))}
           </div>
           {tags.length > 0 && (
             <div role="group" aria-label={t('goals.filterTag')} className="flex flex-wrap gap-2">
               {tags.map((x) => (
-                <button
-                  key={x}
-                  type="button"
-                  aria-pressed={tag === x}
-                  onClick={() => setTag(tag === x ? null : x)}
-                  className={chip(tag === x)}
-                >
+                <Chip key={x} on={tag === x} onClick={() => setTag(tag === x ? null : x)}>
                   {tagLabel(t, x)}
-                </button>
+                </Chip>
               ))}
             </div>
           )}

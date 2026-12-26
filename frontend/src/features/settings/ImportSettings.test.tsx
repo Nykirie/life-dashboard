@@ -11,15 +11,21 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('ImportSettings', () => {
   it('sends the file and says what was added', async () => {
-    const run = vi
-      .spyOn(importApi, 'run')
-      .mockResolvedValue({ goals: 23, visionSections: 7, skipped: 1 })
+    const run = vi.spyOn(importApi, 'run').mockResolvedValue({
+      goals: 23,
+      visionSections: 0,
+      workoutPlans: 5,
+      stretches: 1,
+      recipes: 0,
+      nutritionTargets: true,
+      skipped: 1,
+    })
     renderWithProviders(<ImportSettings />)
 
     await userEvent.upload(screen.getByLabelText('Choose file'), json('{"goals":[]}'))
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Added 23 goals and 7 vision sections. Skipped as already there: 1.',
+      'Added: 23 goals, 5 training days, 1 stretch, daily food targets. Skipped as already there: 1.',
     )
     expect(run).toHaveBeenCalledWith({ goals: [] })
   })

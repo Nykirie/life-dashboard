@@ -1,0 +1,26 @@
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { Card } from '@/components/ui/Card'
+import { ErrorNote } from '@/components/ui/ErrorNote'
+import { MacroBars } from './MacroBars'
+import { useMealWeek } from './hooks'
+
+/** What was eaten on one day. */
+export function FoodToday({ date }: { date: string }) {
+  const { t } = useTranslation()
+  const { data, error } = useMealWeek(date)
+  const day = data?.days.find((d) => d.date === date)
+  return (
+    <Card
+      title={t('meals.food')}
+      action={
+        <Link to="/meals" className="text-sm text-brown-600 hover:underline">
+          {t('meals.open')}
+        </Link>
+      }
+    >
+      <ErrorNote error={error} />
+      {day && <MacroBars eaten={day.eaten} targets={data?.targets ?? null} />}
+    </Card>
+  )
+}

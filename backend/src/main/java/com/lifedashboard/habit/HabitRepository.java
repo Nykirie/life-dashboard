@@ -15,4 +15,6 @@ interface HabitRepository extends JpaRepository<Habit, UUID> {
     List<Habit> findByUserIdAndArchivedAtIsNullOrderBySortOrderAscCreatedAtAsc(UUID userId);
 
     boolean existsByUserId(UUID userId);
+
+    List<Habit> findByUserIdAndSystemKeyAndArchivedAtIsNull(UUID userId, String systemKey);
 }
