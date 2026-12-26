@@ -90,30 +90,27 @@ function GoalsContent({ me }: { me: Me }) {
           <p className="font-medium text-lg">
             {t('goals.progress', { done, total: goals.length })}
           </p>
-          <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>
-            <Plus size={16} aria-hidden /> {t('goals.new')}
-          </Button>
-        </div>
-      )}
-
-      {goals.length > 0 && (
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <div role="group" aria-label={t('goals.filterStatus')} className="flex flex-wrap gap-2">
-            {STATUSES.map((s) => (
-              <Chip key={s} on={status === s} onClick={() => setStatus(s)}>
-                {t(`goals.status.${s}`)} {goals.filter((g) => hasStatus(g, s)).length}
-              </Chip>
-            ))}
-          </div>
-          {tags.length > 0 && (
-            <div role="group" aria-label={t('goals.filterTag')} className="flex flex-wrap gap-2">
-              {tags.map((x) => (
-                <Chip key={x} on={tag === x} onClick={() => setTag(tag === x ? null : x)}>
-                  {tagLabel(t, x)}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 md:justify-end">
+            <div role="group" aria-label={t('goals.filterStatus')} className="flex flex-wrap gap-2">
+              {STATUSES.map((s) => (
+                <Chip key={s} on={status === s} onClick={() => setStatus(s)}>
+                  {t(`goals.status.${s}`)} {goals.filter((g) => hasStatus(g, s)).length}
                 </Chip>
               ))}
             </div>
-          )}
+            {tags.length > 0 && (
+              <div role="group" aria-label={t('goals.filterTag')} className="flex flex-wrap gap-2">
+                {tags.map((x) => (
+                  <Chip key={x} on={tag === x} onClick={() => setTag(tag === x ? null : x)}>
+                    {tagLabel(t, x)}
+                  </Chip>
+                ))}
+              </div>
+            )}
+            <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>
+              <Plus size={16} aria-hidden /> {t('goals.new')}
+            </Button>
+          </div>
         </div>
       )}
 
