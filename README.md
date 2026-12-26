@@ -1,6 +1,6 @@
 # Life Dashboard
 
-Personal life dashboard: tasks, habits, goals, a vision page and a daily thought. See `SPEC.md`.
+Personal life dashboard: tasks, habits, goals, a vision page, a daily thought, mood and a monthly reflection. See `SPEC.md`.
 
 ## Daily use (Mac, Docker Desktop)
 
@@ -23,7 +23,13 @@ Open it by itself at every login and every day at 08:30:
 scripts/life-dashboard.sh autostart on 08:30
 ```
 
-`scripts/life-dashboard.sh autostart off` undoes that and `scripts/life-dashboard.sh stop` stops the app.
+Ask every evening at 21:00 whether to open it and fill in the day (`remind off` stops that):
+
+```bash
+scripts/life-dashboard.sh remind on 21:00
+```
+
+`scripts/life-dashboard.sh autostart off` stops opening it by itself and `scripts/life-dashboard.sh stop` stops the app.
 Your data stays in the Docker volume `dbdata`. `DB_PASSWORD` is fixed when that volume is first created.
 
 ### Import goals and vision

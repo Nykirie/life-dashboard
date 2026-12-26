@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-mood-reflections
+      author: life-dashboard
+      changes:
+        - createTable:
+            tableName: mood_entries
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_mood_entries_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: entry_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: mood, type: INT }
+              - column: { name: energy, type: INT }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: mood_entries
+            columnNames: user_id, entry_date
+            constraintName: mood_entries_user_date_key
+        - createTable:
+            tableName: monthly_reflections
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_monthly_reflections_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: month, type: DATE, constraints: { nullable: false } }
+              - column: { name: highlights, type: TEXT, constraints: { nullable: false } }
+              - column: { name: challenges, type: TEXT, constraints: { nullable: false } }
+              - column: { name: reflection, type: TEXT, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: monthly_reflections
+            columnNames: user_id, month
+            constraintName: monthly_reflections_user_month_key
+        - sql:
+            sql: |
+              ALTER TABLE mood_entries ADD CONSTRAINT mood_entries_scale_check
+                CHECK (mood BETWEEN 1 AND 5 AND energy BETWEEN 1 AND 5 AND (mood IS NOT NULL OR energy IS NOT NULL));

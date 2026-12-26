@@ -9,6 +9,9 @@ import GoalsPage from '@/features/goals/GoalsPage'
 import HabitDetailPage from '@/features/habits/HabitDetailPage'
 import HabitsManagePage from '@/features/habits/HabitsManagePage'
 import HabitsPage from '@/features/habits/HabitsPage'
+import MoodPage from '@/features/mood/MoodPage'
+import ReflectionPage from '@/features/reflections/ReflectionPage'
+import ReflectionsPage from '@/features/reflections/ReflectionsPage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import TasksPage from '@/features/tasks/TasksPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
@@ -37,6 +40,9 @@ const pages = [
   { path: '/thoughts', module: 'thoughts', element: <ThoughtsPage /> },
   { path: '/goals', module: 'goals', element: <GoalsPage /> },
   { path: '/vision', module: 'vision', element: <VisionPage /> },
+  { path: '/mood', module: 'mood', element: <MoodPage /> },
+  { path: '/reflections', module: 'reflections', element: <ReflectionsPage /> },
+  { path: '/reflections/:month', module: 'reflections', element: <ReflectionPage /> },
 ]
 const comingSoonRoutes = navGroups
   .flatMap((g) => g.items)

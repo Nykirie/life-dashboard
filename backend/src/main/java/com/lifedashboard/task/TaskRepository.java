@@ -1,5 +1,6 @@
 package com.lifedashboard.task;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -17,6 +18,13 @@ interface TaskRepository extends JpaRepository<Task, UUID>, JpaSpecificationExec
     List<Task> findByIdInAndUserId(Collection<UUID> ids, UUID userId);
 
     List<Task> findByUserIdAndHorizonOrderBySortOrderAscCreatedAtAsc(UUID userId, Horizon horizon);
+
+    @Query("""
+            select count(t) from Task t
+            where t.userId = :userId and t.status = com.lifedashboard.task.TaskStatus.DONE
+              and t.completedAt >= :from and t.completedAt < :to
+            """)
+    long countCompleted(@Param("userId") UUID userId, @Param("from") Instant from, @Param("to") Instant to);
 
     @Query("select coalesce(max(t.sortOrder), 0) from Task t where t.userId = :userId")
     int maxSortOrder(@Param("userId") UUID userId);

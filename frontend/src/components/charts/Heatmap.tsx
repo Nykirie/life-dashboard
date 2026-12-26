@@ -26,10 +26,19 @@ interface HeatmapProps {
   focusDate?: string
   /** Off when a day is only done or not done. */
   scale?: boolean
+  /** What the lightest and the darkest colour mean, when it is not "less" and "more". */
+  scaleLabels?: [string, string]
 }
 
 /** Weeks as columns and weekdays as rows. Pointing at or tapping a day spells it out below. */
-export function Heatmap({ days, weekStart, summary, focusDate, scale = true }: HeatmapProps) {
+export function Heatmap({
+  days,
+  weekStart,
+  summary,
+  focusDate,
+  scale = true,
+  scaleLabels,
+}: HeatmapProps) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const scroller = useRef<HTMLDivElement>(null)
@@ -87,11 +96,11 @@ export function Heatmap({ days, weekStart, summary, focusDate, scale = true }: H
         </span>
         {scale && (
           <span className="flex shrink-0 items-center gap-1" aria-hidden>
-            {t('charts.less')}
+            {scaleLabels?.[0] ?? t('charts.less')}
             {LEVEL_CLASS.map((c) => (
               <span key={c} className={`size-2.5 rounded-[3px] ${c}`} />
             ))}
-            {t('charts.more')}
+            {scaleLabels?.[1] ?? t('charts.more')}
           </span>
         )}
       </div>

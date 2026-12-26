@@ -97,6 +97,11 @@
     },
     "import": {
       "notJson": "This is not a JSON file"
+    },
+    "reflection": {
+      "month": {
+        "future": "This month has not started yet"
+      }
     }
   },
   "layout": {
@@ -135,7 +140,9 @@
     "stylist": "Stylist",
     "house": "House",
     "challenges": "Challenges",
-    "checklists": "Checklists"
+    "checklists": "Checklists",
+    "mood": "Mood and energy",
+    "reflections": "Monthly reflection"
   },
   "dashboard": {
     "greeting": {
@@ -464,5 +471,59 @@
     "hint": "Load goals and vision sections from a JSON file. Anything with a title you already have is skipped.",
     "choose": "Choose file",
     "done": "Added {{goals}} goals and {{visionSections}} vision sections. Skipped as already there: {{skipped}}."
+  },
+  "mood": {
+    "today": "How is today?",
+    "openYear": "Whole year",
+    "howWasIt": "How was the day?",
+    "day": "Day",
+    "notRated": "Not rated",
+    "average": "Average {{value}} of 5",
+    "yearSummary": "{{year}}: {{days}} rated days, average {{value}} of 5",
+    "mood": {
+      "name": "Mood",
+      "1": "Very bad",
+      "2": "Bad",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Great"
+    },
+    "energy": {
+      "name": "Energy",
+      "1": "Exhausted",
+      "2": "Tired",
+      "3": "Normal",
+      "4": "Rested",
+      "5": "Full of energy"
+    },
+    "low": "Low",
+    "high": "High"
+  },
+  "reflections": {
+    "intro": "A few minutes a month to see how far you have come.",
+    "all": "All months",
+    "write": "Not written yet",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "yourWords": "In your words",
+    "highlights": "Highlights",
+    "challenges": "Challenges",
+    "reflection": "Reflection",
+    "hints": {
+      "highlights": "What made you happy or proud?",
+      "challenges": "What was hard?",
+      "reflection": "What do you take with you into the next month?"
+    },
+    "autosave": "Saves by itself while you write.",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSaved": "Not saved",
+    "retry": "Save again",
+    "summary": "The month in numbers",
+    "tasksDone": "tasks done",
+    "goalsDone": "goals completed",
+    "averageMood": "average mood of 5",
+    "averageEnergy": "average energy of 5",
+    "prompt": "Time to look back: write your reflection for {{month}}"
   }
 }

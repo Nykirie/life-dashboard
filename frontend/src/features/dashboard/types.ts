@@ -1,4 +1,5 @@
 import type { HabitToday } from '@/features/habits/types'
+import type { Ratings } from '@/features/mood/api'
 import type { Task } from '@/features/tasks/types'
 
 export interface Dashboard {
@@ -11,5 +12,7 @@ export interface Dashboard {
   /** Daily habits only. */
   habitProgress: { done: number; total: number }
   thought: string | null
+  /** null until the day is rated. */
+  mood: Ratings | null
   monthDots: { date: string; categoryColors: string[] }[]
 }

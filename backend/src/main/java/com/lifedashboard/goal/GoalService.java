@@ -38,6 +38,12 @@ public class GoalService {
         return repository.findByUserId(userId).stream().sorted(DISPLAY_ORDER).map(GoalResponse::of).toList();
     }
 
+    /** Goals completed on the given days (inclusive), in the order they were completed. */
+    public List<GoalResponse> completedBetween(UUID userId, LocalDate from, LocalDate to) {
+        return repository.findByUserIdAndCompletedAtBetweenOrderByCompletedAt(userId, from, to).stream()
+                .map(GoalResponse::of).toList();
+    }
+
     @Transactional
     GoalResponse create(UUID userId, GoalRequest request) {
         files.requireOwned(userId, request.imageFileId());

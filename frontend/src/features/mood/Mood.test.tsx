@@ -1,0 +1,86 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { meApi } from '@/features/auth/api'
+import DashboardPage from '@/features/dashboard/DashboardPage'
+import { dashboardApi } from '@/features/dashboard/api'
+import { todayIn } from '@/features/tasks/dates'
+import { ApiError } from '@/lib/apiClient'
+import { dashboard } from '@/test/habitData'
+import { renderWithProviders, sampleMe } from '@/test/renderApp'
+import MoodPage from './MoodPage'
+import { moodApi } from './api'
+
+const today = todayIn(sampleMe.timeZone)
+const moodRow = () => within(screen.getByRole('group', { name: 'Mood' }))
+
+beforeEach(() => {
+  vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, enabledModules: ['mood'] })
+})
+afterEach(() => vi.restoreAllMocks())
+
+describe('mood on the home screen', () => {
+  it('keeps both ratings when they are tapped quickly one after another', async () => {
+    vi.spyOn(dashboardApi, 'get').mockResolvedValue(dashboard({ date: today }))
+    let finishFirst = () => {}
+    const save = vi
+      .spyOn(moodApi, 'save')
+      .mockReturnValueOnce(new Promise((resolve) => (finishFirst = () => resolve(undefined))))
+      .mockResolvedValue(undefined)
+    renderWithProviders(<DashboardPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Good' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tired' }))
+    expect(save).toHaveBeenCalledTimes(1)
+    finishFirst()
+
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect(save).toHaveBeenNthCalledWith(1, today, { mood: 4, energy: null })
+    expect(save).toHaveBeenNthCalledWith(2, today, { mood: 4, energy: 2 })
+  })
+
+  it('clears a rating that is tapped again', async () => {
+    vi.spyOn(dashboardApi, 'get').mockResolvedValue(
+      dashboard({ date: today, mood: { mood: 4, energy: 2 } }),
+    )
+    const save = vi.spyOn(moodApi, 'save').mockResolvedValue(undefined)
+    renderWithProviders(<DashboardPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Good', pressed: true }))
+
+    expect(save).toHaveBeenCalledWith(today, { mood: null, energy: 2 })
+  })
+
+  it('goes back and says why when saving fails', async () => {
+    vi.spyOn(dashboardApi, 'get').mockResolvedValue(dashboard({ date: today }))
+    vi.spyOn(moodApi, 'save').mockRejectedValue(new ApiError(400, 'VALIDATION_FAILED'))
+    renderWithProviders(<DashboardPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Great' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    await waitFor(() => expect(moodRow().getByText('Not rated')).toBeInTheDocument())
+  })
+})
+
+describe('MoodPage', () => {
+  it('shows the year with its average and rates a past day', async () => {
+    const year = vi.spyOn(moodApi, 'year').mockResolvedValue([
+      { date: '2025-03-01', mood: 5, energy: null },
+      { date: '2025-03-02', mood: 4, energy: null },
+    ])
+    const save = vi.spyOn(moodApi, 'save').mockResolvedValue(undefined)
+    renderWithProviders(<MoodPage />)
+
+    fireEvent.change(await screen.findByLabelText('Day'), { target: { value: '2025-03-02' } })
+
+    expect(
+      await screen.findByRole('img', { name: '2025: 2 rated days, average 4.5 of 5' }),
+    ).toBeInTheDocument()
+    expect(year).toHaveBeenLastCalledWith(2025)
+    expect(moodRow().getByRole('button', { name: 'Good' })).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(moodRow().getByRole('button', { name: 'Bad' }))
+    expect(save).toHaveBeenCalledWith('2025-03-02', { mood: 2, energy: null })
+  })
+})
