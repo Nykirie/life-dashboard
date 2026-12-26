@@ -623,6 +623,7 @@
     "stretchMinutes": "Разтягане, мин",
     "yes": "Да",
     "bottle": "+1 бутилка",
+    "bottleLess": "−1 бутилка",
     "moreBottle": "Добави 1 бутилка вода",
     "lessBottle": "Махни 1 бутилка вода",
     "bottleSize": "Размер на бутилката",

@@ -79,7 +79,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
             disabled={day.waterMl === 0}
             onClick={() => water(-250)}
           >
-            −250
+            −250 {t('body.ml')}
           </Tap>
           {[250, 500].map((ml) => (
             <Tap key={ml} label={t('body.moreWater', { ml })} onClick={() => water(ml)}>
@@ -93,7 +93,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
             disabled={day.waterMl === 0}
             onClick={() => water(-bottle)}
           >
-            −1
+            {t('body.bottleLess')}
           </Tap>
           <Tap label={t('body.moreBottle')} onClick={() => water(bottle)}>
             {t('body.bottle')}
@@ -152,7 +152,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
             disabled={day.stretchMinutes === 0}
             onClick={() => stretch(-5)}
           >
-            −5
+            −5 {t('body.min')}
           </Tap>
           {[5, 10].map((minutes) => (
             <Tap

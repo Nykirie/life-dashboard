@@ -623,6 +623,7 @@
     "stretchMinutes": "Stretching, min",
     "yes": "Yes",
     "bottle": "+1 bottle",
+    "bottleLess": "−1 bottle",
     "moreBottle": "Add 1 bottle of water",
     "lessBottle": "Remove 1 bottle of water",
     "bottleSize": "Bottle size",

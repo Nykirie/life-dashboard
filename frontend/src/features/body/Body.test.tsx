@@ -49,7 +49,9 @@ describe('BodyCard', () => {
     await userEvent.selectOptions(screen.getByLabelText('Bottle size'), '1.4 l')
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 bottle of water' }))
     await waitFor(() => expect(stored?.waterMl).toBe(2580))
-    await userEvent.click(screen.getByRole('button', { name: 'Remove 1 bottle of water' }))
+    const less = screen.getByRole('button', { name: 'Remove 1 bottle of water' })
+    expect(less).toHaveTextContent('−1 bottle')
+    await userEvent.click(less)
     await waitFor(() => expect(stored?.waterMl).toBe(1180))
 
     unmount()
