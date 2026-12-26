@@ -192,8 +192,8 @@ life-dashboard/
   - *(горе)* Dashboard
   - **Lifestyle:** Vision of myself, Vision board, Goals, Weekly planner, Tasks, Habit tracker, Mood and energy, Challenges, Checklists
   - **Fitness:** Fitness planner, Stretching
-  - **Health:** Meal planner, Book tracker
-  - **Finances:** Finance, Travel planner, Events
+  - **Health:** Meal planner, Recipes, Shopping list, Book tracker
+  - **Finances:** Month, Every month, Savings and debts, Year, Travel planner, Events
   - **Learning:** Document hub, Projects
   - **Other:** Stylist, House
   - **Review:** Weekly review, Monthly reflection
@@ -340,13 +340,15 @@ life-dashboard/
 - Бутон **I stretched 10 minutes** добавя минутите към деня.
 
 ### 3.12 Meal planner — `/meals` (P2)
+Три страници в лявото меню; избраната седмица се пази при смяна.
+
 - **Week** (`?week=`): карта за всеки ден със записите по хранения (Breakfast, Lunch, Late lunch, Dinner, Snack), чекбокс **Eaten**, планирани и изядени калории спрямо целта. Записът е рецепта с брой порции или текст с незадължителни макроси.
 - Бутони: **Copy previous week**, **Clear week** (с потвърждение), **Daily targets** (калории, протеин, въглехидрати, мазнини, фибри).
-- **Recipes** (`?tab=recipes`): галерия. Форма: Name, Image, URL, Cooking time, Difficulty, макроси на порция, Ingredients (по един на ред), Instructions.
-- **Shopping list** (`?tab=shopping`): BR-MEAL-3; отметките се помнят в браузъра за седмицата.
+- **Recipes** (`/meals/recipes`): галерия. Форма: Name, Image, URL, Cooking time, Difficulty, макроси на порция, Ingredients (по един на ред), Instructions.
+- **Shopping list** (`/meals/shopping`): BR-MEAL-3; отметките се помнят в браузъра за седмицата.
 
 ### 3.13 Finance — `/finance` (P2)
-Четири раздела: **Месец**, **Всеки месец**, **Спестявания и дългове**, **Година**. Месецът и годината се сменят с ◀ ▶ (без бъдещи).
+Четири страници в лявото меню: **Месец** `/finance`, **Всеки месец** `/finance/bills`, **Спестявания и дългове** `/finance/savings`, **Година** `/finance/year`; избраният месец се пази при смяна. Месецът и годината се сменят с ◀ ▶ (без бъдещи).
 
 - **Месец:**
   - „Днес можеш да похарчиш още“ (BR-FIN-7), само за текущия месец.

@@ -58,8 +58,13 @@ const pages = [
   { path: '/fitness', module: 'fitness', element: <FitnessPage /> },
   { path: '/fitness/stretching', module: 'fitness', element: <StretchingPage /> },
   { path: '/meals', module: 'meals', element: <MealsPage /> },
+  { path: '/meals/recipes', module: 'meals', element: <MealsPage tab="recipes" /> },
+  { path: '/meals/shopping', module: 'meals', element: <MealsPage tab="shopping" /> },
   { path: '/challenges', module: 'challenges', element: <ChallengesPage /> },
   { path: '/finance', module: 'finance', element: <FinancePage /> },
+  { path: '/finance/bills', module: 'finance', element: <FinancePage tab="bills" /> },
+  { path: '/finance/savings', module: 'finance', element: <FinancePage tab="savings" /> },
+  { path: '/finance/year', module: 'finance', element: <FinancePage tab="year" /> },
   { path: '/reflections', module: 'reflections', element: <ReflectionsPage /> },
   { path: '/reflections/:month', module: 'reflections', element: <ReflectionPage /> },
 ]

@@ -161,7 +161,6 @@
     "stretching": "Stretching",
     "meals": "Meal planner",
     "books": "Book tracker",
-    "finance": "Finance",
     "travel": "Travel planner",
     "events": "Events",
     "documents": "Document hub",
@@ -179,7 +178,13 @@
     "account": "Account",
     "preferences": "Preferences",
     "categories": "Categories",
-    "import": "Import"
+    "import": "Import",
+    "financeMonth": "Month",
+    "bills": "Every month",
+    "savings": "Savings and debts",
+    "financeYear": "Year",
+    "recipes": "Recipes",
+    "shopping": "Shopping list"
   },
   "dashboard": {
     "greeting": {
@@ -723,11 +728,6 @@
     }
   },
   "meals": {
-    "tabs": {
-      "week": "Week",
-      "recipes": "Recipes",
-      "shopping": "Shopping list"
-    },
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "food": "Food",
@@ -917,12 +917,6 @@
     "source": "Source (optional)",
     "what": "What for (optional)",
     "notes": "Notes",
-    "tabs": {
-      "month": "Month",
-      "bills": "Every month",
-      "savings": "Savings and debts",
-      "year": "Year"
-    },
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "previousYear": "Previous year",

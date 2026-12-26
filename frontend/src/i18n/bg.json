@@ -161,7 +161,6 @@
     "stretching": "Разтягане",
     "meals": "Меню",
     "books": "Книги",
-    "finance": "Финанси",
     "travel": "Пътувания",
     "events": "Събития",
     "documents": "Документи",
@@ -179,7 +178,13 @@
     "account": "Акаунт",
     "preferences": "Предпочитания",
     "categories": "Категории",
-    "import": "Импорт"
+    "import": "Импорт",
+    "financeMonth": "Месец",
+    "bills": "Всеки месец",
+    "savings": "Спестявания и дългове",
+    "financeYear": "Година",
+    "recipes": "Рецепти",
+    "shopping": "Списък за пазар"
   },
   "dashboard": {
     "greeting": {
@@ -723,11 +728,6 @@
     }
   },
   "meals": {
-    "tabs": {
-      "week": "Седмица",
-      "recipes": "Рецепти",
-      "shopping": "Списък за пазар"
-    },
     "previousWeek": "Предишна седмица",
     "nextWeek": "Следваща седмица",
     "food": "Храна",
@@ -917,12 +917,6 @@
     "source": "Източник (по желание)",
     "what": "За какво (по желание)",
     "notes": "Бележки",
-    "tabs": {
-      "month": "Месец",
-      "bills": "Всеки месец",
-      "savings": "Спестявания и дългове",
-      "year": "Година"
-    },
     "previousMonth": "Предишен месец",
     "nextMonth": "Следващ месец",
     "previousYear": "Предишна година",

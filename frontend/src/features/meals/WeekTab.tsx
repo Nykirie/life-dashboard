@@ -81,11 +81,16 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
             <section
               key={day.date}
               aria-label={name}
-              className={`flex flex-col gap-3 rounded-xl border bg-white p-4 text-sm ${
+              className={`flex flex-col gap-3 rounded-xl border bg-white p-4 text-sm 2xl:p-3 ${
                 day.date === today ? 'border-accent' : 'border-line'
               }`}
             >
-              <h3 className="font-medium text-base first-letter:uppercase">{name}</h3>
+              <h3>
+                <span className="block font-medium text-base first-letter:uppercase">
+                  {formatDay(day.date, 'EEEE', locale)}
+                </span>
+                <span className="text-muted">{formatDay(day.date, 'd MMM', locale)}</span>
+              </h3>
               {MEAL_TYPES.map((type) => {
                 const meals = day.entries.filter((m) => m.mealType === type)
                 return (
@@ -134,7 +139,7 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
               {day.entries.length > 0 && (
                 <dl className="mt-auto space-y-0.5 border-t border-line pt-2 text-xs tabular-nums">
                   {(['planned', 'eaten'] as const).map((key) => (
-                    <div key={key} className="flex justify-between gap-2">
+                    <div key={key} className="flex flex-wrap justify-between gap-x-2">
                       <dt className="text-muted">{t(`meals.sum.${key}`)}</dt>
                       <dd>
                         {goal === null

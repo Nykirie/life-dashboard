@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useSearchParams } from 'react-router-dom'
 import { Sprig } from '@/components/ui/Sprig'
-import type { NavGroup } from './navigation'
+import type { NavGroup, NavItem } from './navigation'
 
 /**
  * The pages of one area: a panel on the left, on a phone a row that scrolls sideways.
@@ -9,6 +9,11 @@ import type { NavGroup } from './navigation'
  */
 export function AreaMenu({ group }: { group: NavGroup }) {
   const { t } = useTranslation()
+  const [params] = useSearchParams()
+  const address = ({ to, keeps }: NavItem) => {
+    const kept = keeps && params.get(keeps)
+    return kept ? `${to}?${new URLSearchParams({ [keeps]: kept })}` : to
+  }
   const name = t(`nav.groups.${group.id}`)
   return (
     <nav
@@ -22,8 +27,9 @@ export function AreaMenu({ group }: { group: NavGroup }) {
         {group.items.map((item) => (
           <li key={item.id} className="shrink-0">
             <NavLink
-              to={item.to}
-              end={item.to === '/fitness' || item.to === '/settings'}
+              to={address(item)}
+              // Not marked on the pages below it when they have their own place in the menu.
+              end={group.items.some((other) => other.to.startsWith(`${item.to}/`))}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
                   isActive ? 'bg-sage-dark' : 'hover:bg-sage-dark/50'

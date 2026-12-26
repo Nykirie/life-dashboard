@@ -1,5 +1,10 @@
 import {
   Apple,
+  ChartNoAxesColumn,
+  ChefHat,
+  PiggyBank,
+  Repeat,
+  ShoppingBasket,
   Image,
   ListTodo,
   GraduationCap,
@@ -40,6 +45,8 @@ export interface NavItem {
   icon: LucideIcon
   /** Module key checked against `enabledModules`; the route returns 404 when it is not enabled. */
   module: string
+  /** Part of the address that stays when moving between pages that share it: the chosen month or week. */
+  keeps?: string
 }
 
 export interface NavGroup {
@@ -78,7 +85,15 @@ export const navGroups: NavGroup[] = [
     id: 'health',
     icon: Apple,
     items: [
-      { id: 'meals', to: '/meals', icon: Utensils, module: 'meals' },
+      { id: 'meals', to: '/meals', icon: Utensils, module: 'meals', keeps: 'week' },
+      { id: 'recipes', to: '/meals/recipes', icon: ChefHat, module: 'meals', keeps: 'week' },
+      {
+        id: 'shopping',
+        to: '/meals/shopping',
+        icon: ShoppingBasket,
+        module: 'meals',
+        keeps: 'week',
+      },
       { id: 'books', to: '/books', icon: BookOpen, module: 'books' },
     ],
   },
@@ -86,7 +101,16 @@ export const navGroups: NavGroup[] = [
     id: 'finances',
     icon: Wallet,
     items: [
-      { id: 'finance', to: '/finance', icon: Wallet, module: 'finance' },
+      { id: 'financeMonth', to: '/finance', icon: Wallet, module: 'finance', keeps: 'month' },
+      { id: 'bills', to: '/finance/bills', icon: Repeat, module: 'finance', keeps: 'month' },
+      { id: 'savings', to: '/finance/savings', icon: PiggyBank, module: 'finance', keeps: 'month' },
+      {
+        id: 'financeYear',
+        to: '/finance/year',
+        icon: ChartNoAxesColumn,
+        module: 'finance',
+        keeps: 'month',
+      },
       { id: 'travel', to: '/travel', icon: Plane, module: 'travel' },
       { id: 'events', to: '/events', icon: CalendarHeart, module: 'events' },
     ],

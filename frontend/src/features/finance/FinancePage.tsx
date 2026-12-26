@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Chip } from '@/components/ui/Chip'
 import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
@@ -13,15 +12,14 @@ import { MonthTab } from './MonthTab'
 import { SavingsTab } from './SavingsTab'
 import { YearTab } from './YearTab'
 
-const TABS = ['month', 'bills', 'savings', 'year'] as const
+type Tab = 'month' | 'bills' | 'savings' | 'year'
 
-function FinanceContent({ me }: { me: Me }) {
+function FinanceContent({ me, tab }: { me: Me; tab: Tab }) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const today = useToday(me.timeZone)
   const thisMonth = today.slice(0, 7)
   const [params, setParams] = useSearchParams()
-  const tab = TABS.find((x) => x === params.get('tab')) ?? 'month'
   const requested = params.get('month')
   const month =
     isIsoDate(`${requested}-01`) && requested !== null && requested <= thisMonth
@@ -39,33 +37,24 @@ function FinanceContent({ me }: { me: Me }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {TABS.map((x) => (
-            <Chip key={x} on={tab === x} onClick={() => setParams({ tab: x, month })}>
-              {t(`finance.tabs.${x}`)}
-            </Chip>
-          ))}
+      {(tab === 'month' || byYear) && (
+        <div className="flex items-center gap-1">
+          <IconButton
+            icon={ChevronLeft}
+            label={t(byYear ? 'finance.previousYear' : 'finance.previousMonth')}
+            onClick={() => setParams({ month: shifted(-1) })}
+          />
+          <span className="font-medium first-letter:uppercase" aria-live="polite">
+            {byYear ? month.slice(0, 4) : formatDay(first, 'LLLL yyyy', locale)}
+          </span>
+          <IconButton
+            icon={ChevronRight}
+            label={t(byYear ? 'finance.nextYear' : 'finance.nextMonth')}
+            disabled={atEnd}
+            onClick={() => setParams({ month: shifted(1) })}
+          />
         </div>
-        {(tab === 'month' || byYear) && (
-          <div className="flex items-center gap-1">
-            <IconButton
-              icon={ChevronLeft}
-              label={t(byYear ? 'finance.previousYear' : 'finance.previousMonth')}
-              onClick={() => setParams({ tab, month: shifted(-1) })}
-            />
-            <span className="font-medium first-letter:uppercase" aria-live="polite">
-              {byYear ? month.slice(0, 4) : formatDay(first, 'LLLL yyyy', locale)}
-            </span>
-            <IconButton
-              icon={ChevronRight}
-              label={t(byYear ? 'finance.nextYear' : 'finance.nextMonth')}
-              disabled={atEnd}
-              onClick={() => setParams({ tab, month: shifted(1) })}
-            />
-          </div>
-        )}
-      </div>
+      )}
       {tab === 'month' && <MonthTab month={month} today={today} weekStart={me.weekStart} />}
       {tab === 'bills' && <BillsTab today={today} />}
       {tab === 'savings' && <SavingsTab today={today} />}
@@ -79,7 +68,7 @@ function FinanceContent({ me }: { me: Me }) {
   )
 }
 
-export default function FinancePage() {
+export default function FinancePage({ tab = 'month' }: { tab?: Tab }) {
   const { data: me } = useMe()
-  return me ? <FinanceContent me={me} /> : null
+  return me ? <FinanceContent me={me} tab={tab} /> : null
 }

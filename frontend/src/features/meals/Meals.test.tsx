@@ -35,8 +35,8 @@ const week: MealWeek = {
   })),
   targets: macros(1700),
 }
-const show = (query = '') =>
-  renderWithProviders(<MealsPage />, { route: `/meals?week=2026-03-04${query}` })
+const show = (tab?: 'shopping') =>
+  renderWithProviders(<MealsPage tab={tab} />, { route: '/meals?week=2026-03-04' })
 
 beforeEach(() => {
   localStorage.clear()
@@ -89,11 +89,11 @@ describe('MealsPage', () => {
 
   it('remembers what is bought', async () => {
     vi.spyOn(mealsApi, 'shoppingList').mockResolvedValue([{ text: 'Onion', count: 2 }])
-    const { unmount } = show('&tab=shopping')
+    const { unmount } = show('shopping')
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Onion (× 2)' }))
     unmount()
 
-    show('&tab=shopping')
+    show('shopping')
     expect(await screen.findByRole('checkbox', { name: 'Onion (× 2)' })).toBeChecked()
   })
 })

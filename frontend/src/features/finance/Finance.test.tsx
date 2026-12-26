@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -79,7 +80,8 @@ const loan: SavingsGoal = {
   },
   entries: [{ id: 'e1', amount: 60, date: '2026-12-01' }],
 }
-const show = (query: string) => renderWithProviders(<FinancePage />, { route: `/finance?${query}` })
+const show = (query: string, tab?: ComponentProps<typeof FinancePage>['tab']) =>
+  renderWithProviders(<FinancePage tab={tab} />, { route: `/finance?${query}` })
 
 beforeEach(() => {
   vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
@@ -152,7 +154,7 @@ describe('FinancePage', () => {
   it('marks a bill as paid', async () => {
     vi.spyOn(financeApi, 'bills').mockResolvedValue([rent])
     const pay = vi.spyOn(financeApi, 'payBill').mockResolvedValue(transaction({}))
-    show('tab=bills')
+    show('', 'bills')
     await userEvent.click(await screen.findByRole('button', { name: 'Paid: Rent' }))
     expect(pay).toHaveBeenCalledWith('b1', { amount: 400, date: TODAY })
   })
@@ -160,7 +162,7 @@ describe('FinancePage', () => {
   it('shows when a debt ends and takes a payment', async () => {
     vi.spyOn(financeApi, 'savings').mockResolvedValue([loan])
     const add = vi.spyOn(financeApi, 'addEntry').mockResolvedValue(loan)
-    show('tab=savings')
+    show('', 'savings')
     expect(await screen.findByText('Debt-free in February 2027')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Take out' })).not.toBeInTheDocument()
 
@@ -175,7 +177,7 @@ describe('FinancePage', () => {
       { month: '2026-02', income: 0, expenses: 30 },
       { month: '2026-03', income: 0, expenses: 0 },
     ])
-    show('tab=year&month=2026-03')
+    show('month=2026-03', 'year')
     expect(
       await screen.findByRole('img', { name: 'Income €100, expenses €70' }),
     ).toBeInTheDocument()
