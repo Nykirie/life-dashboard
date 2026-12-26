@@ -11,3 +11,7 @@ frontend/coverage/
 
 # Personal data prepared for import; never committed
 /local/
+
+# Impeccable: only its config is shared
+/.impeccable/*
+!/.impeccable/config.json
