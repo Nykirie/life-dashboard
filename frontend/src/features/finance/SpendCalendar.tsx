@@ -1,3 +1,4 @@
+import { Leaf } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import type { WeekStart } from '@/features/auth/api'
@@ -24,14 +25,14 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
   const short = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 })
 
   return (
-    <Card title={t('finance.noSpend.title')}>
+    <Card title={t('finance.noSpend.title')} icon={Leaf}>
       <p className="mb-3 text-sm">
         {days.length === 0
           ? t('finance.noSpend.empty')
           : t('finance.noSpend.count', { count: quiet, total: days.length })}
       </p>
       <table className="w-full table-fixed text-center text-xs tabular-nums">
-        <thead className="text-brown-600">
+        <thead className="text-muted">
           <tr>
             {weeks[0].map((d) => (
               <th key={d} scope="col" className="pb-1 font-medium">
@@ -42,7 +43,7 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
         </thead>
         <tbody>
           {weeks.map((week) => (
-            <tr key={week[0]}>
+            <tr key={week[0]} className="border-0">
               {week.map((d) => {
                 if (!d.startsWith(month)) return <td key={d} />
                 const amount = spent.get(d)
@@ -57,11 +58,11 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
                     <div
                       className={`rounded-lg py-1 ${
                         amount === 0
-                          ? 'bg-brown-600 text-white'
+                          ? 'bg-accent text-white'
                           : amount === undefined
-                            ? 'text-brown-600'
-                            : 'bg-sand-100'
-                      } ${d === today ? 'ring-1 ring-brown-800' : ''}`}
+                            ? 'text-muted'
+                            : 'bg-soft'
+                      } ${d === today ? 'ring-1 ring-ink' : ''}`}
                     >
                       {Number(d.slice(8))}
                       <span className="block text-[10px] leading-tight" aria-hidden>
@@ -80,7 +81,7 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-brown-600">{t('finance.noSpend.hint')}</p>
+      <p className="mt-2 text-xs text-muted">{t('finance.noSpend.hint')}</p>
     </Card>
   )
 }

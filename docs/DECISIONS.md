@@ -55,3 +55,6 @@
 | 2026-12-26 | Money put into savings or a debt is not an expense | It is still kept out of what can be spent, and counting it twice would distort the balance |
 | 2026-12-26 | Amounts have no currency column and no "covers period" fields | Everything is in the one currency from Settings; the period changed no report |
 | 2026-12-26 | `GET /finance/month` returns the whole month with its transactions; filters and search work in the browser | One user has a short list for a month |
+| 2026-12-26 | The look follows a sage and cream study planner chosen by the owner; `DESIGN.md` describes it | It replaces the brown look; a white one with pastel cards was tried first and not kept |
+| 2026-12-26 | The font is Avenir Next from macOS | The app runs only on the owner's Mac; it has Cyrillic and nothing has to be downloaded |
+| 2026-12-26 | The banner on the home screen is the picture from the vision board | One picture to set, and the vision is seen every day |

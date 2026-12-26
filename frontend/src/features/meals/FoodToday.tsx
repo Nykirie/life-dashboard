@@ -1,3 +1,4 @@
+import { Utensils } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -13,8 +14,9 @@ export function FoodToday({ date }: { date: string }) {
   return (
     <Card
       title={t('meals.food')}
+      icon={Utensils}
       action={
-        <Link to="/meals" className="text-sm text-brown-600 hover:underline">
+        <Link to="/meals" className="text-sm text-muted hover:underline">
           {t('meals.open')}
         </Link>
       }

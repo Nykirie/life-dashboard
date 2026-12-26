@@ -1,4 +1,4 @@
-import { Check, Dumbbell } from 'lucide-react'
+import { Check, Dumbbell, HeartPulse } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -18,8 +18,9 @@ export function BodyCard({ date, day, workedOut }: Props) {
   return (
     <Card
       title={t('body.today')}
+      icon={HeartPulse}
       action={
-        <Link to="/body" className="text-sm text-brown-600 hover:underline">
+        <Link to="/body" className="text-sm text-muted hover:underline">
           {t('body.open')}
         </Link>
       }
@@ -27,9 +28,9 @@ export function BodyCard({ date, day, workedOut }: Props) {
       <div className="space-y-5">
         <BodyTracker day={day ?? emptyDay(date)} />
         <Link to="/fitness" className="flex items-center gap-3 text-sm hover:underline">
-          <Dumbbell size={20} className="shrink-0 text-brown-600" aria-hidden />
+          <Dumbbell size={20} className="shrink-0 text-muted" aria-hidden />
           {t(workedOut ? 'body.workedOut' : 'body.logWorkout')}
-          {workedOut && <Check size={16} className="text-brown-600" aria-hidden />}
+          {workedOut && <Check size={16} className="text-muted" aria-hidden />}
         </Link>
       </div>
     </Card>

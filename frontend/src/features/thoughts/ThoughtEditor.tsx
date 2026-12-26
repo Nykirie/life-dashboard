@@ -31,7 +31,7 @@ export function ThoughtEditor({ date, initial, onDone }: Props) {
         maxLength={1000}
         rows={3}
         onChange={(e) => setText(e.target.value)}
-        className="w-full resize-y rounded-xl border border-sand-200 bg-sand-50 p-3 text-sm focus-visible:outline-2 focus-visible:outline-brown-600"
+        className="w-full resize-y rounded-xl border border-line bg-white p-3 text-sm focus-visible:outline-2 focus-visible:outline-accent"
       />
       <div className="flex gap-2">
         <Button type="submit" disabled={unchanged || save.isPending}>

@@ -68,7 +68,7 @@ function CategoryForm({
           {(p) => (
             <input
               type="color"
-              className="h-10 w-14 rounded border border-sand-200 bg-white p-1"
+              className="h-10 w-14 rounded border border-line bg-white p-1"
               {...p}
               {...register('color')}
             />
@@ -76,7 +76,7 @@ function CategoryForm({
         </Field>
         {canBeEvent && (
           <label className="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" className="accent-brown-600" {...register('event')} />
+            <input type="checkbox" {...register('event')} />
             {t('categoriesSettings.event')}
           </label>
         )}
@@ -145,15 +145,17 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
   }
 
   return (
-    <section className="max-w-lg space-y-4 rounded-lg border border-sand-200 bg-white p-4">
-      <h2 className="text-lg font-semibold">{t(`categoriesSettings.title.${kind}`)}</h2>
+    <section className="max-w-lg space-y-4 rounded-2xl border border-line bg-white p-4 shadow-xs md:p-5">
+      <h2 className="border-b border-line pb-3 text-lg font-medium">
+        {t(`categoriesSettings.title.${kind}`)}
+      </h2>
 
       {isPending ? (
         <p>{t('common.loading')}</p>
       ) : categories.length === 0 ? (
         <p className="text-sm">{t('categoriesSettings.empty')}</p>
       ) : (
-        <ul className="divide-y divide-sand-100">
+        <ul className="divide-y divide-line">
           {categories.map((c, index) => (
             <li key={c.id} className="py-2">
               {editing === c.id ? (
@@ -174,7 +176,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
                   />
                   <span className="flex-1">{categoryLabel(t, c)}</span>
                   {c.event && (
-                    <span className="rounded bg-sand-100 px-1.5 text-xs">
+                    <span className="rounded bg-soft px-1.5 text-xs">
                       {t('categoriesSettings.eventBadge')}
                     </span>
                   )}
@@ -183,7 +185,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
                     disabled={index === 0 || reorder.isPending}
                     onClick={() => move(index, -1)}
                     aria-label={t('categoriesSettings.moveUp', { name: categoryLabel(t, c) })}
-                    className="rounded p-1 hover:bg-sand-100 disabled:opacity-30"
+                    className="rounded p-1 hover:bg-soft disabled:opacity-30"
                   >
                     <ArrowUp size={16} aria-hidden />
                   </button>
@@ -192,7 +194,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
                     disabled={index === categories.length - 1 || reorder.isPending}
                     onClick={() => move(index, 1)}
                     aria-label={t('categoriesSettings.moveDown', { name: categoryLabel(t, c) })}
-                    className="rounded p-1 hover:bg-sand-100 disabled:opacity-30"
+                    className="rounded p-1 hover:bg-soft disabled:opacity-30"
                   >
                     <ArrowDown size={16} aria-hidden />
                   </button>
@@ -203,7 +205,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
                       setEditing(c.id)
                     }}
                     aria-label={t('categoriesSettings.edit', { name: categoryLabel(t, c) })}
-                    className="rounded p-1 hover:bg-sand-100"
+                    className="rounded p-1 hover:bg-soft"
                   >
                     <Pencil size={16} aria-hidden />
                   </button>
@@ -211,7 +213,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
                     type="button"
                     onClick={() => setDeleting(c)}
                     aria-label={t('categoriesSettings.delete', { name: categoryLabel(t, c) })}
-                    className="rounded p-1 text-red-700 hover:bg-sand-100"
+                    className="rounded p-1 text-red-700 hover:bg-soft"
                   >
                     <Trash2 size={16} aria-hidden />
                   </button>
@@ -227,10 +229,10 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
         </p>
       )}
 
-      <div className="border-t border-sand-200 pt-4">
+      <div className="border-t border-line pt-4">
         <h3 className="mb-2 text-sm font-semibold">{t('categoriesSettings.add')}</h3>
         <CategoryForm
-          initial={{ name: '', color: '#7a5c3e', event: false }}
+          initial={{ name: '', color: '#4f5d3c', event: false }}
           submitLabel={t('categoriesSettings.add')}
           canBeEvent={kind === 'TASK'}
           pending={create.isPending}

@@ -1,5 +1,5 @@
 import { eachDayOfInterval, format } from 'date-fns'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Smile, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Heatmap } from '@/components/charts/Heatmap'
@@ -48,9 +48,10 @@ function YearOfScale({ scale, year, entries, focusDate, weekStart }: YearProps) 
   return (
     <Card
       title={t(`mood.${scale}.name`)}
+      icon={scale === 'mood' ? Smile : Zap}
       action={
         rated > 0 && (
-          <span className="text-sm text-brown-600">{t('mood.average', { value: mean })}</span>
+          <span className="text-sm text-muted">{t('mood.average', { value: mean })}</span>
         )
       }
     >
@@ -81,7 +82,7 @@ function MoodContent({ me }: { me: Me }) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <Card title={t('mood.howWasIt')} className="max-w-lg">
+      <Card title={t('mood.howWasIt')} icon={Smile} className="max-w-lg">
         <div className="space-y-4">
           <Field label={t('mood.day')}>
             {(p) => (
@@ -111,7 +112,7 @@ function MoodContent({ me }: { me: Me }) {
           disabled={year <= 2000}
           onClick={() => goToYear(year - 1)}
         />
-        <h2 className="font-display text-xl">{year}</h2>
+        <h2 className="font-medium text-xl">{year}</h2>
         <IconButton
           icon={ChevronRight}
           label={t('habits.year.next')}
@@ -120,7 +121,7 @@ function MoodContent({ me }: { me: Me }) {
         />
       </div>
       <ErrorNote error={error} />
-      {isPending && <div className="h-40 animate-pulse rounded-2xl bg-sand-100" />}
+      {isPending && <div className="h-40 animate-pulse rounded-xl bg-soft" />}
       {data &&
         SCALES.map((scale) => (
           <YearOfScale

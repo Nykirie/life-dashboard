@@ -12,7 +12,7 @@ export function HabitStarterPrompt() {
   const { t } = useTranslation()
   const { createStarters } = useHabitMutations()
   return (
-    <div className="space-y-3 rounded-xl border border-dashed border-sand-200 p-5 text-center text-sm">
+    <div className="space-y-3 rounded-xl border border-dashed border-line p-5 text-center text-sm">
       <p>{t('habits.empty')}</p>
       <Button disabled={createStarters.isPending} onClick={() => createStarters.mutate()}>
         {t('habits.addStarters')}
@@ -39,7 +39,7 @@ export function HabitChecklist({ habits, date }: { habits: HabitToday[]; date: s
         {habits.map(({ habit, done, currentStreak, weekCount }) => (
           <li key={habit.id}>
             <label
-              className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-brown-600 ${done ? 'bg-sand-100' : 'hover:bg-sand-50'}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent ${done ? 'bg-soft' : 'hover:bg-wash'}`}
             >
               <input
                 type="checkbox"
@@ -53,13 +53,13 @@ export function HabitChecklist({ habits, date }: { habits: HabitToday[]; date: s
               </span>
               <span className="min-w-0 flex-1 truncate">{habitLabel(t, habit)}</span>
               {weekCount !== null && (
-                <span className="text-xs text-brown-600">
+                <span className="text-xs text-muted">
                   {t('habits.weekCount', { done: weekCount, target: habit.weeklyTarget })}
                 </span>
               )}
               {currentStreak > 0 && (
                 <span
-                  className="flex items-center gap-0.5 text-sm tabular-nums text-brown-600"
+                  className="flex items-center gap-0.5 text-sm tabular-nums text-muted"
                   title={t('habits.currentStreak')}
                 >
                   <Flame size={15} aria-hidden />
@@ -68,7 +68,7 @@ export function HabitChecklist({ habits, date }: { habits: HabitToday[]; date: s
               )}
               <span
                 aria-hidden
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-white ${done ? '' : 'border-sand-200'}`}
+                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-white ${done ? '' : 'border-line'}`}
                 style={
                   done ? { backgroundColor: habit.color, borderColor: habit.color } : undefined
                 }

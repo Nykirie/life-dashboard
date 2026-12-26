@@ -30,7 +30,7 @@ export function LineChart({ points, label }: { points: LinePoint[]; label: strin
         x2={WIDTH - PAD.right}
         y1={HEIGHT - PAD.bottom}
         y2={HEIGHT - PAD.bottom}
-        className="stroke-sand-200"
+        className="stroke-line"
       />
       <polyline
         points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')}
@@ -54,11 +54,11 @@ export function LineChart({ points, label }: { points: LinePoint[]; label: strin
         </g>
       ))}
       {ends.map((i) => (
-        <g key={i} className="fill-brown-800 text-[13px]" textAnchor={anchor(i)}>
+        <g key={i} className="fill-ink text-[13px]" textAnchor={anchor(i)}>
           <text x={x(i)} y={y(points[i].value) - 11}>
             {points[i].title.split(' · ')[1]}
           </text>
-          <text x={x(i)} y={HEIGHT - 8} className="fill-brown-600">
+          <text x={x(i)} y={HEIGHT - 8} className="fill-muted">
             {points[i].label}
           </text>
         </g>

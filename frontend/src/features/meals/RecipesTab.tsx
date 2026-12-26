@@ -23,7 +23,7 @@ function RecipeCard({ recipe, onEdit, onDelete }: CardProps) {
       t('meals.proteinShort', { value: formatNumber(macros.protein, i18n.language) }),
   ].filter(Boolean)
   return (
-    <li className="overflow-hidden rounded-2xl border border-sand-200 bg-white text-sm">
+    <li className="overflow-hidden rounded-xl border border-line bg-white text-sm">
       {recipe.imageFileId && (
         <img
           src={fileUrl(recipe.imageFileId)}
@@ -34,7 +34,7 @@ function RecipeCard({ recipe, onEdit, onDelete }: CardProps) {
       )}
       <div className="space-y-2 p-4">
         <div className="flex items-start gap-1">
-          <h3 className="min-w-0 flex-1 break-words font-display text-lg leading-snug">
+          <h3 className="min-w-0 flex-1 break-words font-medium text-lg leading-snug">
             {recipe.name}
           </h3>
           <IconButton
@@ -48,7 +48,7 @@ function RecipeCard({ recipe, onEdit, onDelete }: CardProps) {
             onClick={onDelete}
           />
         </div>
-        {facts.length > 0 && <p className="text-brown-600">{facts.join(' · ')}</p>}
+        {facts.length > 0 && <p className="text-muted">{facts.join(' · ')}</p>}
         {(['ingredients', 'instructions'] as const).map(
           (key) =>
             recipe[key] && (
@@ -63,7 +63,7 @@ function RecipeCard({ recipe, onEdit, onDelete }: CardProps) {
             href={recipe.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-brown-600 hover:underline"
+            className="inline-flex items-center gap-1 text-muted hover:underline"
           >
             <ExternalLink size={14} aria-hidden /> {t('meals.openUrl')}
           </a>
@@ -94,7 +94,7 @@ export function RecipesTab() {
       <ErrorNote error={error ?? removeRecipe.error} />
       {isPending && <p>{t('common.loading')}</p>}
       {!isPending && !error && recipes.length === 0 && (
-        <p className="rounded-xl border border-dashed border-sand-200 p-6 text-center text-sm">
+        <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
           {t('meals.noRecipes')}
         </p>
       )}

@@ -1,5 +1,13 @@
 import { addMonths, eachDayOfInterval, endOfMonth, format, parseISO } from 'date-fns'
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import {
+  CalendarDays,
+  CalendarRange,
+  ChartNoAxesColumn,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { PercentBars } from '@/components/charts/PercentBars'
@@ -52,11 +60,11 @@ function HabitsContent({ me }: { me: Me }) {
             type="button"
             aria-label={t('habits.previousMonth')}
             onClick={() => go(-1)}
-            className="rounded p-1.5 hover:bg-sand-100"
+            className="rounded p-1.5 hover:bg-soft"
           >
             <ChevronLeft size={18} aria-hidden />
           </button>
-          <span className="min-w-36 text-center font-display text-lg" aria-live="polite">
+          <span className="min-w-36 text-center font-medium text-lg" aria-live="polite">
             {formatDay(firstDay, 'LLLL yyyy', locale)}
           </span>
           <button
@@ -64,14 +72,14 @@ function HabitsContent({ me }: { me: Me }) {
             aria-label={t('habits.nextMonth')}
             disabled={month === current}
             onClick={() => go(1)}
-            className="rounded p-1.5 hover:bg-sand-100 disabled:opacity-30"
+            className="rounded p-1.5 hover:bg-soft disabled:opacity-30"
           >
             <ChevronRight size={18} aria-hidden />
           </button>
         </div>
         <Link
           to="/habits/manage"
-          className="inline-flex items-center gap-2 rounded-md border border-sand-200 bg-white px-3 py-2 text-sm hover:bg-sand-100"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm hover:bg-soft"
         >
           <SlidersHorizontal size={16} aria-hidden /> {t('habits.manage')}
         </Link>
@@ -80,7 +88,7 @@ function HabitsContent({ me }: { me: Me }) {
       <ErrorNote error={monthQuery.error ?? dashboard.error ?? habits.error} />
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t('habits.today')}>
+        <Card title={t('habits.today')} icon={CheckCheck}>
           {dashboard.data ? (
             <HabitChecklist habits={dashboard.data.habits} date={today} />
           ) : (
@@ -88,13 +96,13 @@ function HabitsContent({ me }: { me: Me }) {
           )}
         </Card>
         {data && data.habits.length > 0 && (
-          <Card title={t('habits.monthlySummary')}>
+          <Card title={t('habits.monthlySummary')} icon={ChartNoAxesColumn}>
             <PercentBars
               bars={[
                 { id: 'overall', label: t('habits.overall'), value: data.overallRate },
                 ...data.habits.map((r) => ({
                   id: r.habit.id,
-                  label: `${r.habit.icon} ${habitLabel(t, r.habit)}`,
+                  label: `${r.habit.icon}\u2002${habitLabel(t, r.habit)}`,
                   value: r.monthRate,
                 })),
               ]}
@@ -103,14 +111,14 @@ function HabitsContent({ me }: { me: Me }) {
         )}
       </div>
 
-      <Card title={t('habits.monthGrid')}>
+      <Card title={t('habits.monthGrid')} icon={CalendarDays}>
         {data ? (
           data.habits.length === 0 ? (
             <p className="text-sm">{t('habits.emptyMonth')}</p>
           ) : (
             <>
               <MonthGrid rows={data.habits} days={days} today={today} />
-              <p className="mt-3 text-xs text-brown-600">{t('habits.forgiven')}</p>
+              <p className="mt-3 text-xs text-muted">{t('habits.forgiven')}</p>
             </>
           )
         ) : (
@@ -121,10 +129,10 @@ function HabitsContent({ me }: { me: Me }) {
       <YearCard today={today} weekStart={me.weekStart} />
 
       {data && data.habits.length > 0 && (
-        <Card title={t('habits.weeklySummary')}>
+        <Card title={t('habits.weeklySummary')} icon={CalendarRange}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-xs text-brown-600">
+              <thead className="text-xs text-muted">
                 <tr>
                   <th scope="col" className="pb-1 text-left font-medium">
                     {t('habits.habit')}
@@ -142,7 +150,7 @@ function HabitsContent({ me }: { me: Me }) {
               </thead>
               <tbody>
                 {data.habits.map(({ habit }) => (
-                  <tr key={habit.id} className="border-t border-sand-100">
+                  <tr key={habit.id} className="border-t border-line">
                     <th scope="row" className="py-1.5 pr-2 text-left font-normal">
                       {habitLabel(t, habit)}
                     </th>

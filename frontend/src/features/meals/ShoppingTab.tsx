@@ -1,3 +1,4 @@
+import { ShoppingBasket } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
@@ -28,7 +29,7 @@ export function ShoppingTab({ weekStart }: { weekStart: string }) {
   }
 
   return (
-    <Card title={t('meals.shopping')} className="max-w-xl">
+    <Card title={t('meals.shopping')} icon={ShoppingBasket} className="max-w-xl">
       <ErrorNote error={error} />
       {isPending && <p>{t('common.loading')}</p>}
       {data?.length === 0 && <p className="text-sm">{t('meals.shoppingEmpty')}</p>}
@@ -41,13 +42,11 @@ export function ShoppingTab({ weekStart }: { weekStart: string }) {
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
-                  className="mt-1 size-4 shrink-0 accent-brown-600"
+                  className="mt-1 size-4 shrink-0"
                   checked={done}
                   onChange={() => toggle(key)}
                 />
-                <span
-                  className={`min-w-0 break-words ${done ? 'text-brown-600 line-through' : ''}`}
-                >
+                <span className={`min-w-0 break-words ${done ? 'text-muted line-through' : ''}`}>
                   {text}
                   {count > 1 && ` (× ${count})`}
                 </span>

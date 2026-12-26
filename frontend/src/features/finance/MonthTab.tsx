@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { ArrowDownWideNarrow, Plus, Tags } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AmountBar } from '@/components/charts/AmountBar'
@@ -28,11 +28,11 @@ function Total({ label, value, change = null }: TotalProps) {
   const { t } = useTranslation()
   const money = useMoney()
   return (
-    <div className="min-w-0 rounded-2xl border border-sand-200 bg-white p-4">
-      <p className="text-sm text-brown-600">{label}</p>
+    <div className="min-w-0 rounded-2xl border border-line bg-white p-4">
+      <p className="text-sm text-muted">{label}</p>
       <p className="font-display text-2xl tabular-nums">{money(value)}</p>
       {change !== null && (
-        <p className="text-xs text-brown-600">
+        <p className="text-xs text-muted">
           {t('finance.change', { percent: `${change > 0 ? '+' : ''}${change}` })}
         </p>
       )}
@@ -85,7 +85,7 @@ export function MonthTab({ month, today, weekStart }: Props) {
       {data && (
         <>
           {current && (
-            <div className="rounded-2xl border border-sand-200 bg-sand-100 p-4 md:p-5">
+            <div className="rounded-2xl bg-sage-soft p-4 md:p-5">
               <CanSpendNote value={data.canSpend} />
             </div>
           )}
@@ -110,7 +110,7 @@ export function MonthTab({ month, today, weekStart }: Props) {
               />
             </div>
             <div className="min-w-0 space-y-5">
-              <Card title={t('finance.byCategory')}>
+              <Card title={t('finance.byCategory')} icon={Tags}>
                 {data.byCategory.length === 0 && (
                   <p className="text-sm">{t('finance.noExpenses')}</p>
                 )}
@@ -128,15 +128,13 @@ export function MonthTab({ month, today, weekStart }: Props) {
               </Card>
               <SpendCalendar month={month} today={today} days={data.days} weekStart={weekStart} />
               {top.length > 0 && (
-                <Card title={t('finance.top')}>
-                  <ol className="divide-y divide-sand-100 text-sm">
+                <Card title={t('finance.top')} icon={ArrowDownWideNarrow}>
+                  <ol className="divide-y divide-line text-sm">
                     {top.map((x) => (
                       <li key={x.id} className="flex justify-between gap-3 py-1.5">
                         <span className="min-w-0 break-words">
                           {titleOf(x)}{' '}
-                          <span className="text-brown-600">
-                            {formatDay(x.date, 'd MMM', locale)}
-                          </span>
+                          <span className="text-muted">{formatDay(x.date, 'd MMM', locale)}</span>
                         </span>
                         <span className="tabular-nums">{money(x.amount)}</span>
                       </li>

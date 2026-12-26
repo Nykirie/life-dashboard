@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, ListTodo, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
@@ -24,10 +24,10 @@ export function UnfinishedTasks({ week, ahead, weekStart }: Props) {
   )
 
   return (
-    <Card title={t('review.unfinished')}>
+    <Card title={t('review.unfinished')} icon={ListTodo}>
       <ErrorNote error={error ?? update.error ?? remove.error} />
       {open?.length === 0 && <p className="text-sm">{t('review.allDone')}</p>}
-      <ul className="divide-y divide-sand-100 text-sm">
+      <ul className="divide-y divide-line text-sm">
         {open?.map(({ id, title }) => (
           <li key={id} className="flex items-center gap-1 py-1.5">
             <span className="min-w-0 flex-1 break-words">{title}</span>

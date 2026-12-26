@@ -24,7 +24,7 @@ export function SavingsTab({ today }: { today: string }) {
       <ErrorNote error={error ?? remove.error} />
       {isPending && <p>{t('common.loading')}</p>}
       {goals?.length === 0 && (
-        <p className="rounded-xl border border-dashed border-sand-200 p-6 text-center text-sm">
+        <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
           {t('finance.savings.empty')}
         </p>
       )}

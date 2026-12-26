@@ -1,3 +1,4 @@
+import { ChartNoAxesColumn } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PairColumns } from '@/components/charts/PairColumns'
 import { Card } from '@/components/ui/Card'
@@ -18,7 +19,7 @@ export function YearTab({ year }: { year: number }) {
   const names: [string, string] = [t('finance.income'), t('finance.expenses')]
 
   return (
-    <Card title={t('finance.yearTitle', { year })}>
+    <Card title={t('finance.yearTitle', { year })} icon={ChartNoAxesColumn}>
       <ErrorNote error={error} />
       {isPending && <p>{t('common.loading')}</p>}
       {data && used.length === 0 && <p className="text-sm">{t('finance.nothing')}</p>}
@@ -36,7 +37,7 @@ export function YearTab({ year }: { year: number }) {
           />
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm tabular-nums">
-              <thead className="text-xs text-brown-600">
+              <thead className="text-xs text-muted">
                 <tr>
                   <th scope="col" className="py-1 text-left font-medium">
                     {t('finance.month')}
@@ -50,8 +51,8 @@ export function YearTab({ year }: { year: number }) {
               </thead>
               <tbody>
                 {used.map((m) => (
-                  <tr key={m.month} className="border-t border-sand-100">
-                    <th scope="row" className="py-1.5 text-left font-normal first-letter:uppercase">
+                  <tr key={m.month}>
+                    <th scope="row" className="py-2.5 text-left font-normal first-letter:uppercase">
                       {formatDay(`${m.month}-01`, 'LLLL', locale)}
                     </th>
                     <td className="pl-3">{money(m.income)}</td>
@@ -61,8 +62,8 @@ export function YearTab({ year }: { year: number }) {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t border-sand-200 font-semibold">
-                  <th scope="row" className="py-1.5 text-left">
+                <tr className="border-t border-line font-semibold">
+                  <th scope="row" className="py-2.5 text-left">
                     {t('finance.total')}
                   </th>
                   <td className="pl-3">{money(income)}</td>

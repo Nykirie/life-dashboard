@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { categoryLabel } from './labels'
 import type { Category, Task } from './types'
 
+const PRIORITY = { HIGH: 'bg-high', MEDIUM: 'bg-medium', LOW: 'bg-soft' }
+
 interface TaskRowProps {
   task: Task
   category?: Category
@@ -28,14 +30,16 @@ export function TaskRow({
   const done = task.status === 'DONE'
 
   return (
-    <div className="flex items-center gap-2 rounded-md border border-sand-200 bg-white px-2 py-1.5 text-sm">
+    <div
+      className={`flex items-center gap-2.5 text-sm ${compact ? 'rounded-lg bg-sage-soft px-2 py-1.5' : 'border-b border-line py-2 last:border-0'}`}
+    >
       {handle}
       <input
         type="checkbox"
         checked={done}
         onChange={() => onToggle(task)}
         aria-label={t('tasks.markDone', { title: task.title })}
-        className="size-4 shrink-0 accent-brown-600"
+        className="size-4.5 shrink-0"
       />
       {category && (
         <span
@@ -47,19 +51,17 @@ export function TaskRow({
       <button
         type="button"
         onClick={() => onOpen(task)}
-        className={`min-w-0 flex-1 truncate text-left hover:underline ${done ? 'text-brown-600 line-through' : ''}`}
+        className={`min-w-0 flex-1 truncate text-left hover:underline ${done ? 'text-muted line-through' : ''}`}
       >
-        {task.startTime && (
-          <span className="mr-1 text-brown-600">{task.startTime.slice(0, 5)}</span>
-        )}
+        {task.startTime && <span className="mr-1 text-muted">{task.startTime.slice(0, 5)}</span>}
         {task.title}
       </button>
       {!compact && task.status === 'IN_PROGRESS' && (
-        <span className="rounded bg-sand-100 px-1.5 text-xs">{t('tasks.status.IN_PROGRESS')}</span>
+        <span className="rounded bg-soft px-1.5 text-xs">{t('tasks.status.IN_PROGRESS')}</span>
       )}
-      {!compact && task.priority === 'HIGH' && (
-        <span className="rounded bg-red-100 px-1.5 text-xs text-red-800">
-          {t('tasks.priority.HIGH')}
+      {!compact && task.priority && (
+        <span className={`rounded-lg px-2 py-0.5 text-xs ${PRIORITY[task.priority]}`}>
+          {t(`tasks.priority.${task.priority}`)}
         </span>
       )}
       {trailing}

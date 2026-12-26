@@ -100,7 +100,7 @@ describe('HabitsManagePage', () => {
     expect(create).toHaveBeenCalledWith({
       name: 'Dance',
       icon: '💃',
-      color: '#7a5c3e',
+      color: '#4f5d3c',
       frequency: 'WEEKLY_TARGET',
       weeklyTarget: 2,
       startDate: today,

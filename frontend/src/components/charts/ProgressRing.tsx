@@ -24,7 +24,7 @@ export function ProgressRing({ done, total, label, size = 72 }: ProgressRingProp
           r={radius}
           fill="none"
           strokeWidth={stroke}
-          className="stroke-sand-200"
+          className="stroke-line"
         />
         {part > 0 && (
           <circle
@@ -36,7 +36,7 @@ export function ProgressRing({ done, total, label, size = 72 }: ProgressRingProp
             strokeLinecap="round"
             strokeDasharray={length}
             strokeDashoffset={length * (1 - part)}
-            className="stroke-brown-600 transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none"
+            className="stroke-accent transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none"
           />
         )}
       </svg>

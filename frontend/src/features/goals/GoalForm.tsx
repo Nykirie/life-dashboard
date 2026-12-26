@@ -97,10 +97,8 @@ export function GoalForm({ goal, usedTags, onClose }: Props) {
                   aria-pressed={chosen}
                   disabled={!chosen && tags.length >= MAX_TAGS}
                   onClick={() => setTags(chosen ? tags.filter((x) => x !== tag) : [...tags, tag])}
-                  className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-brown-600 disabled:opacity-40 ${
-                    chosen
-                      ? 'border-brown-600 bg-brown-600 text-white'
-                      : 'border-sand-200 hover:bg-sand-100'
+                  className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40 ${
+                    chosen ? 'border-accent bg-accent text-white' : 'border-line hover:bg-soft'
                   }`}
                 >
                   {tagLabel(t, tag)}

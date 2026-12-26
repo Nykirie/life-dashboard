@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, PencilLine, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -46,12 +46,12 @@ function ReviewContent({ me }: { me: Me }) {
         />
       </div>
       <ErrorNote error={error} />
-      {isPending && <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />}
+      {isPending && <div className="h-64 animate-pulse rounded-xl bg-soft" />}
       {data && (
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <div className="space-y-5">
             {data.previousFocus.trim() && (
-              <Card title={t('review.previousFocus')}>
+              <Card title={t('review.previousFocus')} icon={Target}>
                 <p className="whitespace-pre-wrap break-words text-sm">{data.previousFocus}</p>
               </Card>
             )}
@@ -59,7 +59,7 @@ function ReviewContent({ me }: { me: Me }) {
           </div>
           <div className="space-y-5">
             {planner && <UnfinishedTasks week={week} ahead={ahead} weekStart={me.weekStart} />}
-            <Card title={t('reflections.yourWords')}>
+            <Card title={t('reflections.yourWords')} icon={PencilLine}>
               <ReviewEditor
                 key={week}
                 week={week}

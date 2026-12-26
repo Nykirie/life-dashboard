@@ -1,5 +1,5 @@
 import { addDays, format, parseISO } from 'date-fns'
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -38,7 +38,7 @@ function BodyContent({ me }: { me: Me }) {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex items-center gap-2">
         <IconButton icon={ChevronLeft} label={t('body.previousDay')} onClick={() => go(-1)} />
-        <h2 className="font-display text-xl first-letter:uppercase" aria-live="polite">
+        <h2 className="font-medium text-xl first-letter:uppercase" aria-live="polite">
           {formatDay(date, 'EEEE, d MMMM', locale)}
         </h2>
         <IconButton
@@ -50,7 +50,7 @@ function BodyContent({ me }: { me: Me }) {
       </div>
       <ErrorNote error={body.error ?? workouts.error} />
       <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Card title={t('body.trackerTitle')}>
+        <Card title={t('body.trackerTitle')} icon={HeartPulse}>
           {body.data ? (
             <BodyTracker day={byDate.get(date) ?? emptyDay(date)} />
           ) : (
@@ -61,8 +61,9 @@ function BodyContent({ me }: { me: Me }) {
           {me.enabledModules.includes('meals') && <FoodToday date={date} />}
           <Card
             title={t('body.workout')}
+            icon={Dumbbell}
             action={
-              <Link to="/fitness" className="text-sm text-brown-600 hover:underline">
+              <Link to="/fitness" className="text-sm text-muted hover:underline">
                 {t('body.openFitness')}
               </Link>
             }
@@ -75,7 +76,7 @@ function BodyContent({ me }: { me: Me }) {
                   <li key={w.id} className="flex justify-between gap-3">
                     <span className="min-w-0 break-words">{w.title}</span>
                     {w.durationMinutes !== null && (
-                      <span className="shrink-0 text-brown-600">
+                      <span className="shrink-0 text-muted">
                         {t('body.minutes', { count: w.durationMinutes })}
                       </span>
                     )}
@@ -86,10 +87,10 @@ function BodyContent({ me }: { me: Me }) {
           </Card>
         </div>
       </div>
-      <Card title={t('body.lastDays')}>
+      <Card title={t('body.lastDays')} icon={CalendarDays}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm tabular-nums">
-            <thead className="text-xs text-brown-600">
+            <thead className="text-xs text-muted">
               <tr>
                 {['day', 'waterLiters', 'sleepHours', 'stretchMinutes', 'workout'].map((column) => (
                   <th key={column} scope="col" className="px-2 pb-1 text-left font-medium">
@@ -102,7 +103,7 @@ function BodyContent({ me }: { me: Me }) {
               {days.map((d) => {
                 const entry = byDate.get(d)
                 return (
-                  <tr key={d} className="border-t border-sand-100">
+                  <tr key={d} className="border-t border-line">
                     <th scope="row" className="whitespace-nowrap px-2 py-1.5 text-left font-normal">
                       {formatDay(d, 'EEE d MMM', locale)}
                     </th>

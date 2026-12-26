@@ -16,7 +16,7 @@ export function InboxView({ tasks, categories, onToggle, onOpen, onSchedule, onC
   const { t } = useTranslation()
   if (tasks.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-sand-200 p-6 text-center">
+      <div className="rounded-xl border border-dashed border-line p-6 text-center">
         <p className="mb-3 text-sm">{t('tasks.empty.inbox')}</p>
         <Button onClick={onCreate}>{t('tasks.newTask')}</Button>
       </div>

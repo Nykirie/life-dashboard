@@ -33,14 +33,14 @@ function ReflectionsContent({ me }: { me: Me }) {
               <li key={month}>
                 <Link
                   to={`/reflections/${month}`}
-                  className={`block rounded-2xl border border-sand-200 p-4 hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-brown-600 ${
+                  className={`block rounded-xl border border-line p-4 hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent ${
                     preview ? 'bg-white' : 'border-dashed'
                   }`}
                 >
-                  <span className="block font-display text-lg first-letter:uppercase">
+                  <span className="block font-medium text-lg first-letter:uppercase">
                     {formatDay(`${month}-01`, 'LLLL yyyy', locale)}
                   </span>
-                  <span className="line-clamp-2 break-words text-sm text-brown-600">
+                  <span className="line-clamp-2 break-words text-sm text-muted">
                     {preview ?? t('reflections.write')}
                   </span>
                 </Link>

@@ -7,7 +7,7 @@ import type {
 } from 'react'
 
 const control =
-  'w-full rounded-md border border-sand-200 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-brown-600 disabled:bg-sand-100'
+  'w-full rounded-xl border border-line bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-accent disabled:bg-soft'
 
 interface FieldProps {
   label: string

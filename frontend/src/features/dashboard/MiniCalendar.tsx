@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -22,15 +23,16 @@ export function MiniCalendar({ today, weekStart, dots }: Props) {
   return (
     <Card
       title={formatDay(today, 'LLLL yyyy', locale)}
+      icon={CalendarDays}
       action={
-        <Link to="/tasks?view=month" className="text-sm text-brown-600 hover:underline">
+        <Link to="/tasks?view=month" className="text-sm text-muted hover:underline">
           {t('dashboard.openMonth')}
         </Link>
       }
     >
       <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
         {grid[0].map((day) => (
-          <span key={day} className="pb-1 text-xs text-brown-600" aria-hidden>
+          <span key={day} className="pb-1 text-xs text-muted" aria-hidden>
             {formatDay(day, 'EEEEEE', locale)}
           </span>
         ))}
@@ -44,7 +46,7 @@ export function MiniCalendar({ today, weekStart, dots }: Props) {
               className="group flex flex-col items-center gap-0.5"
             >
               <span
-                className={`flex size-7 items-center justify-center rounded-full tabular-nums ${day === today ? 'bg-brown-600 text-white' : 'group-hover:bg-sand-100'}`}
+                className={`flex size-7 items-center justify-center rounded-full tabular-nums ${day === today ? 'bg-accent text-white' : 'group-hover:bg-soft'}`}
               >
                 {Number(day.slice(8))}
               </span>

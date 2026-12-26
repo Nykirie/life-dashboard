@@ -37,7 +37,7 @@ export function MonthGrid({ rows, days, today }: Props) {
     <div className="space-y-2">
       <div ref={scroller} className="relative overflow-x-auto pb-2">
         <table className="w-full text-sm">
-          <thead className="text-xs text-brown-600">
+          <thead className="text-xs text-muted">
             <tr>
               <th scope="col" className="sticky left-0 z-10 bg-white pr-3 text-left font-medium">
                 {t('habits.habit')}
@@ -47,7 +47,7 @@ export function MonthGrid({ rows, days, today }: Props) {
                   key={day}
                   ref={day === today ? todayCell : undefined}
                   scope="col"
-                  className={`min-w-6.5 text-center font-normal tabular-nums ${day === today ? 'font-bold text-brown-800' : ''}`}
+                  className={`min-w-6.5 text-center font-normal tabular-nums ${day === today ? 'font-bold text-ink' : ''}`}
                 >
                   {Number(day.slice(8))}
                 </th>
@@ -71,10 +71,11 @@ export function MonthGrid({ rows, days, today }: Props) {
                 <tr key={habit.id}>
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 max-w-28 truncate bg-white py-0.5 pr-3 text-left font-normal sm:max-w-52"
+                    className="sticky left-0 z-10 max-w-28 truncate bg-white py-1.5 pr-3 text-left font-normal sm:max-w-52"
                   >
                     <Link to={`/habits/${habit.id}`} className="hover:underline">
-                      <span aria-hidden>{habit.icon}</span> {name}
+                      <span aria-hidden>{habit.icon}&ensp;</span>
+                      {name}
                     </Link>
                   </th>
                   {days.map((day) => {
@@ -89,14 +90,14 @@ export function MonthGrid({ rows, days, today }: Props) {
                           disabled={locked}
                           aria-label={`${name}, ${formatDay(day, 'd MMMM', locale)}`}
                           onClick={() => toggle.mutate({ id: habit.id, date: day, done: !checked })}
-                          className={`mx-auto block size-5.5 rounded-md border focus-visible:outline-2 focus-visible:outline-brown-600 ${
+                          className={`mx-auto block size-5.5 rounded-full border focus-visible:outline-2 focus-visible:outline-accent ${
                             checked
                               ? 'border-transparent'
                               : !active
-                                ? 'border-transparent bg-sand-100'
+                                ? 'border-transparent bg-soft'
                                 : day > today
-                                  ? 'border-dashed border-sand-200'
-                                  : 'border-sand-200 hover:bg-sand-100'
+                                  ? 'border-dashed border-line'
+                                  : 'border-line hover:bg-soft'
                           }`}
                           style={checked ? { backgroundColor: habit.color } : undefined}
                         />

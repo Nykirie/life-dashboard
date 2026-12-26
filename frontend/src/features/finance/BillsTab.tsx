@@ -1,4 +1,4 @@
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarClock, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
@@ -32,7 +32,7 @@ export function BillsTab({ today }: { today: string }) {
         <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>
           <Plus size={16} aria-hidden /> {t('finance.bills.new')}
         </Button>
-        <p className="min-w-48 flex-1 text-sm text-brown-600">{t('finance.bills.hint')}</p>
+        <p className="min-w-48 flex-1 text-sm text-muted">{t('finance.bills.hint')}</p>
       </div>
       <ErrorNote error={error ?? pay.error ?? remove.error} />
       {isPending && <p>{t('common.loading')}</p>}
@@ -43,9 +43,10 @@ export function BillsTab({ today }: { today: string }) {
             <Card
               key={type}
               title={t(`finance.bills.${type}`)}
+              icon={CalendarClock}
               action={
                 own.length > 0 && (
-                  <span className="text-sm tabular-nums text-brown-600">
+                  <span className="text-sm tabular-nums text-muted">
                     {t('finance.bills.total', {
                       amount: money(own.reduce((sum, b) => sum + b.amount, 0)),
                     })}
@@ -54,18 +55,18 @@ export function BillsTab({ today }: { today: string }) {
               }
             >
               {own.length === 0 && <p className="text-sm">{t(`finance.bills.empty.${type}`)}</p>}
-              <ul className="divide-y divide-sand-100 text-sm">
+              <ul className="divide-y divide-line text-sm">
                 {own.map((bill) => (
                   <li key={bill.id} className="flex flex-wrap items-center gap-2 py-2">
                     <span className="min-w-24 flex-1 break-words">
                       {bill.name}
-                      <span className="block text-xs text-brown-600">
+                      <span className="block text-xs text-muted">
                         {formatDay(bill.dueDate, 'd MMM', locale)}
                       </span>
                     </span>
                     <span className="tabular-nums">{money(bill.amount)}</span>
                     {bill.paid ? (
-                      <span className="inline-flex items-center gap-1 px-2 text-brown-600">
+                      <span className="inline-flex items-center gap-1 px-2 text-muted">
                         <Check size={16} aria-hidden /> {t(`finance.bills.done.${type}`)}
                       </span>
                     ) : (

@@ -87,7 +87,7 @@ function VisionContent({ me }: { me: Me }) {
       />
       {isPending && <p>{t('common.loading')}</p>}
       {data && sections.length === 0 && (
-        <p className="rounded-xl border border-dashed border-sand-200 p-6 text-center text-sm">
+        <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
           {t('vision.empty')}
         </p>
       )}

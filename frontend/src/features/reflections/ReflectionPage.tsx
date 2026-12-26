@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, PencilLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -25,7 +25,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
     <div className="mx-auto max-w-6xl space-y-5">
       <Link
         to="/reflections"
-        className="inline-flex items-center gap-1 text-sm text-brown-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm text-muted hover:underline"
       >
         <ArrowLeft size={16} aria-hidden /> {t('reflections.all')}
       </Link>
@@ -47,10 +47,10 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
         />
       </div>
       <ErrorNote error={error} />
-      {isPending && <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />}
+      {isPending && <div className="h-64 animate-pulse rounded-xl bg-soft" />}
       {data && (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Card title={t('reflections.yourWords')}>
+          <Card title={t('reflections.yourWords')} icon={PencilLine}>
             <ReflectionEditor key={month} month={month} initial={data.text} />
           </Card>
           <MonthSummary summary={data.summary} enabledModules={me.enabledModules} />

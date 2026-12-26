@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { ListTodo, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -12,7 +12,7 @@ import { useCategories, useTaskMutations } from '@/features/tasks/hooks'
 import type { Task } from '@/features/tasks/types'
 import type { Dashboard } from './types'
 
-const SUBHEADING = 'mb-1.5 text-xs font-semibold uppercase tracking-wide text-brown-600'
+const SUBHEADING = 'mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted'
 
 export function TodayTasks({ data }: { data: Dashboard }) {
   const { t } = useTranslation()
@@ -62,8 +62,9 @@ export function TodayTasks({ data }: { data: Dashboard }) {
   return (
     <Card
       title={t('dashboard.todayTasks')}
+      icon={ListTodo}
       action={
-        <Link to="/tasks?view=week" className="text-sm text-brown-600 hover:underline">
+        <Link to="/tasks?view=week" className="text-sm text-muted hover:underline">
           {t('dashboard.openWeek')}
         </Link>
       }
@@ -90,7 +91,7 @@ export function TodayTasks({ data }: { data: Dashboard }) {
         )}
 
         {data.today.length === 0 ? (
-          <p className="text-sm text-brown-600">{t('dashboard.noTasks')}</p>
+          <p className="text-sm text-muted">{t('dashboard.noTasks')}</p>
         ) : (
           <div className="space-y-1.5">{data.today.map((task) => row(task))}</div>
         )}
@@ -114,7 +115,7 @@ export function TodayTasks({ data }: { data: Dashboard }) {
         <ErrorNote error={create.error ?? update.error ?? moveToToday.error} />
 
         {later.length > 0 && (
-          <details className="rounded-xl bg-sand-50 p-3">
+          <details className="rounded-xl bg-wash p-3">
             <summary className="cursor-pointer text-sm">
               {t('tasks.thisWeek')} / {t('tasks.thisMonth')}
             </summary>
