@@ -1,6 +1,6 @@
 # Life Dashboard
 
-Personal life dashboard: tasks, habits, goals, a vision page, a daily thought, mood, workouts, stretching,
+Personal life dashboard: tasks, habits, goals with steps, a vision board, a daily thought, mood, workouts, stretching,
 meals, challenges, money, a weekly review and a monthly reflection. See `SPEC.md`, and
 `DESIGN.md` for how it looks.
 
@@ -47,9 +47,13 @@ file can be loaded twice. Every part is optional. Keep such files in `local/`, w
 
 ```json
 {
-  "goals": [{ "title": "Read 12 books", "tags": ["Improvement"], "targetDate": "2027-12-31" }],
-  "visionSections": [
-    { "title": "Learn to cook", "items": [{ "text": "A new recipe", "groupTitle": "Every week" }] }
+  "goals": [
+    {
+      "title": "Learn to cook",
+      "tags": ["Improvement"],
+      "targetDate": "2027-12-31",
+      "steps": [{ "text": "A new recipe", "groupTitle": "Every week" }]
+    }
   ],
   "workoutPlans": [{ "name": "Day 1", "exercises": [{ "name": "Squat", "sets": 4, "reps": 12 }] }],
   "stretches": [{ "name": "Cat stretch", "description": "Round the back", "areas": ["UPPER_BACK"] }],

@@ -61,3 +61,8 @@
 | 2026-12-26 | Areas are in a floating bar at the top, the pages of an area in a panel on the left | Asked for by the owner; the side menu had 12 pages in one list |
 | 2026-12-26 | A habit percent is of the whole month or week, with the days still to come, and shows the count beside it | One done day read as 100%, which the owner found confusing; it now grows to 100% |
 | 2026-12-26 | The weekly planner is a page of its own (`/week`); day, month and inbox stay on `/tasks` | Asked for by the owner: the planner should be only about the week |
+| 2026-12-26 | The home screen holds everything done daily, each thing once, and opens the other pages | Asked for by the owner; the old one showed habits in four places |
+| 2026-12-26 | Fitness and health are one area; mood and the habit tracker are in Review | Asked for by the owner |
+| 2026-12-26 | The vision sections became goals and their items became steps; the old tables stay unused for now | Both pages answered the same question; the old tables are a way back if a copy went wrong |
+| 2026-12-26 | The page `/tasks` is gone; tasks without a date stand below the week | Replaces the decision above that kept day, month and inbox; day is on the home screen |
+| 2026-12-26 | The 75 days challenge and the vision board are switched on in Settings and hidden otherwise | Asked for by the owner; switching the challenge on starts it that day |

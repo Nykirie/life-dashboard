@@ -54,8 +54,9 @@ before making anything new.
 - **Week and month:** one white sheet with thin lines between the days, tasks as sage blocks, today in an olive circle.
 - **Badge:** pastel with dark text: rose for high priority, yellow for medium, grey for low.
 - **Highlighted panel:** light sage, for the one thing to look at first.
-- **Banner:** the picture from the vision board on top of the home screen; a drawn landscape until there is one.
+- **Banner:** the picture from the vision board on top of the home screen; a drawn landscape until there is one or while the board is off.
 - **Drawer:** adding and editing opens from the right. Every deletion asks first in a dialog.
+- **Switch:** olive when on; for pages that can be turned off in Settings.
 - **Empty state:** one sentence and what to do next.
 
 ## Charts
