@@ -188,7 +188,7 @@ life-dashboard/
 
 **Layout (всички екрани след вход):**
 
-- **Лява навигация** (на мобилно: hamburger → drawer). Групите и редът са като в Notion:
+- **Навигация:** групите са в заоблена лента най-горе („остров“), която при скролване се свива до текущата страница. Страниците на избраната група са в панел вляво (на мобилно: ред под лентата); група с една страница няма панел. Групите и редът са като в Notion:
   - *(горе)* Dashboard
   - **Lifestyle:** Vision of myself, Goals, Weekly planner, Habit tracker
   - **Fitness:** Fitness planner, Stretching
@@ -197,7 +197,7 @@ life-dashboard/
   - **Learning:** Document hub, Projects
   - **Other:** Stylist, House
   - **Challenges:** Challenges, Checklists
-  - *(долу)* Settings, Logout
+  - *(горе вдясно)* Settings, Logout
 - Всеки елемент има икона (lucide-react) и води към маршрута си. Активният елемент е маркиран.
 - Елемент на модул, който не е в `APP_MODULES_ENABLED`, не се показва, а маршрутът му връща 404 страница. Така се пускат готовите модули постепенно.
 - **Горна лента:** заглавие на страницата, бутон „+ Quick add“ (отваря диалог за бърза задача за днес), превключвател на езика EN/BG.

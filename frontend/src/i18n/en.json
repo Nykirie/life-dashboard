@@ -135,8 +135,6 @@
     }
   },
   "layout": {
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu",
     "mainNavigation": "Main navigation",
     "language": "Language",
     "quickAdd": "Quick add",

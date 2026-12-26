@@ -58,3 +58,4 @@
 | 2026-12-26 | The look follows a sage and cream study planner chosen by the owner; `DESIGN.md` describes it | It replaces the brown look; a white one with pastel cards was tried first and not kept |
 | 2026-12-26 | The font is Avenir Next from macOS | The app runs only on the owner's Mac; it has Cyrillic and nothing has to be downloaded |
 | 2026-12-26 | The banner on the home screen is the picture from the vision board | One picture to set, and the vision is seen every day |
+| 2026-12-26 | Areas are in a floating bar at the top, the pages of an area in a panel on the left | Asked for by the owner; the side menu had 12 pages in one list |

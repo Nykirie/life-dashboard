@@ -1,4 +1,8 @@
 import {
+  Apple,
+  GraduationCap,
+  Leaf,
+  Shapes,
   BookOpen,
   CalendarCheck,
   CalendarDays,
@@ -33,6 +37,7 @@ export interface NavItem {
 
 export interface NavGroup {
   id: string
+  icon: LucideIcon
   items: NavItem[]
 }
 
@@ -40,6 +45,7 @@ export interface NavGroup {
 export const navGroups: NavGroup[] = [
   {
     id: 'lifestyle',
+    icon: Leaf,
     items: [
       { id: 'vision', to: '/vision', icon: Sparkles, module: 'vision' },
       { id: 'goals', to: '/goals', icon: Target, module: 'goals' },
@@ -52,6 +58,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     id: 'fitness',
+    icon: Dumbbell,
     items: [
       { id: 'body', to: '/body', icon: HeartPulse, module: 'fitness' },
       { id: 'fitnessPlanner', to: '/fitness', icon: Dumbbell, module: 'fitness' },
@@ -60,6 +67,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     id: 'health',
+    icon: Apple,
     items: [
       { id: 'meals', to: '/meals', icon: Utensils, module: 'meals' },
       { id: 'books', to: '/books', icon: BookOpen, module: 'books' },
@@ -67,6 +75,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     id: 'finances',
+    icon: Wallet,
     items: [
       { id: 'finance', to: '/finance', icon: Wallet, module: 'finance' },
       { id: 'travel', to: '/travel', icon: Plane, module: 'travel' },
@@ -75,6 +84,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     id: 'learning',
+    icon: GraduationCap,
     items: [
       { id: 'documents', to: '/documents', icon: FileText, module: 'documents' },
       { id: 'projects', to: '/projects', icon: FolderKanban, module: 'projects' },
@@ -82,6 +92,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     id: 'other',
+    icon: Shapes,
     items: [
       { id: 'stylist', to: '/stylist', icon: Shirt, module: 'stylist' },
       { id: 'house', to: '/house', icon: Home, module: 'house' },
@@ -89,6 +100,7 @@ export const navGroups: NavGroup[] = [
   },
   {
     id: 'challenges',
+    icon: Trophy,
     items: [
       { id: 'challenges', to: '/challenges', icon: Trophy, module: 'challenges' },
       { id: 'checklists', to: '/checklists', icon: ListChecks, module: 'checklists' },

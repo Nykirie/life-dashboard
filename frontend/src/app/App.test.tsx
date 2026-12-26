@@ -50,13 +50,24 @@ describe('route protection', () => {
 
   it('renders the layout with navigation for enabled modules only', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    setup('/tasks')
+
+    const areas = await screen.findByRole('navigation', { name: 'Main navigation' })
+    expect(areas).toHaveTextContent('Lifestyle')
+    expect(areas).not.toHaveTextContent('Health')
+    const pages = screen.getByRole('navigation', { name: 'Lifestyle' })
+    expect(pages).toHaveTextContent('Weekly planner')
+    expect(pages).toHaveTextContent('Habit tracker')
+    expect(pages).not.toHaveTextContent('Vision')
+    expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('has no side menu on the home screen', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
     setup('/')
 
-    const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
-    expect(nav).toHaveTextContent('Weekly planner')
-    expect(nav).toHaveTextContent('Habit tracker')
-    expect(nav).not.toHaveTextContent('Book tracker')
-    expect(nav).toHaveTextContent('Settings')
+    await screen.findByRole('link', { name: 'Lifestyle' })
+    expect(screen.queryByRole('navigation', { name: 'Lifestyle' })).not.toBeInTheDocument()
   })
 
   it('shows module content when the module is enabled', async () => {
@@ -77,12 +88,12 @@ describe('route protection', () => {
   it('switching language saves the locale and translates the interface', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
     const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, locale: 'bg' })
-    setup('/')
+    setup('/tasks')
     await screen.findByRole('navigation', { name: 'Main navigation' })
 
     await userEvent.click(screen.getByRole('button', { name: 'bg' }))
 
     expect(update).toHaveBeenCalledWith({ locale: 'bg' })
-    expect(await screen.findByText('Седмичен планер')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Седмичен планер' })).toBeInTheDocument()
   })
 })
