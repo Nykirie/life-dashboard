@@ -121,23 +121,25 @@ export default function AppLayout() {
       <div className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10 xl:px-10">
         {menu && menu.items.length > 1 && <AreaMenu group={menu} />}
         {/* A page marked with data-fill takes the height that is left on the screen. */}
-        <main className="w-full min-w-0 flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
-          <h1
-            className={
-              location.pathname === '/'
-                ? 'sr-only'
-                : 'mb-5 text-2xl font-medium md:mb-6 md:text-3xl'
-            }
-          >
-            {title}
-          </h1>
-          <Outlet />
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="w-full flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
+            <h1
+              className={
+                location.pathname === '/'
+                  ? 'sr-only'
+                  : 'mb-5 text-2xl font-medium md:mb-6 md:text-3xl'
+              }
+            >
+              {title}
+            </h1>
+            <Outlet />
+          </main>
+          <footer className="flex items-center justify-center gap-3 pt-6 text-sm text-muted">
+            <Sprig className="h-6 text-accent" />
+            {t('layout.motto')}
+          </footer>
+        </div>
       </div>
-      <footer className="flex items-center justify-center gap-3 p-6 text-sm text-muted">
-        <Sprig className="h-6 text-accent" />
-        {t('layout.motto')}
-      </footer>
     </div>
   )
 }
