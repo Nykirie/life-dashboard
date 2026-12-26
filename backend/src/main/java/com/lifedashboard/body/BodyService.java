@@ -48,9 +48,7 @@ public class BodyService {
 
     @Transactional
     BodyDayResponse save(UUID userId, LocalDate date, SaveBodyDayRequest request) {
-        if (date.isAfter(calendars.of(userId).today())) {
-            throw ApiException.badRequest("date.future.notAllowed", "The date is in the future");
-        }
+        calendars.requireEditable(userId, date);
         BodyDay day = repository.findByUserIdAndDate(userId, date).orElseGet(() -> new BodyDay(userId, date));
         day.write(request.waterMl(), request.sleepHours(), request.stretchMinutes());
         habits.markAutomatically(userId, HabitKeys.WATER, date, request.waterMl() >= WATER_GOAL_ML);

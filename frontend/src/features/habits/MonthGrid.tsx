@@ -13,13 +13,14 @@ interface Props {
   rows: HabitMonthRow[]
   days: string[]
   today: string
+  readOnly?: boolean
 }
 
 const isActiveOn = (habit: Habit, day: string) =>
   day >= habit.startDate && (habit.archivedAt === null || day <= habit.archivedAt)
 
 /** Habits as rows and days as columns; any past day can be corrected with a click (BR-HAB-2). */
-export function MonthGrid({ rows, days, today }: Props) {
+export function MonthGrid({ rows, days, today, readOnly }: Props) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const toggle = useToggleHabit()
@@ -81,7 +82,7 @@ export function MonthGrid({ rows, days, today }: Props) {
                   {days.map((day) => {
                     const checked = done.has(day)
                     const active = isActiveOn(habit, day)
-                    const locked = !active || day > today || habit.archivedAt !== null
+                    const locked = readOnly || !active || day > today || habit.archivedAt !== null
                     return (
                       <td key={day} className="px-px">
                         <button
@@ -99,7 +100,7 @@ export function MonthGrid({ rows, days, today }: Props) {
                                 ? 'border-transparent'
                                 : day > today
                                   ? 'border-dashed border-muted/40'
-                                  : 'border-muted/70 group-hover/day:bg-soft'
+                                  : `border-muted/70 ${readOnly ? '' : 'group-hover/day:bg-soft'}`
                             }`}
                             style={checked ? { backgroundColor: habit.color } : undefined}
                           />

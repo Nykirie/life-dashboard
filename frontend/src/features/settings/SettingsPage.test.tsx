@@ -78,6 +78,20 @@ describe('SettingsPage', () => {
     expect(create).not.toHaveBeenCalled()
   })
 
+  it('locks the past days', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, editPastDays: false })
+    renderWithProviders(<PreferencesPage />)
+
+    const toggle = await screen.findByRole('switch', { name: 'Can I change past days?' })
+    expect(toggle).toBeChecked()
+    await userEvent.click(toggle)
+
+    await waitFor(() => expect(toggle).not.toBeChecked())
+    expect(update.mock.calls[0][0]).toEqual({ editPastDays: false })
+    expect(screen.getByText(/only on the Dashboard and only for today/)).toBeInTheDocument()
+  })
+
   it('switches the vision board on', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
     const update = vi

@@ -3,7 +3,17 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Challenge, ChallengeRule } from './api'
 import { useSetKept } from './hooks'
 
-function RuleCheck({ id, rule, date }: { id: string; rule: ChallengeRule; date: string }) {
+function RuleCheck({
+  id,
+  rule,
+  date,
+  readOnly,
+}: {
+  id: string
+  rule: ChallengeRule
+  date: string
+  readOnly?: boolean
+}) {
   const { t } = useTranslation()
   const set = useSetKept()
   const saved = rule.doneDates.includes(date)
@@ -11,12 +21,14 @@ function RuleCheck({ id, rule, date }: { id: string; rule: ChallengeRule; date: 
   const kept = set.isPending ? set.variables.kept : saved
   return (
     <li>
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg py-1">
+      <label
+        className={`flex ${readOnly ? '' : 'cursor-pointer'} items-center gap-3 rounded-lg py-1`}
+      >
         <input
           type="checkbox"
           className="size-4.5 shrink-0"
           checked={kept}
-          disabled={set.isPending}
+          disabled={readOnly || set.isPending}
           onChange={() => set.mutate({ id, ruleId: rule.id, date, kept: !kept })}
         />
         <span className="min-w-0 break-words">{rule.text}</span>
@@ -36,14 +48,22 @@ interface Props {
   rules?: ChallengeRule[]
   /** The rules stand side by side. */
   wide?: boolean
+  /** Only shows what was kept. */
+  readOnly?: boolean
 }
 
 /** The rules of a challenge for one day. */
-export function RuleChecklist({ challenge, date, rules = challenge.rules, wide }: Props) {
+export function RuleChecklist({ challenge, date, rules = challenge.rules, wide, readOnly }: Props) {
   return (
     <ul className={`grid gap-x-10 gap-y-1 text-sm ${wide ? 'md:grid-cols-2 xl:grid-cols-3' : ''}`}>
       {rules.map((rule) => (
-        <RuleCheck key={`${rule.id}-${date}`} id={challenge.id} rule={rule} date={date} />
+        <RuleCheck
+          key={`${rule.id}-${date}`}
+          id={challenge.id}
+          rule={rule}
+          date={date}
+          readOnly={readOnly}
+        />
       ))}
     </ul>
   )

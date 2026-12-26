@@ -8,6 +8,7 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
+import { FillInLink } from '@/features/dashboard/FillInLink'
 import type { Workout } from '@/features/fitness/api'
 import { useWorkouts } from '@/features/fitness/hooks'
 import { FoodToday } from '@/features/meals/FoodToday'
@@ -26,6 +27,7 @@ function BodyContent({ me }: { me: Me }) {
   const { t, i18n } = useTranslation()
   const locale = useDateLocale()
   const today = useToday(me.timeZone)
+  const readOnly = !me.editPastDays
   const [chosen, setChosen] = useState<string | null>(null)
   const date = chosen ?? today
   const from = shift(date, -6)
@@ -55,18 +57,18 @@ function BodyContent({ me }: { me: Me }) {
       </div>
       <ErrorNote error={body.error ?? workouts.error} />
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t('body.trackerTitle')} icon={HeartPulse}>
+        <Card title={t('body.trackerTitle')} icon={HeartPulse} action={readOnly && <FillInLink />}>
           <div className="-my-3 divide-y divide-line *:py-3">
             {body.data ? (
               <>
                 <div>
-                  <WaterRow day={day} />
+                  <WaterRow day={day} readOnly={readOnly} />
                 </div>
                 <div>
-                  <SleepRow day={day} />
+                  <SleepRow day={day} readOnly={readOnly} />
                 </div>
                 <div>
-                  <StretchRow day={day} />
+                  <StretchRow day={day} readOnly={readOnly} />
                 </div>
               </>
             ) : (

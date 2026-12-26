@@ -15,6 +15,7 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
+import { FillInLink } from '@/features/dashboard/FillInLink'
 import { useDashboard } from '@/features/dashboard/hooks'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
@@ -29,6 +30,7 @@ function HabitsContent({ me }: { me: Me }) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const today = useToday(me.timeZone)
+  const readOnly = !me.editPastDays
   const [params, setParams] = useSearchParams()
   const requested = params.get('month')
   const current = today.slice(0, 7)
@@ -88,9 +90,9 @@ function HabitsContent({ me }: { me: Me }) {
       <ErrorNote error={monthQuery.error ?? dashboard.error ?? habits.error} />
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t('habits.today')} icon={CheckCheck}>
+        <Card title={t('habits.today')} icon={CheckCheck} action={readOnly && <FillInLink />}>
           {dashboard.data ? (
-            <HabitChecklist habits={dashboard.data.habits} date={today} />
+            <HabitChecklist habits={dashboard.data.habits} date={today} readOnly={readOnly} />
           ) : (
             <p>{t('common.loading')}</p>
           )}
@@ -116,7 +118,7 @@ function HabitsContent({ me }: { me: Me }) {
             <p className="text-sm">{t('habits.emptyMonth')}</p>
           ) : (
             <>
-              <MonthGrid rows={data.habits} days={days} today={today} />
+              <MonthGrid rows={data.habits} days={days} today={today} readOnly={readOnly} />
               <p className="mt-3 text-xs text-muted">{t('habits.forgiven')}</p>
             </>
           )

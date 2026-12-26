@@ -17,8 +17,8 @@ import type { Habit } from './types'
 const today = todayIn(sampleMe.timeZone)
 const run = habit({ id: 'h-run', systemKey: null, name: 'Run', sortOrder: 1 })
 
-function setup(route: string, habits: Habit[] = [habit(), run]) {
-  vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+function setup(route: string, habits: Habit[] = [habit(), run], me = sampleMe) {
+  vi.spyOn(meApi, 'get').mockResolvedValue(me)
   vi.spyOn(habitsApi, 'list').mockResolvedValue(habits)
   vi.spyOn(habitsApi, 'year').mockResolvedValue(habitYear)
   vi.spyOn(dashboardApi, 'get').mockResolvedValue(
@@ -62,6 +62,16 @@ describe('HabitsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Read, 3 November' }))
     expect(setDone).toHaveBeenCalledWith('h-read', '2026-11-03', true)
+  })
+
+  it('locks every day when past days are locked', async () => {
+    vi.spyOn(habitsApi, 'month').mockResolvedValue(
+      habitMonth({ month: '2026-11', habits: [row(habit({ startDate: '2026-11-02' }))] }),
+    )
+    setup('/habits?month=2026-11', undefined, { ...sampleMe, editPastDays: false })
+
+    expect(await screen.findByRole('button', { name: 'Read, 3 November' })).toBeDisabled()
+    expect(await screen.findByRole('checkbox', { name: 'Read' })).toBeDisabled()
   })
 
   it('locks future days', async () => {

@@ -384,7 +384,7 @@ life-dashboard/
 ### 3.22 Settings — `/settings`
 Четири страници с меню вляво: Account (`/settings`), Preferences, Categories и Import.
 - **Profile:** display name, email (само за четене), смяна на парола (текуща + нова + повторение).
-- **Preferences:** Language (English/Български), Time zone (по подразбиране `Europe/Sofia`), Week starts on (Monday/Sunday), Currency (по подразбиране EUR). Карта **What to show** с ключове за Challenges (3.20) и Vision board (3.7).
+- **Preferences:** Language (English/Български), Time zone (по подразбиране `Europe/Sofia`), Week starts on (Monday/Sunday), Currency (по подразбиране EUR). Карта **What to show** с ключове за Challenges (3.20) и Vision board (3.7). Карта **Past days** с ключ „Can I change past days?“ (BR-GEN-6).
 - **Task categories:** списък (име, цвят, isEvent), добавяне/редакция/изтриване/подреждане.
 - **Data:** **Export all data (JSON)** — изтегля всички данни на потребителя.
 
@@ -412,6 +412,7 @@ life-dashboard/
 | week_start | VARCHAR(10) | `MONDAY` \| `SUNDAY`, default `MONDAY` |
 | currency | CHAR(3) | default `EUR` |
 | show_challenges, show_vision_board | BOOLEAN | default `false`; скриват модула от менюто |
+| edit_past_days | BOOLEAN | default `true` (BR-GEN-6) |
 
 #### categories
 | Колона | Тип | Бележки |
@@ -617,6 +618,7 @@ files 0..1─* goals, books, recipes, wardrobe_items, document_files
 - **BR-GEN-3 Седмица:** започва от `users.week_start`. Всички изчисления „по седмица“ ползват тази настройка.
 - **BR-GEN-4 Грешки и валидация:** всяка грешка е тялото `ApiError { timestamp, status, error, code, message, path, fieldErrors[{field, message}] }` (не `ProblemDetail`). `code` е стабилен машинен ключ (напр. `VALIDATION_FAILED`, `resource.notFound`); frontend-ът превежда по `code`, никога по `message`.
 - **BR-GEN-5 Бъдещи отметки:** навици, предизвикателства и „eaten“ не могат да се отмятат за бъдеща дата → 400 `date.future.notAllowed`.
+- **BR-GEN-6 Стари дни:** при `users.edit_past_days = false` навици, тяло, настроение, енергия и предизвикателства не могат да се променят за минала дата → 400 `date.past.notAllowed`, а в интерфейса се попълват само от Dashboard за днес; другите страници само ги показват. Тренировка може да се запише и със стара дата, но не отмята навика за заключен ден. По подразбиране е `true`.
 
 ### Auth
 - **BR-AUTH-1:** паролата е поне 10 символа. Хешира се с BCrypt.

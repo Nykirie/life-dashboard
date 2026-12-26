@@ -10,10 +10,12 @@ interface Props {
   value: Ratings | null
   /** One row for each scale, with its name on the left. */
   short?: boolean
+  /** Only shows the ratings. */
+  readOnly?: boolean
 }
 
 /** One tap rates the day; tapping the same choice again clears it. */
-export function MoodPicker({ date, value, short }: Props) {
+export function MoodPicker({ date, value, short, readOnly }: Props) {
   const { t } = useTranslation()
   const save = useSaveMood()
   const ratings: Ratings = { mood: value?.mood ?? null, energy: value?.energy ?? null }
@@ -55,6 +57,7 @@ export function MoodPicker({ date, value, short }: Props) {
                   <button
                     key={rating}
                     type="button"
+                    disabled={readOnly}
                     aria-pressed={on}
                     aria-label={label}
                     title={label}
@@ -69,7 +72,7 @@ export function MoodPicker({ date, value, short }: Props) {
                     className={`flex justify-center rounded-xl border ${short ? 'py-1.5' : 'py-2.5'} focus-visible:outline-2 focus-visible:outline-accent ${
                       on
                         ? 'border-accent bg-accent text-white'
-                        : 'border-line bg-white hover:bg-soft'
+                        : `border-line bg-white ${readOnly ? 'text-muted' : 'hover:bg-soft'}`
                     }`}
                   >
                     <Icon size={short ? 20 : 22} aria-hidden />

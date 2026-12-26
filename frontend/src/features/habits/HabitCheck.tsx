@@ -7,22 +7,25 @@ import type { HabitToday } from './types'
 interface Props {
   item: HabitToday
   onToggle: () => void
+  /** Only shows whether it is done. */
+  readOnly?: boolean
   className?: string
   /** Shown before the circle; tapping it ticks too. */
   children?: ReactNode
 }
 
 /** A round check for a habit of the day. */
-export function HabitCheck({ item, onToggle, className = '', children }: Props) {
+export function HabitCheck({ item, onToggle, readOnly, className = '', children }: Props) {
   const { t } = useTranslation()
   return (
     <label
-      className={`relative flex cursor-pointer items-center gap-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${className}`}
+      className={`relative flex ${readOnly ? '' : 'cursor-pointer'} items-center gap-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${className}`}
     >
       <input
         type="checkbox"
         className="sr-only"
         checked={item.done}
+        disabled={readOnly}
         aria-label={habitLabel(t, item.habit)}
         onChange={onToggle}
       />

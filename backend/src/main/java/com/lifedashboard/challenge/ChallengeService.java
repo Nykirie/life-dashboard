@@ -110,6 +110,7 @@ public class ChallengeService {
                 || !challenge.isOpenOn(date, calendars.of(userId).today())) {
             throw closed();
         }
+        calendars.requireEditable(userId, date);
         if (kept) {
             checks.add(ruleId, date);
         } else {

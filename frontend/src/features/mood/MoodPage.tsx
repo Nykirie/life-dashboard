@@ -6,6 +6,7 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Field, Input } from '@/components/ui/Field'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
+import { FillInLink } from '@/features/dashboard/FillInLink'
 import { monthStartOf, shiftDate } from '@/features/tasks/dates'
 import { useToday } from '@/lib/useToday'
 import { MoodCalendar } from './MoodCalendar'
@@ -20,6 +21,7 @@ const endOfMonth = (date: string) => shiftDate('day', shiftDate('month', monthSt
 function MoodContent({ me }: { me: Me }) {
   const { t } = useTranslation()
   const today = useToday(me.timeZone)
+  const readOnly = !me.editPastDays
   // null follows today, also past midnight.
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
@@ -44,9 +46,9 @@ function MoodContent({ me }: { me: Me }) {
         ref={picker}
         className="grid scroll-mt-28 gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11.5rem]"
       >
-        <Card title={t('mood.howWasIt')} icon={Smile}>
+        <Card title={t('mood.howWasIt')} icon={Smile} action={readOnly && <FillInLink />}>
           <div className="space-y-4">
-            <Field label={t('mood.day')} hint={t('mood.dayHint')}>
+            <Field label={t('mood.day')} hint={readOnly ? undefined : t('mood.dayHint')}>
               {(p) => (
                 <Input
                   {...p}
@@ -65,6 +67,7 @@ function MoodContent({ me }: { me: Me }) {
               <MoodPicker
                 key={date}
                 date={date}
+                readOnly={readOnly}
                 value={data.find((d) => d.date === date) ?? null}
               />
             )}

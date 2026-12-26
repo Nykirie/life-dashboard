@@ -11,10 +11,12 @@ interface Props {
   today: string
   /** Habits that already have a check in "My day"; their rules are not repeated. */
   listedKeys: string[]
+  /** Whether yesterday can still be finished. */
+  editPastDays: boolean
 }
 
 /** What the running challenges ask for today, on the home screen. */
-export function ChallengesCard({ challenges, today, listedKeys }: Props) {
+export function ChallengesCard({ challenges, today, listedKeys, editPastDays }: Props) {
   const { t } = useTranslation()
   return (
     <Card
@@ -38,6 +40,7 @@ export function ChallengesCard({ challenges, today, listedKeys }: Props) {
             challenge={challenge}
             today={today}
             listedKeys={listedKeys}
+            editPastDays={editPastDays}
             wide={challenges.length === 1}
           />
         ))}

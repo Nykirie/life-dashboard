@@ -11,7 +11,7 @@ interface LineProps {
   label: string
   text?: ReactNode
   /** The buttons at the end of the line. */
-  children: ReactNode
+  children?: ReactNode
 }
 
 /** Name, amount and buttons on one line; the buttons go below when there is no room. */
@@ -22,7 +22,7 @@ export function BodyLine({ label, text, children }: LineProps) {
         <span className="mr-2 font-medium">{label}</span>
         <span className="tabular-nums text-sage">{text}</span>
       </p>
-      <span className="flex shrink-0 items-center gap-1.5">{children}</span>
+      {children && <span className="flex shrink-0 items-center gap-1.5">{children}</span>}
     </div>
   )
 }

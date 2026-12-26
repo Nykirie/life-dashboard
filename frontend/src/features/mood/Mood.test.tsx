@@ -98,3 +98,21 @@ describe('MoodPage', () => {
     expect(screen.getByLabelText('Day')).toHaveValue('2025-02-28')
   })
 })
+
+describe('mood with locked past days', () => {
+  it('can be changed only on the home screen', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue({
+      ...sampleMe,
+      editPastDays: false,
+      enabledModules: ['mood'],
+    })
+    vi.spyOn(moodApi, 'year').mockResolvedValue([])
+    vi.spyOn(dashboardApi, 'get').mockResolvedValue(dashboard({ date: today }))
+    const { unmount } = renderWithProviders(<MoodPage />)
+    expect(await screen.findByRole('button', { name: 'Good' })).toBeDisabled()
+    unmount()
+
+    renderWithProviders(<DashboardPage />)
+    expect(await screen.findByRole('button', { name: 'Good' })).toBeEnabled()
+  })
+})

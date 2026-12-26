@@ -125,6 +125,7 @@ function DashboardContent({ me }: { me: Me }) {
             <ChallengesCard
               challenges={data.challenges}
               today={today}
+              editPastDays={me.editPastDays}
               listedKeys={has('habits') ? data.habits.flatMap((h) => h.habit.systemKey ?? []) : []}
             />
           )}

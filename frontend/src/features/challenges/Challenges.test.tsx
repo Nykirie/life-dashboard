@@ -46,6 +46,17 @@ describe('ChallengesPage', () => {
   })
 })
 
+describe('a challenge with locked past days', () => {
+  it('is only shown, without the reminder for yesterday', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, editPastDays: false })
+    vi.spyOn(challengesApi, 'list').mockResolvedValue([challenge()])
+    renderWithProviders(<ChallengesPage />)
+
+    expect(await screen.findByRole('checkbox', { name: /Read/ })).toBeDisabled()
+    expect(screen.queryByText(/Yesterday is not finished/)).not.toBeInTheDocument()
+  })
+})
+
 describe('a finished challenge', () => {
   it('starts again only after a warning that its days are deleted', async () => {
     vi.spyOn(challengesApi, 'list').mockResolvedValue([challenge({ status: 'FAILED' })])

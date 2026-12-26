@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { IconButton } from '@/components/ui/IconButton'
+import { FillInLink } from '@/features/dashboard/FillInLink'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { RuleChecklist } from './RuleChecklist'
@@ -14,12 +15,22 @@ interface Props {
   challenge: Challenge
   today: string
   busy: boolean
+  /** The days are filled in on the home screen. */
+  readOnly: boolean
   onRestart: () => void
   onEdit: () => void
   onDelete: () => void
 }
 
-export function ChallengeCard({ challenge, today, busy, onRestart, onEdit, onDelete }: Props) {
+export function ChallengeCard({
+  challenge,
+  today,
+  busy,
+  readOnly,
+  onRestart,
+  onEdit,
+  onDelete,
+}: Props) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const { status, startDate, lastDay, durationDays, completedDays, dayNumber } = challenge
@@ -65,7 +76,7 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onEdit, onDel
               )
             })}
           </div>
-          {active && dayToSave(challenge, today) && (
+          {active && !readOnly && dayToSave(challenge, today) && (
             <p className="rounded-xl bg-soft p-3 text-sm">{t('challenges.saveYesterday')}</p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -101,7 +112,17 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onEdit, onDel
                 onClick={() => setChosen(shiftDay(date, 1))}
               />
             </div>
-            <RuleChecklist challenge={challenge} rules={rulesOn(challenge, date)} date={date} />
+            <RuleChecklist
+              challenge={challenge}
+              rules={rulesOn(challenge, date)}
+              date={date}
+              readOnly={readOnly}
+            />
+            {readOnly && (
+              <p className="mt-3">
+                <FillInLink />
+              </p>
+            )}
           </div>
         )}
         {status === 'UPCOMING' && (

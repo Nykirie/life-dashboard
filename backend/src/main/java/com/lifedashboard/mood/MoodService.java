@@ -1,6 +1,5 @@
 package com.lifedashboard.mood;
 
-import com.lifedashboard.common.error.ApiException;
 import com.lifedashboard.user.UserCalendars;
 import java.time.LocalDate;
 import java.util.List;
@@ -33,9 +32,7 @@ public class MoodService {
     /** One entry a day; saving replaces it, and no ratings at all remove it (empty result). */
     @Transactional
     Optional<MoodResponse> save(UUID userId, LocalDate date, SaveMoodRequest request) {
-        if (date.isAfter(calendars.of(userId).today())) {
-            throw ApiException.badRequest("date.future.notAllowed", "The date is in the future");
-        }
+        calendars.requireEditable(userId, date);
         Optional<MoodEntry> existing = repository.findByUserIdAndDate(userId, date);
         if (request.mood() == null && request.energy() == null) {
             existing.ifPresent(repository::delete);

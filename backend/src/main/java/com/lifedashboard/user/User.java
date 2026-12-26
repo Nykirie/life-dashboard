@@ -43,6 +43,9 @@ public class User extends BaseEntity {
     @Column(name = "show_vision_board", nullable = false)
     private boolean showVisionBoard;
 
+    @Column(name = "edit_past_days", nullable = false)
+    private boolean editPastDays = true;
+
     protected User() {
     }
 
@@ -53,7 +56,7 @@ public class User extends BaseEntity {
     }
 
     public void updatePreferences(String displayName, String locale, String timeZone, WeekStart weekStart,
-            String currency, Boolean showChallenges, Boolean showVisionBoard) {
+            String currency, Boolean showChallenges, Boolean showVisionBoard, Boolean editPastDays) {
         if (displayName != null) {
             this.displayName = displayName.strip();
         }
@@ -74,6 +77,9 @@ public class User extends BaseEntity {
         }
         if (showVisionBoard != null) {
             this.showVisionBoard = showVisionBoard;
+        }
+        if (editPastDays != null) {
+            this.editPastDays = editPastDays;
         }
     }
 
@@ -115,5 +121,9 @@ public class User extends BaseEntity {
 
     public boolean isShowVisionBoard() {
         return showVisionBoard;
+    }
+
+    public boolean isEditPastDays() {
+        return editPastDays;
     }
 }

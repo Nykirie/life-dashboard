@@ -13,6 +13,8 @@ export interface Me {
   /** The optional pages; `enabledModules` leaves out the ones that are off. */
   showChallenges: boolean
   showVisionBoard: boolean
+  /** When off, habits and ratings are filled in only on the home screen, for today. */
+  editPastDays: boolean
   enabledModules: string[]
 }
 
@@ -26,6 +28,7 @@ export type UpdateMe = Partial<
     | 'currency'
     | 'showChallenges'
     | 'showVisionBoard'
+    | 'editPastDays'
   >
 >
 

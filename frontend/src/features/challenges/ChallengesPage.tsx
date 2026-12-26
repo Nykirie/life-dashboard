@@ -62,6 +62,7 @@ function ChallengesContent({ me }: { me: Me }) {
           challenge={challenge}
           today={today}
           busy={busy}
+          readOnly={!me.editPastDays}
           onEdit={() => setForm({ challenge })}
           onRestart={() => setAsking({ action: 'restart', challenge })}
           onDelete={() => setAsking({ action: 'delete', challenge })}

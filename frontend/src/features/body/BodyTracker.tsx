@@ -22,9 +22,11 @@ interface RowProps {
   day: BodyDay
   /** The check of the habit that belongs to the row. */
   end?: ReactNode
+  /** Only shows the amount. */
+  readOnly?: boolean
 }
 
-export function WaterRow({ day, end }: RowProps) {
+export function WaterRow({ day, end, readOnly }: RowProps) {
   const { t, i18n } = useTranslation()
   const save = useSaveBody()
   const [bottle, chooseBottle] = useBottle()
@@ -38,29 +40,33 @@ export function WaterRow({ day, end }: RowProps) {
         label={t('body.water')}
         text={t('body.liters', { done: liters(day.waterMl), goal: liters(WATER_GOAL_ML) })}
       >
-        <span className="text-muted">{t('body.bottle')}</span>
-        <Pill
-          aria-label={t('body.lessBottle')}
-          disabled={day.waterMl === 0}
-          onClick={() => add(-bottle)}
-        >
-          −1
-        </Pill>
-        <Pill aria-label={t('body.moreBottle')} onClick={() => add(bottle)}>
-          +1
-        </Pill>
-        <Select
-          aria-label={t('body.bottleSize')}
-          className="!w-auto !py-1 text-sm"
-          value={bottle}
-          onChange={(e) => chooseBottle(Number(e.target.value))}
-        >
-          {BOTTLE_SIZES_ML.map((ml) => (
-            <option key={ml} value={ml}>
-              {ml} {t('body.ml')}
-            </option>
-          ))}
-        </Select>
+        {!readOnly && (
+          <>
+            <span className="text-muted">{t('body.bottle')}</span>
+            <Pill
+              aria-label={t('body.lessBottle')}
+              disabled={day.waterMl === 0}
+              onClick={() => add(-bottle)}
+            >
+              −1
+            </Pill>
+            <Pill aria-label={t('body.moreBottle')} onClick={() => add(bottle)}>
+              +1
+            </Pill>
+            <Select
+              aria-label={t('body.bottleSize')}
+              className="!w-auto !py-1 text-sm"
+              value={bottle}
+              onChange={(e) => chooseBottle(Number(e.target.value))}
+            >
+              {BOTTLE_SIZES_ML.map((ml) => (
+                <option key={ml} value={ml}>
+                  {ml} {t('body.ml')}
+                </option>
+              ))}
+            </Select>
+          </>
+        )}
       </BodyLine>
       <Bar value={day.waterMl} target={WATER_GOAL_ML} />
       <ErrorNote error={save.error} />
@@ -68,7 +74,7 @@ export function WaterRow({ day, end }: RowProps) {
   )
 }
 
-export function SleepRow({ day, end }: RowProps) {
+export function SleepRow({ day, end, readOnly }: RowProps) {
   const { t, i18n } = useTranslation()
   const save = useSaveBody()
   const choices =
@@ -105,7 +111,7 @@ export function SleepRow({ day, end }: RowProps) {
       end={end}
     >
       <BodyLine label={t('body.sleep')} text={text}>
-        {select}
+        {!readOnly && select}
       </BodyLine>
       <Bar value={day.sleepHours ?? 0} target={SLEEP_GOAL_HOURS} />
       <ErrorNote error={save.error} />
@@ -113,7 +119,7 @@ export function SleepRow({ day, end }: RowProps) {
   )
 }
 
-export function StretchRow({ day, end }: RowProps) {
+export function StretchRow({ day, end, readOnly }: RowProps) {
   const { t } = useTranslation()
   const save = useSaveBody()
   const add = (by: number) =>
@@ -145,7 +151,7 @@ export function StretchRow({ day, end }: RowProps) {
   return (
     <BodyRow icon={<StretchHorizontal size={22} className="text-accent" aria-hidden />} end={end}>
       <BodyLine label={t('body.stretch')} text={text}>
-        {pills}
+        {!readOnly && pills}
       </BodyLine>
       <ErrorNote error={save.error} />
     </BodyRow>

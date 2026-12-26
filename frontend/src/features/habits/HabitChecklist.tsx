@@ -27,7 +27,15 @@ export function HabitStarterPrompt() {
 }
 
 /** The day's habits; the whole row is the checkbox so one tap is enough. */
-export function HabitChecklist({ habits, date }: { habits: HabitToday[]; date: string }) {
+export function HabitChecklist({
+  habits,
+  date,
+  readOnly,
+}: {
+  habits: HabitToday[]
+  date: string
+  readOnly?: boolean
+}) {
   const toggle = useToggleHabit()
 
   if (habits.length === 0) return <HabitStarterPrompt />
@@ -38,8 +46,9 @@ export function HabitChecklist({ habits, date }: { habits: HabitToday[]; date: s
           <li key={item.habit.id}>
             <HabitCheck
               item={item}
+              readOnly={readOnly}
               onToggle={() => toggle.mutate({ id: item.habit.id, date, done: !item.done })}
-              className={`rounded-xl px-3 py-2.5 transition-colors ${item.done ? 'bg-soft' : 'hover:bg-wash'}`}
+              className={`rounded-xl px-3 py-2.5 transition-colors ${item.done ? 'bg-soft' : readOnly ? '' : 'hover:bg-wash'}`}
             >
               <span aria-hidden className="text-xl">
                 {item.habit.icon}

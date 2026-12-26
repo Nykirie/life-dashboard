@@ -70,6 +70,9 @@
     "date": {
       "future": {
         "notAllowed": "You can't check a future day"
+      },
+      "past": {
+        "notAllowed": "Past days are locked. You can change this in Settings."
       }
     },
     "habit": {
@@ -191,6 +194,7 @@
     "addTaskButton": "Add task",
     "openWeek": "Open week",
     "more": "{{count}} more",
+    "fillIn": "Fill in on the Dashboard",
     "openHabits": "Open habit tracker",
     "myDay": "My day",
     "openBoard": "Open vision board"
@@ -211,6 +215,12 @@
       "title": "What to show",
       "challengesHint": "Your own challenges: how many days and with what rules. They get a page in the menu and a card on the home screen. Turning it off only hides them.",
       "boardHint": "Your picture is on top of the home screen and has its own page in the menu."
+    },
+    "pastDays": {
+      "title": "Past days",
+      "question": "Can I change past days?",
+      "on": "Yes. Habits, body, mood, energy and challenges can also be corrected for days that are over.",
+      "off": "No. Habits, body, mood, energy and challenges are filled in only on the Dashboard and only for today. The other pages just show them."
     }
   },
   "notFound": {

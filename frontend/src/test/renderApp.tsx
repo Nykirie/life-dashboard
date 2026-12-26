@@ -15,6 +15,7 @@ export const sampleMe: Me = {
   currency: 'EUR',
   showChallenges: false,
   showVisionBoard: false,
+  editPastDays: true,
   enabledModules: ['tasks', 'habits', 'thoughts'],
 }
 

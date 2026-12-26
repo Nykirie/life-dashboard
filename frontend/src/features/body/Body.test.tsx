@@ -89,4 +89,23 @@ describe('BodyPage', () => {
     expect(await within(card).findByText('No workout on this day.')).toBeInTheDocument()
     expect(within(card).getByRole('link', { name: 'Open workouts' })).toBeInTheDocument()
   })
+  it('only shows the day when past days are locked', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue({
+      ...sampleMe,
+      editPastDays: false,
+      enabledModules: ['fitness'],
+    })
+    vi.spyOn(bodyApi, 'range').mockResolvedValue([
+      { date: today, waterMl: 1180, sleepHours: 7, stretchMinutes: 5 },
+    ])
+    renderWithProviders(<BodyPage />)
+
+    expect(await screen.findByText('1.18 of 2 l')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /bottle|stretching/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Fill in on the Dashboard' })).toHaveAttribute(
+      'href',
+      '/',
+    )
+  })
 })
