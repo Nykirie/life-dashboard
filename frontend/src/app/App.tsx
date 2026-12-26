@@ -6,8 +6,12 @@ import LoginPage from '@/features/auth/LoginPage'
 import RegisterPage from '@/features/auth/RegisterPage'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import DashboardPage from '@/features/dashboard/DashboardPage'
+import HabitDetailPage from '@/features/habits/HabitDetailPage'
+import HabitsManagePage from '@/features/habits/HabitsManagePage'
+import HabitsPage from '@/features/habits/HabitsPage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import TasksPage from '@/features/tasks/TasksPage'
+import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
 import { setUnauthorizedHandler } from '@/lib/apiClient'
 import AppLayout from './AppLayout'
 import ComingSoonPage from './ComingSoonPage'
@@ -23,7 +27,10 @@ const queryClient = new QueryClient({
 // A request that comes back "no session" drops the cached user; RequireAuth then redirects to /login.
 setUnauthorizedHandler(() => queryClient.setQueryData(ME_KEY, null))
 
-const moduleRoutes = navGroups.flatMap((g) => g.items)
+const BUILT = ['/tasks', '/habits']
+const comingSoonRoutes = navGroups
+  .flatMap((g) => g.items)
+  .filter((item) => !BUILT.includes(routePath(item)))
 
 /** Keeps the UI language in sync with the user's saved locale (BR-I18N-4). */
 function LocaleSync() {
@@ -55,19 +62,49 @@ export default function App() {
                   </ModuleRoute>
                 }
               />
-              {moduleRoutes
-                .filter((item) => routePath(item) !== '/tasks')
-                .map((item) => (
-                  <Route
-                    key={item.id}
-                    path={routePath(item)}
-                    element={
-                      <ModuleRoute module={item.module}>
-                        <ComingSoonPage />
-                      </ModuleRoute>
-                    }
-                  />
-                ))}
+              <Route
+                path="/habits"
+                element={
+                  <ModuleRoute module="habits">
+                    <HabitsPage />
+                  </ModuleRoute>
+                }
+              />
+              <Route
+                path="/habits/manage"
+                element={
+                  <ModuleRoute module="habits">
+                    <HabitsManagePage />
+                  </ModuleRoute>
+                }
+              />
+              <Route
+                path="/habits/:id"
+                element={
+                  <ModuleRoute module="habits">
+                    <HabitDetailPage />
+                  </ModuleRoute>
+                }
+              />
+              <Route
+                path="/thoughts"
+                element={
+                  <ModuleRoute module="thoughts">
+                    <ThoughtsPage />
+                  </ModuleRoute>
+                }
+              />
+              {comingSoonRoutes.map((item) => (
+                <Route
+                  key={item.id}
+                  path={routePath(item)}
+                  element={
+                    <ModuleRoute module={item.module}>
+                      <ComingSoonPage />
+                    </ModuleRoute>
+                  }
+                />
+              ))}
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>

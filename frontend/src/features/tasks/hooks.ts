@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { DASHBOARD_KEY } from '@/features/dashboard/hooks'
+import type { Dashboard } from '@/features/dashboard/types'
 import { categoriesApi, tasksApi } from './api'
-import type { CategoryKind, TaskInput, TaskPatch } from './types'
+import type { CategoryKind, Task, TaskInput, TaskPatch } from './types'
 
 export const TASKS_KEY = ['tasks'] as const
 export const CATEGORIES_KEY = ['categories'] as const
@@ -29,14 +31,31 @@ export const useCategories = (kind: CategoryKind = 'TASK') =>
     staleTime: 60_000,
   })
 
-/** All task mutations refresh every task list and the category usage counts. */
+/** All task mutations refresh every task list, the home screen and the category usage counts. */
 export function useTaskMutations() {
   const queryClient = useQueryClient()
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: TASKS_KEY }),
       queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY }),
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY }),
     ])
+  /** Shows a change at once; the reload after the answer confirms it or puts the old values back. */
+  const applyPatch = (id: string, patch: TaskPatch) => {
+    const change = (tasks: Task[]) => tasks.map((x) => (x.id === id ? { ...x, ...patch } : x))
+    queryClient.setQueriesData<Task[]>({ queryKey: TASKS_KEY }, (data) => data && change(data))
+    queryClient.setQueriesData<Dashboard>(
+      { queryKey: DASHBOARD_KEY },
+      (data) =>
+        data && {
+          ...data,
+          overdue: change(data.overdue),
+          today: change(data.today),
+          thisWeek: change(data.thisWeek),
+          thisMonth: change(data.thisMonth),
+        },
+    )
+  }
 
   return {
     create: useMutation({
@@ -45,7 +64,14 @@ export function useTaskMutations() {
     }),
     update: useMutation({
       mutationFn: ({ id, patch }: { id: string; patch: TaskPatch }) => tasksApi.update(id, patch),
-      onSuccess: refresh,
+      onMutate: async ({ id, patch }) => {
+        await Promise.all([
+          queryClient.cancelQueries({ queryKey: TASKS_KEY }),
+          queryClient.cancelQueries({ queryKey: DASHBOARD_KEY }),
+        ])
+        applyPatch(id, patch)
+      },
+      onSettled: refresh,
     }),
     remove: useMutation({ mutationFn: (id: string) => tasksApi.remove(id), onSuccess: refresh }),
     duplicate: useMutation({

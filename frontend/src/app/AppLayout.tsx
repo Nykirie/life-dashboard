@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { authApi, meApi } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
-import { navGroups, visibleGroups } from './navigation'
+import { QuickAdd } from './QuickAdd'
+import { navGroups, routePath, visibleGroups } from './navigation'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-md px-3 py-2 text-sm ${
@@ -70,15 +71,17 @@ export default function AppLayout() {
   const groups = visibleGroups(me?.enabledModules ?? [])
   const current = navGroups
     .flatMap((g) => g.items)
-    .find((i) => location.pathname === i.to.split('?')[0])
+    .find((i) => `${location.pathname}/`.startsWith(`${routePath(i)}/`))
   const title =
     location.pathname === '/'
       ? t('nav.dashboard')
       : location.pathname === '/settings'
         ? t('nav.settings')
-        : current
-          ? t(`nav.${current.id}`)
-          : t('app.name')
+        : location.pathname === '/thoughts'
+          ? t('thoughts.title')
+          : current
+            ? t(`nav.${current.id}`)
+            : t('app.name')
 
   return (
     <div className="min-h-screen md:flex">
@@ -154,7 +157,10 @@ export default function AppLayout() {
             </button>
             <h1 className="text-xl font-semibold">{title}</h1>
           </div>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            {me?.enabledModules.includes('tasks') && <QuickAdd timeZone={me.timeZone} />}
+            <LanguageSwitcher />
+          </div>
         </header>
         <main className="flex-1 p-4 md:p-6">
           <Outlet />

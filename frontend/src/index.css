@@ -6,6 +6,15 @@
   --color-sand-200: #e8dfd0;
   --color-brown-600: #7a5c3e;
   --color-brown-800: #4a3a2a;
+
+  /* One hue, light to dark: how much of a day was done. */
+  --color-heat-0: #f3ede3;
+  --color-heat-1: #e3cfb4;
+  --color-heat-2: #c8a57b;
+  --color-heat-3: #a0774c;
+  --color-heat-4: #6b4a2c;
+
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, ui-serif, serif;
 }
 
 body {
