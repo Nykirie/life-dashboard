@@ -11,6 +11,7 @@ colors:
   menu: "#69744f"            # sage, with white text
   menu-chosen: "#4b573a"     # sage-dark
   highlight: "#e4e9dc"       # sage-soft: panels, notes, blocks in a calendar
+  paper: "#f4ebd9"           # warm note between the sage ones
   accent: "#4f5d3c"          # olive: main button, chosen, progress
   accent-pressed: "#3a462b"  # accent-strong
   priority: { high: "#f8dedb", medium: "#faecc8", low: "#f1f0ea" }
@@ -55,6 +56,7 @@ before making anything new.
 - **Badge:** pastel with dark text: rose for high priority, yellow for medium, grey for low.
 - **Highlighted panel:** light sage, for the one thing to look at first.
 - **Banner:** the picture from the vision board on top of the home screen; a drawn landscape until there is one or while the board is off.
+- **Note:** a saved thought on sage, warm or grey paper, without a border; the month stands before its notes as a dark sage tile.
 - **Drawer:** adding and editing opens from the right. Every deletion asks first in a dialog.
 - **Switch:** olive when on; for pages that can be turned off in Settings.
 - **Empty state:** one sentence and what to do next.

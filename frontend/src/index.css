@@ -13,6 +13,9 @@
   --color-sage-dark: #4b573a;
   --color-sage-soft: #e4e9dc;
 
+  /* Warm paper of a note, between the sage ones. */
+  --color-paper: #f4ebd9;
+
   /* Olive: the main action, what is chosen, progress. */
   --color-accent: #4f5d3c;
   --color-accent-strong: #3a462b;

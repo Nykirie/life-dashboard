@@ -77,11 +77,9 @@ export default function AppLayout() {
       ? t('nav.dashboard')
       : settingsItem
         ? t(`nav.${settingsItem.id}`)
-        : location.pathname === '/thoughts'
-          ? t('thoughts.title')
-          : current
-            ? t(`nav.${current.id}`)
-            : t('app.name')
+        : current
+          ? t(`nav.${current.id}`)
+          : t('app.name')
 
   return (
     <div className="flex min-h-screen flex-col">

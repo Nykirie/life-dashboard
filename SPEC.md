@@ -195,7 +195,7 @@ life-dashboard/
   - **Finances:** Month, Every month, Savings and debts, Year, Travel planner, Events
   - **Learning:** Document hub, Projects
   - **Other:** Stylist, House
-  - **Review:** Weekly review, Monthly reflection, Mood and energy, Habit tracker
+  - **Review:** Weekly review, Monthly reflection, Mood and energy, Positive thoughts, Habit tracker
   - *(горе вдясно)* Settings, Logout
 - Всеки елемент има икона (lucide-react) и води към маршрута си. Активният елемент е маркиран.
 - Елемент на модул, който не е в `APP_MODULES_ENABLED`, не се показва, а маршрутът му връща 404 страница. Така се пускат готовите модули постепенно.
@@ -270,7 +270,10 @@ life-dashboard/
 Голям heatmap за последните 12 месеца (като GitHub contributions), текуща и най-дълга серия, % за 7/30/365 дни, бар графика с % по месеци. Бутони **Edit**, **Archive**.
 
 ### 3.5 Мисли за деня — `/thoughts`
-Списък в обратен хронологичен ред (дата + текст), с пагинация и търсене. Клик → inline редакция. **Delete** с потвърждение.
+В менюто Review като **Positive thoughts**. Стена с бележки, най-новите отпред, с пагинация и търсене:
+- най-горе **A thought to remember**: случайна от всички мисли с едри букви и бутон **Another one** (при две и повече);
+- плочка с месеца, после мислите му като бележки с деня; моливът отваря редакция на място, **Delete** е с потвърждение;
+- ако за днес още няма мисъл, първата бележка е поле за писане.
 
 ### 3.6 Goals — `/goals` (P1)
 - Карти/галерия на целите: снимка, заглавие, тагове, статус. Филтри: All / Active / Completed, по таг.

@@ -163,6 +163,7 @@
     "challenges": "Challenges",
     "checklists": "Checklists",
     "mood": "Mood and energy",
+    "thoughts": "Positive thoughts",
     "reflections": "Monthly reflection",
     "body": "Body today",
     "review": "Weekly review",
@@ -430,21 +431,26 @@
     "monthlyHint": "The whole month has {{count}} days. The percent grows with every day you check."
   },
   "thoughts": {
-    "title": "Daily thoughts",
     "today": "Positive thought",
     "all": "All thoughts",
     "label": "Thought",
     "placeholder": "Write today's thought…",
     "edit": "Edit thought",
     "search": "Search thoughts",
-    "empty": "No thoughts yet. Write the first one on the home screen.",
     "noResults": "Nothing found.",
     "delete": "Delete the thought of {{date}}",
     "deleteTitle": "Delete thought?",
     "deleteBody": "It will be deleted permanently.",
     "newer": "Newer",
     "older": "Older",
-    "page": "{{page}} of {{pages}}"
+    "page": "{{page}} of {{pages}}",
+    "remember": "A thought to remember",
+    "another": "Another one",
+    "writeToday": "Today's thought",
+    "count_one": "{{count}} thought",
+    "count_other": "{{count}} thoughts",
+    "editOf": "Edit the thought of {{date}}",
+    "empty": "No thoughts yet. Write the first one here or on the home screen."
   },
   "files": {
     "image": "Image",
