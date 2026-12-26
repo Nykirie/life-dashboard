@@ -43,16 +43,6 @@ export function WaterRow({ day, end, readOnly }: RowProps) {
         {!readOnly && (
           <>
             <span className="text-muted">{t('body.bottle')}</span>
-            <Pill
-              aria-label={t('body.lessBottle')}
-              disabled={day.waterMl === 0}
-              onClick={() => add(-bottle)}
-            >
-              −1
-            </Pill>
-            <Pill aria-label={t('body.moreBottle')} onClick={() => add(bottle)}>
-              +1
-            </Pill>
             <Select
               aria-label={t('body.bottleSize')}
               className="!w-auto !py-1 text-sm"
@@ -65,6 +55,16 @@ export function WaterRow({ day, end, readOnly }: RowProps) {
                 </option>
               ))}
             </Select>
+            <Pill
+              aria-label={t('body.lessBottle')}
+              disabled={day.waterMl === 0}
+              onClick={() => add(-bottle)}
+            >
+              −1
+            </Pill>
+            <Pill aria-label={t('body.moreBottle')} onClick={() => add(bottle)}>
+              +1
+            </Pill>
           </>
         )}
       </BodyLine>
