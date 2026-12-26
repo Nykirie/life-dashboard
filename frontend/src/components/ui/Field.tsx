@@ -11,7 +11,7 @@ const control =
 
 interface FieldProps {
   label: string
-  /** A short explanation under the label. */
+  /** A short explanation beside the label. */
   hint?: string
   error?: string
   className?: string
@@ -29,14 +29,16 @@ export function Field({ label, hint, error, className = '', children }: FieldPro
   const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ')
   return (
     <div className={`space-y-1 ${className}`}>
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
-      {hint && (
-        <p id={hintId} className="text-sm text-muted">
-          {hint}
-        </p>
-      )}
+      <div className="flex flex-wrap items-baseline gap-x-2 text-sm">
+        <label htmlFor={id} className="font-medium">
+          {label}
+        </label>
+        {hint && (
+          <p id={hintId} className="text-muted">
+            {hint}
+          </p>
+        )}
+      </div>
       {children({
         id,
         'aria-invalid': Boolean(error),

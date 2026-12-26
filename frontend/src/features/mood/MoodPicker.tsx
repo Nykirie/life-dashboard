@@ -39,7 +39,7 @@ export function MoodPicker({ date, value, short }: Props) {
               <span className="font-medium">
                 {t(`mood.${scale}.name`)}
                 {!short && (
-                  <span className="block font-normal text-muted">{t(`mood.${scale}.hint`)}</span>
+                  <span className="ml-2 font-normal text-muted">{t(`mood.${scale}.hint`)}</span>
                 )}
               </span>
               <span className={`text-muted ${short ? 'block text-xs' : ''}`}>
