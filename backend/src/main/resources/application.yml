@@ -12,6 +12,11 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
   session:
     jdbc:
       initialize-schema: never
@@ -34,7 +39,7 @@ management:
 
 app:
   storage-path: ${APP_STORAGE_PATH:./storage}
-  modules-enabled: ${APP_MODULES_ENABLED:tasks,habits,thoughts}
+  modules-enabled: ${APP_MODULES_ENABLED:tasks,habits,thoughts,goals,vision}
   initial-user:
     email: ${APP_INITIAL_USER_EMAIL:}
     password: ${APP_INITIAL_USER_PASSWORD:}
