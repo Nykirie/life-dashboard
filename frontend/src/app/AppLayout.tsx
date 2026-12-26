@@ -69,7 +69,8 @@ export default function AppLayout() {
   const area = groups.find((g) => g.items.some((i) => i.id === current?.id))
   const settings = settingsGroup(me?.enabledModules ?? [])
   const settingsItem = settings.items.find((i) => i.to === location.pathname)
-  const menu = settingsItem ? settings : area
+  const group = settingsItem ? settings : area
+  const menu = group && group.items.length > 1 ? group : null
   const currentId = location.pathname === '/' ? 'home' : area?.id
   const title =
     location.pathname === '/'
@@ -119,13 +120,14 @@ export default function AppLayout() {
         </div>
       </header>
       <div className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10 xl:px-10">
-        {menu && menu.items.length > 1 && <AreaMenu group={menu} />}
+        {menu && <AreaMenu group={menu} />}
         {/* A page marked with data-fill takes the height that is left on the screen. */}
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="w-full flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
+            {/* Where the menu marks the page, its name is only for screen readers. */}
             <h1
               className={
-                location.pathname === '/'
+                location.pathname === '/' || menu
                   ? 'sr-only'
                   : 'mb-5 text-2xl font-medium md:mb-6 md:text-3xl'
               }
