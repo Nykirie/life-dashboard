@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import { dashboardApi } from '@/features/dashboard/api'
-import { todayIn } from '@/features/tasks/dates'
+import { shiftDate, todayIn } from '@/features/tasks/dates'
 import { dashboard } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import { fitnessApi } from '@/features/fitness/api'
@@ -104,6 +104,23 @@ describe('BodyPage', () => {
         '0.5',
       ),
     )
+  })
+
+  it('keeps the numbers on the screen while the day before is loading', async () => {
+    const yesterday = shiftDate('day', today, -1)
+    vi.spyOn(bodyApi, 'range')
+      .mockResolvedValueOnce([
+        { date: yesterday, waterMl: 1500, sleepHours: 7, stretchMinutes: 0 },
+        { date: today, waterMl: 500, sleepHours: 8, stretchMinutes: 0 },
+      ])
+      .mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<BodyPage />)
+    await screen.findByText('0.5 of 2 l')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Previous day' }))
+
+    expect(screen.getByText('1.5 of 2 l')).toBeInTheDocument()
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument()
   })
 
   it('only shows the day when past days are locked', async () => {

@@ -11,7 +11,8 @@ import { useDateLocale } from '@/lib/useDateLocale'
 import { useToday } from '@/lib/useToday'
 import { MonthSummary } from './MonthSummary'
 import { ReflectionEditor } from './ReflectionEditor'
-import { useReflection } from './hooks'
+import { usePrefetch } from '@/lib/usePrefetch'
+import { reflectionOf, useReflection } from './hooks'
 import { isMonth, shiftMonth } from './months'
 
 function MonthContent({ me, month, current }: { me: Me; month: string; current: string }) {
@@ -19,6 +20,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
   const locale = useDateLocale()
   const navigate = useNavigate()
   const { data, isPending, error } = useReflection(month)
+  usePrefetch(reflectionOf(shiftMonth(month, -1)))
   const go = (by: number) => navigate(`/reflections/${shiftMonth(month, by)}`)
 
   return (

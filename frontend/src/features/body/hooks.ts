@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DASHBOARD_KEY } from '@/features/dashboard/hooks'
 import type { Dashboard } from '@/features/dashboard/types'
 import { HABITS_KEY } from '@/features/habits/hooks'
+import { dayRange } from '@/lib/dayRange'
 import { bodyApi } from './api'
 import type { BodyDay } from './api'
 
@@ -10,6 +11,10 @@ const SAVE_KEY = ['body', 'save'] as const
 
 export const useBodyRange = (from: string, to: string) =>
   useQuery({ queryKey: [...BODY_KEY, from, to], queryFn: () => bodyApi.range(from, to) })
+
+/** For moving from day to day without a blank screen between them. */
+export const useBodyAround = (from: string, to: string) =>
+  useQuery(dayRange(BODY_KEY, from, to, bodyApi.range))
 
 /** A tap shows at once. Quick taps are saved one after another, and the last one decides. */
 export function useSaveBody() {

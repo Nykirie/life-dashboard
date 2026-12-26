@@ -6,10 +6,17 @@ import type { Macros, MealInput, RecipeInput } from './api'
 
 const MEALS_KEY = ['meals'] as const
 
-export const useMealWeek = (weekStart: string) =>
+/** The week that the day is in. */
+export const mealWeek = (date: string) => ({
+  queryKey: [...MEALS_KEY, 'week', date],
+  queryFn: () => mealsApi.week(date),
+})
+export const useMealWeek = (date: string) =>
   useQuery({
-    queryKey: [...MEALS_KEY, 'week', weekStart],
-    queryFn: () => mealsApi.week(weekStart),
+    ...mealWeek(date),
+    // Another day of the same week is already here.
+    placeholderData: (previous) =>
+      previous?.days.some((d) => d.date === date) ? previous : undefined,
   })
 
 export const useShoppingList = (weekStart: string) =>

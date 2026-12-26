@@ -8,7 +8,8 @@ import { heatLevel } from '@/components/charts/heat'
 import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { WeekStart } from '@/features/auth/api'
-import { useHabitYear } from './hooks'
+import { usePrefetch } from '@/lib/usePrefetch'
+import { habitYear, useHabitYear } from './hooks'
 
 interface Props {
   today: string
@@ -22,6 +23,7 @@ export function YearCard({ today, weekStart }: Props) {
   const [back, setBack] = useState(0)
   const year = currentYear - back
   const { data, isPending, error } = useHabitYear(year)
+  usePrefetch(habitYear(year - 1))
 
   const days = useMemo<HeatDay[]>(() => {
     const known = new Map((data?.days ?? []).map((d) => [d.date, d]))

@@ -6,15 +6,16 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { WeekStart } from '@/features/auth/api'
-import { formatDay } from '@/features/tasks/dates'
+import { formatDay, shiftDate } from '@/features/tasks/dates'
 import { formatNumber } from '@/lib/numbers'
 import { useDateLocale } from '@/lib/useDateLocale'
+import { usePrefetch } from '@/lib/usePrefetch'
 import { CanSpendNote } from './CanSpendNote'
 import { SpendCalendar } from './SpendCalendar'
 import { TransactionForm } from './TransactionForm'
 import { TransactionList } from './TransactionList'
 import type { Transaction, TransactionType } from './api'
-import { useFinanceMonth } from './hooks'
+import { financeMonth, useFinanceMonth } from './hooks'
 import { changePercent, useMoney } from './money'
 import { useCategoryNames } from './useCategoryNames'
 
@@ -52,6 +53,7 @@ export function MonthTab({ month, today, weekStart }: Props) {
   const money = useMoney()
   const { nameOf, titleOf } = useCategoryNames()
   const { data, isPending, error } = useFinanceMonth(month)
+  usePrefetch(financeMonth(shiftDate('month', `${month}-01`, -1).slice(0, 7)))
   const [form, setForm] = useState<{ type: TransactionType; transaction?: Transaction } | null>(
     null,
   )

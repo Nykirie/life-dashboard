@@ -10,6 +10,7 @@ import { dashboard } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import MoodPage from './MoodPage'
 import { moodApi } from './api'
+import type { MoodDay } from './api'
 
 const today = todayIn(sampleMe.timeZone)
 const moodRow = () => within(screen.getByRole('group', { name: 'Mood' }))
@@ -74,10 +75,11 @@ describe('MoodPage', () => {
   })
 
   it('shows the year with its average and rates a past day', async () => {
-    const year = vi.spyOn(moodApi, 'year').mockResolvedValue([
+    const rated: MoodDay[] = [
       { date: '2025-03-01', mood: 5, energy: null },
       { date: '2025-03-02', mood: 4, energy: null },
-    ])
+    ]
+    vi.spyOn(moodApi, 'year').mockImplementation(async (year) => (year === 2025 ? rated : []))
     const save = vi.spyOn(moodApi, 'save').mockResolvedValue(undefined)
     renderWithProviders(<MoodPage />)
 
@@ -88,7 +90,6 @@ describe('MoodPage', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '1 March, Mood: Great' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'March: mood 4.5, energy —' })).toBeInTheDocument()
-    expect(year).toHaveBeenLastCalledWith(2025)
     expect(moodRow().getByRole('button', { name: 'Good' })).toHaveAttribute('aria-pressed', 'true')
 
     await userEvent.click(moodRow().getByRole('button', { name: 'Bad' }))

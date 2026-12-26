@@ -12,7 +12,8 @@ import { useToday } from '@/lib/useToday'
 import { ReviewEditor } from './ReviewEditor'
 import { UnfinishedTasks } from './UnfinishedTasks'
 import { WeekSummary } from './WeekSummary'
-import { useReview } from './hooks'
+import { usePrefetch } from '@/lib/usePrefetch'
+import { reviewOf, useReview } from './hooks'
 import { weekAhead, weekToReview } from './weeks'
 
 function ReviewContent({ me }: { me: Me }) {
@@ -27,6 +28,7 @@ function ReviewContent({ me }: { me: Me }) {
       ? weekStartOf(requested, me.weekStart)
       : (weekToReview(today, me.weekStart) ?? current)
   const { data, isPending, error } = useReview(week)
+  usePrefetch(reviewOf(shiftDate('week', week, -1)))
   const planner = me.enabledModules.includes('tasks')
   const ahead = weekAhead(week, today, me.weekStart)
   const go = (by: 1 | -1) => setParams({ week: shiftDate('week', week, by) })

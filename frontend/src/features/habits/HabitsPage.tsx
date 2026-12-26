@@ -20,10 +20,11 @@ import { useDashboard } from '@/features/dashboard/hooks'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useToday } from '@/lib/useToday'
+import { usePrefetch } from '@/lib/usePrefetch'
 import { HabitChecklist, HabitStarterPrompt } from './HabitChecklist'
 import { MonthGrid } from './MonthGrid'
 import { YearCard } from './YearCard'
-import { useHabitMonth, useHabits } from './hooks'
+import { habitMonth, useHabitMonth, useHabits } from './hooks'
 import { habitBar, habitLabel } from './labels'
 
 function HabitsContent({ me }: { me: Me }) {
@@ -42,6 +43,7 @@ function HabitsContent({ me }: { me: Me }) {
 
   const habits = useHabits()
   const monthQuery = useHabitMonth(month)
+  usePrefetch(habitMonth(format(addMonths(parseISO(firstDay), -1), 'yyyy-MM')))
   const dashboard = useDashboard(today)
   const data = monthQuery.data
 

@@ -9,12 +9,13 @@ import { useMe } from '@/features/auth/useMe'
 import { FillInLink } from '@/features/dashboard/FillInLink'
 import { monthStartOf, shiftDate } from '@/features/tasks/dates'
 import { useToday } from '@/lib/useToday'
+import { usePrefetch } from '@/lib/usePrefetch'
 import { MoodCalendar } from './MoodCalendar'
 import { MoodMonthChart } from './MoodMonthChart'
 import { MoodPicker } from './MoodPicker'
 import { MoodYear } from './MoodYear'
 import { RecentDays } from './RecentDays'
-import { useMoodYear } from './hooks'
+import { moodYear, useMoodYear } from './hooks'
 
 const endOfMonth = (date: string) => shiftDate('day', shiftDate('month', monthStartOf(date), 1), -1)
 
@@ -27,6 +28,7 @@ function MoodContent({ me }: { me: Me }) {
   const date = picked ?? today
   const year = Number(date.slice(0, 4))
   const { data, isPending, error } = useMoodYear(year)
+  usePrefetch(moodYear(year - 1))
 
   const inMonth = (data ?? []).filter((d) => d.date.startsWith(date.slice(0, 7)))
   const picker = useRef<HTMLDivElement>(null)

@@ -10,7 +10,7 @@ import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { FillInLink } from '@/features/dashboard/FillInLink'
 import type { Workout } from '@/features/fitness/api'
-import { useWorkouts } from '@/features/fitness/hooks'
+import { useWorkoutsAround } from '@/features/fitness/hooks'
 import { FoodToday } from '@/features/meals/FoodToday'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
@@ -19,7 +19,7 @@ import { BodyLine, BodyRow } from './BodyRow'
 import { SleepRow, StretchRow, WaterRow } from './BodyTracker'
 import { LastDays } from './LastDays'
 import { emptyDay } from './api'
-import { useBodyRange } from './hooks'
+import { useBodyAround } from './hooks'
 
 const shift = (date: string, days: number) => format(addDays(parseISO(date), days), 'yyyy-MM-dd')
 
@@ -31,8 +31,8 @@ function BodyContent({ me }: { me: Me }) {
   const [chosen, setChosen] = useState<string | null>(null)
   const date = chosen ?? today
   const from = shift(date, -6)
-  const body = useBodyRange(from, date)
-  const workouts = useWorkouts(from, date)
+  const body = useBodyAround(from, date)
+  const workouts = useWorkoutsAround(from, date)
   const byDate = new Map(body.data?.map((d) => [d.date, d]))
   const days = Array.from({ length: 7 }, (_, i) => shift(from, i))
   const ofDay = workouts.data?.filter((w) => w.date === date) ?? []

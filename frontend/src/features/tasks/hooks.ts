@@ -7,12 +7,12 @@ import type { CategoryKind, Task, TaskInput, TaskPatch } from './types'
 export const TASKS_KEY = ['tasks'] as const
 export const CATEGORIES_KEY = ['categories'] as const
 
+export const tasksRange = (from: string, to: string) => ({
+  queryKey: [...TASKS_KEY, 'range', from, to],
+  queryFn: () => tasksApi.range(from, to),
+})
 export const useTasksRange = (from: string, to: string, enabled = true) =>
-  useQuery({
-    queryKey: [...TASKS_KEY, 'range', from, to],
-    queryFn: () => tasksApi.range(from, to),
-    enabled,
-  })
+  useQuery({ ...tasksRange(from, to), enabled })
 
 export const useInbox = (enabled = true) =>
   useQuery({ queryKey: [...TASKS_KEY, 'inbox'], queryFn: tasksApi.inbox, enabled })
