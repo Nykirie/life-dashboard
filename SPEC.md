@@ -342,13 +342,19 @@ life-dashboard/
 - **Shopping list** (`?tab=shopping`): BR-MEAL-3; отметките се помнят в браузъра за седмицата.
 
 ### 3.13 Finance — `/finance` (P2)
-- Избор на месец ◀ ▶.
-- **Карти:** Income, Expenses, Balance (Income − Expenses) за месеца; сравнение с предходния месец в %.
-- **Top 10 expenses for this month:** таблица.
-- **Expenses by category:** donut графика + таблица (категория, сума, %).
-- **Yearly expenses:** бар графика с приходи и разходи по месеци за избраната година.
-- **Transactions:** таблица (Date, Name/Source, Category, Type, Amount) с филтри по тип/категория и търсене; бутони **+ Income**, **+ Expense** → форма: Type, Name, Amount, Date, Category, Notes, Covers period from–to (по избор, напр. наем за месец).
-- **Manage categories** → диалог за категориите на приходите и разходите (име, цвят).
+Четири раздела: **Месец**, **Всеки месец**, **Спестявания и дългове**, **Година**. Месецът и годината се сменят с ◀ ▶ (без бъдещи).
+
+- **Месец:**
+  - „Днес можеш да похарчиш още“ (BR-FIN-7), само за текущия месец.
+  - Карти приходи, разходи и баланс; приходите и разходите се сравняват с предходния месец в %.
+  - Движения с филтър по вид и търсене; бутони **+ Разход** и **+ Приход** → форма: вид, сума, дата, категория, име (по желание), бележки.
+  - Разходи по категории: лента, сума и %. Десетте най-големи разхода.
+  - Дни без харчене: календар на месеца (BR-FIN-9).
+- **Всеки месец:** сметки и редовни приходи с ден от месеца; „Платено“ / „Получих“ записва движението за месеца (BR-FIN-6).
+- **Спестявания и дългове:** цел или дълг със сума, по желание месечна сума и крайна дата; внасяне, изваждане (само при спестяване), история и кога ще приключи (BR-FIN-8).
+- **Година:** стълбове с приходи и разходи по месеци и таблица с баланса.
+- **Категориите** се променят в Настройки, отделно за разходи и за приходи.
+- **Начален екран:** колко може да се похарчи днес, бързо записване на разход и сметките, които са просрочени или са до 3 дни. **Неделният преглед** показва похарченото и дните без харчене.
 
 ### 3.14 Travel planner — `/travel` (P3)
 - Карти: Upcoming / Past пътувания (дестинация, дати, брой дни до заминаване).
@@ -533,8 +539,17 @@ UNIQUE (`habit_id`, `log_date`). **Наличието на ред означав
 `user_id`, първи ден на седмицата, трите текста; един ред на седмица.
 
 #### transactions (P2)
-`user_id`, `type` (`INCOME` | `EXPENSE`), `name VARCHAR(150)` (за приход = източник), `amount NUMERIC(12,2)` (> 0), `currency CHAR(3)`, `tx_date DATE`, `category_id FK categories ON DELETE SET NULL`, `trip_id FK trips ON DELETE SET NULL` (P3), `period_start DATE NULL`, `period_end DATE NULL`, `notes TEXT`.
-Индекс (`user_id`, `tx_date`).
+`user_id`, `type` (`INCOME` | `EXPENSE`), `name VARCHAR(150) NULL` (без име се показва категорията), `amount NUMERIC(12,2)` (> 0), `tx_date DATE`, `category_id FK categories ON DELETE SET NULL`, `notes TEXT`, `bill_id FK bills ON DELETE SET NULL`, `regular BOOLEAN` (плащане на месечна сметка). `trip_id` се добавя с пътуванията (P3).
+Индекси: `(user_id, tx_date)`, `(bill_id, tx_date)`.
+
+#### bills (P2)
+`user_id`, `type` (`INCOME` | `EXPENSE`), `name VARCHAR(150)`, `amount NUMERIC(12,2)` (> 0), `due_day INT` (1–31), `category_id FK categories ON DELETE SET NULL`.
+
+#### savings_goals (P2)
+`user_id`, `kind` (`SAVING` | `DEBT`), `name VARCHAR(150)`, `target_amount NUMERIC(12,2)` (> 0), `target_date DATE NULL`, `monthly_amount NUMERIC(12,2) NULL` (> 0).
+
+#### savings_entries (P2)
+`goal_id FK savings_goals ON DELETE CASCADE`, `amount NUMERIC(12,2)` (≠ 0, отрицателна при изваждане), `entry_date DATE`.
 
 #### projects (P2)
 `user_id`, `name VARCHAR(150)`, `description TEXT`, `status` (`NOT_STARTED` | `IN_PROGRESS` | `DONE`), `priority` (`LOW` | `MEDIUM` | `HIGH`), `start_date`, `end_date`, `progress_mode` (`TASKS` | `MANUAL`), `current_value NUMERIC(10,2)`, `target_value NUMERIC(10,2)`.
@@ -593,7 +608,7 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 ### 4.4 Начални данни (при създаване на потребител)
 
 - Категории TASK с `system_key`: TRAVEL, GOING_OUT, TRAINING, DOCTOR, BEAUTY, ACTIVITY, FAMILY, HOUSE, EVENT (`is_event` = true за GOING_OUT, EVENT, FAMILY, TRAVEL).
-- Категории EXPENSE: FOOD, HOUSING, TRANSPORT, BEAUTY, HEALTH, ENTERTAINMENT, SHOPPING, TRAVEL, SUBSCRIPTIONS, OTHER. INCOME: SALARY, FREELANCE, OTHER.
+- Категории EXPENSE (от Notion): GROCERIES, FOOD_DELIVERY, BILLS, HOME, CAR, TAXI, MEDICINE, BEAUTY, CLOTHES, GADGETS, ACTIVITIES, BOOKS, GIFTS, TRAVEL, SUBSCRIPTIONS, OTHER. INCOME: SALARY, FREELANCE, OTHER.
 - Навиците от 3.4.
 - *(P3, ако модулът е включен)* шаблоните „75 days challenge“ (не се стартира автоматично; бутон **Use template**) и чеклист „1 week reset“.
 
@@ -674,10 +689,15 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 
 ### Финанси
 - **BR-FIN-1:** `amount > 0`. Знакът се определя от `type`.
-- **BR-FIN-2:** месечните отчети (приход, разход, баланс, по категории, топ 10) са по `tx_date`. Полетата `period_*` са информативни и не разпределят сумата между месеци.
+- **BR-FIN-2:** месечните отчети (приход, разход, баланс, по категории, топ 10) са по `tx_date`.
 - **BR-FIN-3:** категорията на транзакцията трябва да е от `kind`, съответстващ на `type` (INCOME/EXPENSE) → иначе 400.
 - **BR-FIN-4:** всички суми са във валутата на потребителя. Конвертиране няма (виж раздел 7).
 - **BR-FIN-5:** закръгляне HALF_UP до 2 знака. Процентите по категории се показват с 1 знак след запетаята.
+- **BR-FIN-6 Месечни плащания:** отбелязват се веднъж на месец. Изтриването на движението връща сметката като неплатена; изтриването на сметката оставя платеното. Ден 31 е последният ден в по-къс месец.
+- **BR-FIN-7 Колко може да се похарчи:** остатък = приходи за месеца + очаквани редовни приходи − разходи − неплатени сметки − спестявания (внесеното и още неотделеното от месечната сума). На ден = (остатък + похарченото днес) / оставащи дни с днешния; „днес още“ = на ден − похарченото днес. Може да е отрицателно. Без приход се показва подсказка вместо сума.
+- **BR-FIN-8 Край на цел или дълг:** по месечната сума, като текущият месец се брои само за още невнесената ѝ част. При крайна дата се показва и нужната сума на месец. Събраното не може да стане под 0. Лихви не се смятат. Внесеното не е разход и не влиза в баланса.
+- **BR-FIN-9 Ден без харчене:** ден без разход, като месечните сметки не се броят. Брои се от първото записано движение до днес.
+- **BR-FIN-10:** движения и вноски с бъдеща дата не се приемат (400).
 
 ### Проекти
 - **BR-PRJ-1:** при `progress_mode = TASKS` прогресът = DONE задачи / всички задачи на проекта (0 %, ако няма задачи). При `MANUAL` = `current_value / target_value`, ограничено до [0, 100] %; `target_value > 0`.
@@ -843,11 +863,17 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 | PUT | `/nutrition-targets` | |
 
 ### Финанси
-| GET/POST | `/transactions` | `?from=&to=&type=&categoryId=&tripId=&q=&page=` |
-|---|---|---|
-| GET/PATCH/DELETE | `/transactions/{id}` | |
-| GET | `/finance/summary?month=` | `{ income, expenses, balance, prevMonthChange{income%, expenses%}, byCategory[{categoryId, name, color, amount, percent}], topExpenses[10] }` |
-| GET | `/finance/yearly?year=` | `[{ month, income, expenses }]` ×12 |
+| POST | `/transactions` | |
+| PUT/DELETE | `/transactions/{id}` | |
+| GET/POST | `/bills` | със състоянието за текущия месец |
+| PUT/DELETE | `/bills/{id}` | |
+| POST | `/bills/{id}/payments` | `{ amount, date }`; 409 `bill.paid` при второ плащане за месеца |
+| GET/POST | `/savings` | |
+| PUT/DELETE | `/savings/{id}` | |
+| POST | `/savings/{id}/entries` | `{ amount, date }`; отрицателна сума изважда |
+| DELETE | `/savings/{id}/entries/{entryId}` | |
+| GET | `/finance/month?month=` | `{ month, income, expenses, balance, previousIncome, previousExpenses, canSpend, byCategory[{categoryId, amount, percent}], days[{date, spent}], transactions[] }` |
+| GET | `/finance/year?year=` | `[{ month, income, expenses }]` ×12 |
 
 ### Проекти, документи
 | GET/POST | `/projects` | `?status=` (с изчислен `progress`) |
@@ -890,7 +916,7 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 - Споделяне на данни между потребители, колаборация, публични профили.
 - Роли освен `USER`, администраторски панел.
 - Push или имейл известия.
-- Свързване с банки, автоматично импортиране на транзакции, бюджети и прогнози, конвертиране между валути.
+- Свързване с банки, автоматично импортиране на транзакции, бюджети по категории, лихви и инвестиции, конвертиране между валути.
 - Офлайн режим с промени и разрешаване на конфликти (PWA кешира само app shell).
 - Тъмна тема.
 - Widget-и от Notion като часовник и бутони-автоматизации (заменени от вградените действия).

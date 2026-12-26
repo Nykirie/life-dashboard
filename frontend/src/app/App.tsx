@@ -7,6 +7,7 @@ import { ME_KEY, useMe } from '@/features/auth/useMe'
 import BodyPage from '@/features/body/BodyPage'
 import ChallengesPage from '@/features/challenges/ChallengesPage'
 import DashboardPage from '@/features/dashboard/DashboardPage'
+import FinancePage from '@/features/finance/FinancePage'
 import FitnessPage from '@/features/fitness/FitnessPage'
 import StretchingPage from '@/features/fitness/StretchingPage'
 import GoalsPage from '@/features/goals/GoalsPage'
@@ -53,6 +54,7 @@ const pages = [
   { path: '/fitness/stretching', module: 'fitness', element: <StretchingPage /> },
   { path: '/meals', module: 'meals', element: <MealsPage /> },
   { path: '/challenges', module: 'challenges', element: <ChallengesPage /> },
+  { path: '/finance', module: 'finance', element: <FinancePage /> },
   { path: '/reflections', module: 'reflections', element: <ReflectionsPage /> },
   { path: '/reflections/:month', module: 'reflections', element: <ReflectionPage /> },
 ]

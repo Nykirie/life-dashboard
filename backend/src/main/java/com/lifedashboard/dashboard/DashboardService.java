@@ -7,6 +7,7 @@ import com.lifedashboard.category.CategoryResponse;
 import com.lifedashboard.category.CategoryService;
 import com.lifedashboard.challenge.ChallengeService;
 import com.lifedashboard.challenge.ChallengeStatus;
+import com.lifedashboard.finance.FinanceService;
 import com.lifedashboard.fitness.WorkoutService;
 import com.lifedashboard.habit.HabitFrequency;
 import com.lifedashboard.habit.HabitService;
@@ -44,11 +45,13 @@ class DashboardService {
     private final BodyService body;
     private final WorkoutService workouts;
     private final ChallengeService challenges;
+    private final FinanceService finance;
     private final CategoryService categories;
     private final UserCalendars calendars;
 
     DashboardService(TaskService tasks, HabitService habits, ThoughtService thoughts, MoodService moods,
-            BodyService body, WorkoutService workouts, ChallengeService challenges, CategoryService categories, UserCalendars calendars) {
+            BodyService body, WorkoutService workouts, ChallengeService challenges, FinanceService finance,
+            CategoryService categories, UserCalendars calendars) {
         this.tasks = tasks;
         this.habits = habits;
         this.thoughts = thoughts;
@@ -56,6 +59,7 @@ class DashboardService {
         this.body = body;
         this.workouts = workouts;
         this.challenges = challenges;
+        this.finance = finance;
         this.categories = categories;
         this.calendars = calendars;
     }
@@ -81,6 +85,7 @@ class DashboardService {
                 body.find(userId, date).orElse(null),
                 !workouts.range(userId, date, date).isEmpty(),
                 challenges.list(userId).stream().filter(c -> c.status() == ChallengeStatus.ACTIVE).toList(),
+                finance.today(userId),
                 monthDots(userId, planned, month));
     }
 

@@ -19,6 +19,9 @@ export interface WeeklyReview {
     stretchMinutes: number
     averageWaterLiters: number | null
     averageSleepHours: number | null
+    /** null while no money was ever written down. */
+    spent: number | null
+    noSpendDays: number
   }
 }
 

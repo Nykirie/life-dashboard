@@ -1,0 +1,80 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-finance
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE bills (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                type VARCHAR(10) NOT NULL CHECK (type IN ('INCOME', 'EXPENSE')),
+                name VARCHAR(150) NOT NULL,
+                amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+                due_day INT NOT NULL CHECK (due_day BETWEEN 1 AND 31),
+                category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE INDEX idx_bills_user ON bills (user_id, due_day);
+
+              CREATE TABLE transactions (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                type VARCHAR(10) NOT NULL CHECK (type IN ('INCOME', 'EXPENSE')),
+                name VARCHAR(150),
+                amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+                tx_date DATE NOT NULL,
+                category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+                notes TEXT,
+                bill_id UUID REFERENCES bills(id) ON DELETE SET NULL,
+                regular BOOLEAN NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE INDEX idx_transactions_user_date ON transactions (user_id, tx_date);
+              CREATE INDEX idx_transactions_bill ON transactions (bill_id, tx_date);
+
+              CREATE TABLE savings_goals (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                kind VARCHAR(10) NOT NULL CHECK (kind IN ('SAVING', 'DEBT')),
+                name VARCHAR(150) NOT NULL,
+                target_amount NUMERIC(12,2) NOT NULL CHECK (target_amount > 0),
+                target_date DATE,
+                monthly_amount NUMERIC(12,2) CHECK (monthly_amount > 0),
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE INDEX idx_savings_goals_user ON savings_goals (user_id);
+              CREATE TABLE savings_entries (
+                id UUID PRIMARY KEY,
+                goal_id UUID NOT NULL REFERENCES savings_goals(id) ON DELETE CASCADE,
+                amount NUMERIC(12,2) NOT NULL CHECK (amount <> 0),
+                entry_date DATE NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE INDEX idx_savings_entries_goal ON savings_entries (goal_id, entry_date);
+
+              -- The owner's own expense categories replace the general starter ones. Nothing could use an expense
+              -- category before this change, and those that were renamed stay.
+              DELETE FROM categories WHERE kind = 'EXPENSE' AND name IS NULL
+                AND system_key IN ('FOOD', 'HOUSING', 'TRANSPORT', 'HEALTH', 'ENTERTAINMENT', 'SHOPPING');
+              INSERT INTO categories (id, user_id, kind, system_key, color, is_event, sort_order, created_at, updated_at)
+              SELECT gen_random_uuid(), u.id, 'EXPENSE', s.key, s.color, FALSE, s.position, now(), now()
+              FROM users u CROSS JOIN (VALUES
+                ('GROCERIES', '#6BA368', 0),
+                ('FOOD_DELIVERY', '#E0A458', 1),
+                ('BILLS', '#A68A64', 2),
+                ('HOME', '#D98B5F', 3),
+                ('CAR', '#5B8DB8', 4),
+                ('TAXI', '#D9B44A', 5),
+                ('MEDICINE', '#B5838D', 6),
+                ('BEAUTY', '#D4A5C0', 7),
+                ('CLOTHES', '#9B8AC4', 8),
+                ('GADGETS', '#7D8CA3', 9),
+                ('ACTIVITIES', '#C97B84', 10),
+                ('BOOKS', '#8A9A5B', 11),
+                ('GIFTS', '#C2694F', 12),
+                ('TRAVEL', '#6FA8A0', 13),
+                ('SUBSCRIPTIONS', '#8C8C8C', 14),
+                ('OTHER', '#B0A99F', 15)) AS s(key, color, position)
+              ON CONFLICT (user_id, kind, system_key) WHERE system_key IS NOT NULL
+                DO UPDATE SET sort_order = EXCLUDED.sort_order;

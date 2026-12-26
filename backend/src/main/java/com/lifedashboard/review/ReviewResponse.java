@@ -1,6 +1,7 @@
 package com.lifedashboard.review;
 
 import com.lifedashboard.habit.HabitRateResponse;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -10,6 +11,6 @@ public record ReviewResponse(LocalDate weekStart, ReviewText text, String previo
     /** Averages are over the days that have a value, and null when there are none. */
     public record Summary(List<HabitRateResponse> habitRates, long tasksDone, Double averageMood,
             Double averageEnergy, int workouts, int stretchMinutes, Double averageWaterLiters,
-            Double averageSleepHours) {
+            Double averageSleepHours, BigDecimal spent, int noSpendDays) {
     }
 }

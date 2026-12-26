@@ -50,3 +50,8 @@
 | 2026-12-26 | A planned meal keeps its own name and macros; text meals can have macros too | Deleting or changing a recipe must not rewrite what was eaten |
 | 2026-12-26 | Bought items on the shopping list are remembered in the browser | They matter for one shopping trip |
 | 2026-12-26 | The weekly review moves unfinished tasks to the next week and turns focus lines into tasks | The review should change the plan, not only describe the week |
+| 2026-12-26 | Money also has monthly payments, savings goals, debts, "can spend today" and days without spending | Owner idea from the 2027 plan; one number a day is easier to follow than budgets per category |
+| 2026-12-26 | The starter expense categories are the ones from the owner's Notion page; the migration replaces the old general ones | No expense could use a category before this change, and renamed categories are kept |
+| 2026-12-26 | Money put into savings or a debt is not an expense | It is still kept out of what can be spent, and counting it twice would distort the balance |
+| 2026-12-26 | Amounts have no currency column and no "covers period" fields | Everything is in the one currency from Settings; the period changed no report |
+| 2026-12-26 | `GET /finance/month` returns the whole month with its transactions; filters and search work in the browser | One user has a short list for a month |

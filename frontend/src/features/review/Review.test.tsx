@@ -25,6 +25,8 @@ const review: WeeklyReview = {
     stretchMinutes: 40,
     averageWaterLiters: 1.5,
     averageSleepHours: 7.5,
+    spent: null,
+    noSpendDays: 0,
   },
 }
 const thisWeek = weekStartOf(todayIn(sampleMe.timeZone), 'MONDAY')
