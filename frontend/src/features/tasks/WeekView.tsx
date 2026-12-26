@@ -75,7 +75,10 @@ function DropZone({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id })
   return (
-    <div ref={setNodeRef} className={`${className} ${isOver ? 'ring-2 ring-inset ring-accent' : ''}`}>
+    <div
+      ref={setNodeRef}
+      className={`${className} ${isOver ? 'ring-2 ring-inset ring-accent' : ''}`}
+    >
       {children}
     </div>
   )

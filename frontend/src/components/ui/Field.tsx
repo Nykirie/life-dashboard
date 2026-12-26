@@ -49,7 +49,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
   function Select({ className = '', ...rest }, ref) {
-    return <select ref={ref} className={`${control} ${className}`} {...rest} />
+    return <select ref={ref} className={`select ${control} pr-8 ${className}`} {...rest} />
   },
 )
 

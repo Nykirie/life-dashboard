@@ -67,6 +67,16 @@
   }
 }
 
+@layer components {
+  /* One look in every browser; Safari draws its own smaller box otherwise. */
+  .select {
+    @apply appearance-none bg-no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362655a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+    background-size: 1rem;
+  }
+}
+
 /* Keeps the browser's own marks where colours are replaced (high contrast). */
 @media (forced-colors: active) {
   input[type='checkbox'] {

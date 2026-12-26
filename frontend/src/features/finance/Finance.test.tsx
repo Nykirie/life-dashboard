@@ -115,6 +115,21 @@ describe('FinancePage', () => {
     expect(screen.getByRole('button', { name: 'Edit: Salary' })).toBeInTheDocument()
   })
 
+  it('does not send an amount of zero and says why', async () => {
+    show('month=2026-03')
+    await userEvent.click(await screen.findByRole('button', { name: 'New income' }))
+    const form = within(screen.getByRole('dialog'))
+    const amount = form.getByLabelText<HTMLInputElement>('Amount')
+    await userEvent.type(amount, '0')
+    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+
+    expect(amount.validationMessage).toBe('Enter an amount above 0.')
+    expect(financeApi.saveTransaction).not.toHaveBeenCalled()
+
+    await userEvent.type(amount, ',5')
+    expect(amount.validationMessage).toBe('')
+  })
+
   it('edits a transaction', async () => {
     show('month=2026-03')
     await userEvent.click(await screen.findByRole('button', { name: 'Edit: Groceries' }))
@@ -190,8 +205,8 @@ describe('MoneyCard', () => {
     })
   })
 
-  it('asks for the income first', () => {
+  it('asks for the money of the month first', () => {
     renderWithProviders(<MoneyCard today={TODAY} value={{ canSpend: null, dueBills: [] }} />)
-    expect(screen.getByText(/Add your income/)).toBeInTheDocument()
+    expect(screen.getByText(/Add the money you have/)).toBeInTheDocument()
   })
 })
