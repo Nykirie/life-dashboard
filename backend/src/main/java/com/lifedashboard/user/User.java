@@ -37,6 +37,12 @@ public class User extends BaseEntity {
     @Column(nullable = false, length = 3)
     private String currency = "EUR";
 
+    @Column(name = "show_challenges", nullable = false)
+    private boolean showChallenges;
+
+    @Column(name = "show_vision_board", nullable = false)
+    private boolean showVisionBoard;
+
     protected User() {
     }
 
@@ -47,7 +53,7 @@ public class User extends BaseEntity {
     }
 
     public void updatePreferences(String displayName, String locale, String timeZone, WeekStart weekStart,
-            String currency) {
+            String currency, Boolean showChallenges, Boolean showVisionBoard) {
         if (displayName != null) {
             this.displayName = displayName.strip();
         }
@@ -62,6 +68,12 @@ public class User extends BaseEntity {
         }
         if (currency != null) {
             this.currency = currency.toUpperCase();
+        }
+        if (showChallenges != null) {
+            this.showChallenges = showChallenges;
+        }
+        if (showVisionBoard != null) {
+            this.showVisionBoard = showVisionBoard;
         }
     }
 
@@ -95,5 +107,13 @@ public class User extends BaseEntity {
 
     public String getCurrency() {
         return currency;
+    }
+
+    public boolean isShowChallenges() {
+        return showChallenges;
+    }
+
+    public boolean isShowVisionBoard() {
+        return showVisionBoard;
     }
 }

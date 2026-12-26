@@ -94,7 +94,6 @@ public class FileService {
         entityManager.flush();
         return (boolean) entityManager.createNativeQuery("""
                 SELECT EXISTS (SELECT 1 FROM goals WHERE image_file_id = :id)
-                    OR EXISTS (SELECT 1 FROM vision_sections WHERE image_file_id = :id)
                     OR EXISTS (SELECT 1 FROM recipes WHERE image_file_id = :id)
                     OR EXISTS (SELECT 1 FROM user_settings WHERE vision_board_image_file_id = :id)
                 """, Boolean.class).setParameter("id", id).getSingleResult();

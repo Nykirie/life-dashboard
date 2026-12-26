@@ -9,5 +9,7 @@ public record UpdateMeRequest(
         @Pattern(regexp = "en|bg") String locale,
         @Size(max = 50) String timeZone,
         WeekStart weekStart,
-        @Pattern(regexp = "[A-Za-z]{3}") String currency) {
+        @Pattern(regexp = "[A-Za-z]{3}") String currency,
+        Boolean showChallenges,
+        Boolean showVisionBoard) {
 }

@@ -8,9 +8,11 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,23 +27,24 @@ public class GoalService {
             .thenComparing(Goal::getSortOrder);
 
     private final GoalRepository repository;
+    private final GoalStepRepository steps;
     private final FileService files;
     private final UserCalendars calendars;
 
-    GoalService(GoalRepository repository, FileService files, UserCalendars calendars) {
+    GoalService(GoalRepository repository, GoalStepRepository steps, FileService files, UserCalendars calendars) {
         this.repository = repository;
+        this.steps = steps;
         this.files = files;
         this.calendars = calendars;
     }
 
     List<GoalResponse> list(UUID userId) {
-        return repository.findByUserId(userId).stream().sorted(DISPLAY_ORDER).map(GoalResponse::of).toList();
+        return describe(repository.findByUserId(userId).stream().sorted(DISPLAY_ORDER).toList());
     }
 
     /** Goals completed on the given days (inclusive), in the order they were completed. */
     public List<GoalResponse> completedBetween(UUID userId, LocalDate from, LocalDate to) {
-        return repository.findByUserIdAndCompletedAtBetweenOrderByCompletedAt(userId, from, to).stream()
-                .map(GoalResponse::of).toList();
+        return describe(repository.findByUserIdAndCompletedAtBetweenOrderByCompletedAt(userId, from, to));
     }
 
     @Transactional
@@ -49,7 +52,7 @@ public class GoalService {
         files.requireOwned(userId, request.imageFileId());
         Goal goal = new Goal(userId, nextOrder(repository.findByUserId(userId)));
         apply(goal, request);
-        return GoalResponse.of(repository.save(goal));
+        return describe(repository.save(goal));
     }
 
     @Transactional
@@ -59,7 +62,7 @@ public class GoalService {
         UUID oldImage = goal.getImageFileId();
         apply(goal, request);
         files.release(oldImage, request.imageFileId());
-        return GoalResponse.of(goal);
+        return describe(goal);
     }
 
     @Transactional
@@ -68,16 +71,36 @@ public class GoalService {
         if (goal.getCompletedAt() == null) {
             goal.setCompletedAt(calendars.of(userId).today());
         }
-        return GoalResponse.of(goal);
+        return describe(goal);
     }
 
     @Transactional
     GoalResponse reopen(UUID userId, UUID id) {
         Goal goal = find(userId, id);
         goal.setCompletedAt(null);
-        return GoalResponse.of(goal);
+        return describe(goal);
     }
 
+    @Transactional
+    GoalResponse.Step createStep(UUID userId, UUID goalId, GoalStepRequest request) {
+        find(userId, goalId);
+        int order = stepsOf(List.of(goalId)).stream().mapToInt(GoalStep::getSortOrder).max().orElse(-1) + 1;
+        return GoalResponse.Step.of(addStep(goalId, order, request));
+    }
+
+    @Transactional
+    GoalResponse.Step saveStep(UUID userId, UUID id, GoalStepRequest request) {
+        GoalStep step = findStep(userId, id);
+        apply(step, request);
+        return GoalResponse.Step.of(step);
+    }
+
+    @Transactional
+    void deleteStep(UUID userId, UUID id) {
+        steps.delete(findStep(userId, id));
+    }
+
+    /** The steps go with the goal (ON DELETE CASCADE). */
     @Transactional
     void delete(UUID userId, UUID id) {
         Goal goal = find(userId, id);
@@ -104,9 +127,33 @@ public class GoalService {
                 goal.setDetails(title, blankToNull(source.description()), source.targetDate(), clean(source.tags()));
                 goal.setCompletedAt(source.completedAt());
                 repository.save(goal);
+                List<GoalStepRequest> lines = source.steps() == null ? List.of() : source.steps();
+                for (int i = 0; i < lines.size(); i++) {
+                    addStep(goal.getId(), i, lines.get(i));
+                }
             }
         }
         return added;
+    }
+
+    private List<GoalResponse> describe(List<Goal> goals) {
+        Map<UUID, List<GoalStep>> byGoal = stepsOf(goals.stream().map(Goal::getId).toList()).stream()
+                .collect(Collectors.groupingBy(GoalStep::getGoalId));
+        return goals.stream().map(g -> GoalResponse.of(g, byGoal.getOrDefault(g.getId(), List.of()))).toList();
+    }
+
+    private GoalResponse describe(Goal goal) {
+        return describe(List.of(goal)).getFirst();
+    }
+
+    private GoalStep addStep(UUID goalId, int order, GoalStepRequest request) {
+        GoalStep step = new GoalStep(goalId, order);
+        apply(step, request);
+        return steps.save(step);
+    }
+
+    private static void apply(GoalStep step, GoalStepRequest request) {
+        step.update(request.text().strip(), blankToNull(request.groupTitle()), request.done());
     }
 
     private static void apply(Goal goal, GoalRequest request) {
@@ -130,6 +177,14 @@ public class GoalService {
 
     private static int nextOrder(List<Goal> goals) {
         return goals.stream().mapToInt(Goal::getSortOrder).max().orElse(-1) + 1;
+    }
+
+    private List<GoalStep> stepsOf(List<UUID> goalIds) {
+        return steps.findByGoalIdInOrderBySortOrderAscCreatedAtAsc(goalIds);
+    }
+
+    private GoalStep findStep(UUID userId, UUID id) {
+        return steps.findOwned(id, userId).orElseThrow(ApiException::notFound);
     }
 
     private Goal find(UUID userId, UUID id) {

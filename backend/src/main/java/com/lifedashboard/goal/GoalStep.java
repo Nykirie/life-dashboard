@@ -1,4 +1,4 @@
-package com.lifedashboard.vision;
+package com.lifedashboard.goal;
 
 import com.lifedashboard.common.BaseEntity;
 import jakarta.persistence.Column;
@@ -6,13 +6,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.util.UUID;
 
-/** A line of a section's checklist, optionally under a group title. Belongs to the owner of the section. */
+/** A line of a goal's checklist, optionally under a group title. Belongs to the owner of the goal. */
 @Entity
-@Table(name = "vision_items")
-class VisionItem extends BaseEntity {
+@Table(name = "goal_steps")
+class GoalStep extends BaseEntity {
 
-    @Column(name = "section_id", nullable = false, updatable = false)
-    private UUID sectionId;
+    @Column(name = "goal_id", nullable = false, updatable = false)
+    private UUID goalId;
 
     @Column(name = "group_title")
     private String groupTitle;
@@ -26,11 +26,11 @@ class VisionItem extends BaseEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
-    protected VisionItem() {
+    protected GoalStep() {
     }
 
-    VisionItem(UUID sectionId, int sortOrder) {
-        this.sectionId = sectionId;
+    GoalStep(UUID goalId, int sortOrder) {
+        this.goalId = goalId;
         this.sortOrder = sortOrder;
     }
 
@@ -40,8 +40,8 @@ class VisionItem extends BaseEntity {
         this.done = done;
     }
 
-    UUID getSectionId() {
-        return sectionId;
+    UUID getGoalId() {
+        return goalId;
     }
 
     String getGroupTitle() {

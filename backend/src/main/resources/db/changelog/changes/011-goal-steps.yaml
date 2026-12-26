@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-goal-steps
+      author: life-dashboard
+      changes:
+        - createTable:
+            tableName: goal_steps
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: goal_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_goal_steps_goal
+                    references: goals(id)
+                    deleteCascade: true
+              - column: { name: group_title, type: VARCHAR(200) }
+              - column: { name: text, type: VARCHAR(300), constraints: { nullable: false } }
+              - column: { name: done, type: BOOLEAN, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: sort_order, type: INT, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        # Every vision section becomes a goal and its items become the steps. The old tables stay as they were.
+        - sql:
+            sql: |
+              CREATE INDEX idx_goal_steps_goal_order ON goal_steps (goal_id, sort_order);
+              INSERT INTO goals (id, user_id, title, image_file_id, sort_order, created_at, updated_at)
+              SELECT s.id, s.user_id, s.title, s.image_file_id,
+                     COALESCE((SELECT max(g.sort_order) FROM goals g WHERE g.user_id = s.user_id), -1)
+                         + row_number() OVER (PARTITION BY s.user_id ORDER BY s.sort_order, s.created_at),
+                     s.created_at, s.updated_at
+              FROM vision_sections s;
+              INSERT INTO goal_steps (id, goal_id, group_title, text, done, sort_order, created_at, updated_at)
+              SELECT id, section_id, group_title, text, done, sort_order, created_at, updated_at FROM vision_items;
+  - changeSet:
+      id: 011-optional-pages
+      author: life-dashboard
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column: { name: show_challenges, type: BOOLEAN, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: show_vision_board, type: BOOLEAN, defaultValueBoolean: false, constraints: { nullable: false } }
+        # Whoever already uses one of them keeps seeing it.
+        - sql:
+            sql: |
+              UPDATE users u SET
+                show_challenges = EXISTS (
+                  SELECT 1 FROM challenges c WHERE c.user_id = u.id AND c.abandoned_at IS NULL
+                    AND c.start_date + c.duration_days >= CURRENT_DATE),
+                show_vision_board = EXISTS (
+                  SELECT 1 FROM user_settings s WHERE s.user_id = u.id AND s.vision_board_image_file_id IS NOT NULL);

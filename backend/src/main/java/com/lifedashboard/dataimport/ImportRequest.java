@@ -5,7 +5,6 @@ import com.lifedashboard.fitness.WorkoutPlanRequest;
 import com.lifedashboard.goal.GoalImport;
 import com.lifedashboard.meal.Macros;
 import com.lifedashboard.meal.RecipeRequest;
-import com.lifedashboard.vision.VisionSectionImport;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

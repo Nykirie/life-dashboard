@@ -1,7 +1,11 @@
 package com.lifedashboard.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.http.HttpMethod.PATCH;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -38,7 +42,7 @@ class AuthIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.timeZone").value("Europe/Sofia"))
                 .andExpect(jsonPath("$.weekStart").value("MONDAY"))
                 .andExpect(jsonPath("$.currency").value("EUR"))
-                .andExpect(jsonPath("$.enabledModules", hasSize(12)));
+                .andExpect(jsonPath("$.enabledModules", hasSize(10)));
     }
 
     @Test
@@ -112,6 +116,19 @@ class AuthIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.weekStart").value("SUNDAY"))
                 .andExpect(jsonPath("$.currency").value("USD"));
         mockMvc.perform(get("/api/v1/me").cookie(session)).andExpect(jsonPath("$.locale").value("bg"));
+    }
+
+    @Test
+    void updateMe_switchesTheOptionalPagesOnAndOff() throws Exception {
+        Cookie session = newSession();
+
+        call(PATCH, "/api/v1/me", session, "{\"showChallenges\":true,\"showVisionBoard\":true}")
+                .andExpect(jsonPath("$.showChallenges").value(true))
+                .andExpect(jsonPath("$.enabledModules", hasItems("challenges", "vision")));
+        call(PATCH, "/api/v1/me", session, "{\"showChallenges\":false}")
+                .andExpect(jsonPath("$.showVisionBoard").value(true))
+                .andExpect(jsonPath("$.enabledModules", hasItem("vision")))
+                .andExpect(jsonPath("$.enabledModules", not(hasItem("challenges"))));
     }
 
     @Test
