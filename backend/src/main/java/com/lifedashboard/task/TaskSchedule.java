@@ -1,9 +1,7 @@
 package com.lifedashboard.task;
 
 import com.lifedashboard.user.WeekStart;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.temporal.TemporalAdjusters;
 
 /** Pure date rules for tasks (BR-TASK-1, BR-TASK-3). */
 final class TaskSchedule {
@@ -11,16 +9,12 @@ final class TaskSchedule {
     private TaskSchedule() {
     }
 
-    static DayOfWeek firstDayOfWeek(WeekStart weekStart) {
-        return weekStart == WeekStart.SUNDAY ? DayOfWeek.SUNDAY : DayOfWeek.MONDAY;
-    }
-
     /** BR-TASK-1: the stored date is the day, the first day of the week, the 1st of the month, or null. */
     static LocalDate normalize(Horizon horizon, LocalDate date, WeekStart weekStart) {
         return switch (horizon) {
             case NONE -> null;
             case DAY -> date;
-            case WEEK -> date.with(TemporalAdjusters.previousOrSame(firstDayOfWeek(weekStart)));
+            case WEEK -> weekStart.startOfWeek(date);
             case MONTH -> date.withDayOfMonth(1);
         };
     }
