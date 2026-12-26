@@ -164,7 +164,7 @@ public class HabitService {
                 .toList();
     }
 
-    HabitMonthResponse month(UUID userId, YearMonth month) {
+    public HabitMonthResponse month(UUID userId, YearMonth month) {
         UserCalendar calendar = calendars.of(userId);
         LocalDate first = month.atDay(1);
         LocalDate last = month.atEndOfMonth();

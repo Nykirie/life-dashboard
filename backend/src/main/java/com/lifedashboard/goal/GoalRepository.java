@@ -1,5 +1,6 @@
 package com.lifedashboard.goal;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -12,4 +13,7 @@ interface GoalRepository extends JpaRepository<Goal, UUID> {
 
     @EntityGraph(attributePaths = "tags")
     List<Goal> findByUserId(UUID userId);
+
+    @EntityGraph(attributePaths = "tags")
+    List<Goal> findByUserIdAndCompletedAtBetweenOrderByCompletedAt(UUID userId, LocalDate from, LocalDate to);
 }

@@ -66,6 +66,13 @@ public class TaskService {
         return repository.findEvents(userId, start).stream().map(TaskResponse::of).toList();
     }
 
+    /** Tasks finished on the given days (inclusive), as days in the user's time zone. */
+    public long countCompleted(UUID userId, LocalDate from, LocalDate to) {
+        ZoneId zone = ZoneId.of(users.get(userId).timeZone());
+        return repository.countCompleted(userId, from.atStartOfDay(zone).toInstant(),
+                to.plusDays(1).atStartOfDay(zone).toInstant());
+    }
+
     TaskResponse get(UUID userId, UUID id) {
         return TaskResponse.of(find(userId, id));
     }

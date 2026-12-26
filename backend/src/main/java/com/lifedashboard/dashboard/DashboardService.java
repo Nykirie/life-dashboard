@@ -7,6 +7,7 @@ import com.lifedashboard.category.CategoryService;
 import com.lifedashboard.habit.HabitFrequency;
 import com.lifedashboard.habit.HabitService;
 import com.lifedashboard.habit.HabitTodayResponse;
+import com.lifedashboard.mood.MoodService;
 import com.lifedashboard.task.Horizon;
 import com.lifedashboard.task.TaskResponse;
 import com.lifedashboard.task.TaskService;
@@ -35,14 +36,16 @@ class DashboardService {
     private final TaskService tasks;
     private final HabitService habits;
     private final ThoughtService thoughts;
+    private final MoodService moods;
     private final CategoryService categories;
     private final UserCalendars calendars;
 
-    DashboardService(TaskService tasks, HabitService habits, ThoughtService thoughts, CategoryService categories,
-            UserCalendars calendars) {
+    DashboardService(TaskService tasks, HabitService habits, ThoughtService thoughts, MoodService moods,
+            CategoryService categories, UserCalendars calendars) {
         this.tasks = tasks;
         this.habits = habits;
         this.thoughts = thoughts;
+        this.moods = moods;
         this.categories = categories;
         this.calendars = calendars;
     }
@@ -64,6 +67,7 @@ class DashboardService {
                 todaysHabits,
                 progressOf(todaysHabits),
                 thoughts.find(userId, date).map(ThoughtResponse::text).orElse(null),
+                moods.find(userId, date).orElse(null),
                 monthDots(userId, planned, month));
     }
 
