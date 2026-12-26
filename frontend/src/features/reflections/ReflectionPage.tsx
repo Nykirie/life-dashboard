@@ -22,7 +22,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
   const go = (by: number) => navigate(`/reflections/${shiftMonth(month, by)}`)
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <Link
         to="/reflections"
         className="inline-flex items-center gap-1 text-sm text-muted hover:underline"

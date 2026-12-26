@@ -67,7 +67,7 @@ function VisionContent({ me }: { me: Me }) {
   }
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="space-y-5">
       <div className="flex justify-end">
         <Button
           className="inline-flex items-center gap-1"

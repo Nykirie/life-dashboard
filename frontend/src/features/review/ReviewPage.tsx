@@ -32,7 +32,7 @@ function ReviewContent({ me }: { me: Me }) {
   const go = (by: 1 | -1) => setParams({ week: shiftDate('week', week, by) })
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <div className="flex items-center gap-2">
         <IconButton icon={ChevronLeft} label={t('meals.previousWeek')} onClick={() => go(-1)} />
         <h2 className="font-display text-2xl" aria-live="polite">

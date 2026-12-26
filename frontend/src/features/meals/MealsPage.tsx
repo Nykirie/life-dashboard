@@ -25,7 +25,7 @@ function MealsContent({ me }: { me: Me }) {
   const go = (by: 1 | -1) => setParams({ tab, week: shiftDate('week', week, by) })
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {TABS.map((x) => (

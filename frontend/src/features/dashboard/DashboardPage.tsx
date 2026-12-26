@@ -53,7 +53,7 @@ function DashboardContent({ me }: { me: Me }) {
   const TimeOfDay = hour >= 6 && hour < 18 ? Sun : Moon
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <HomeBanner />
       <header className="flex items-center gap-4">
         <span className="hidden size-14 shrink-0 items-center justify-center rounded-full border border-line bg-white text-amber-600 shadow-xs sm:flex">

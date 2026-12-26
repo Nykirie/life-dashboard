@@ -75,7 +75,7 @@ function FitnessContent({ me }: { me: Me }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <ErrorNote
         error={
           plans.error ?? workouts.error ?? progress.error ?? removePlan.error ?? removeWorkout.error

@@ -38,7 +38,7 @@ function FinanceContent({ me }: { me: Me }) {
   const atEnd = byYear ? month.slice(0, 4) === thisMonth.slice(0, 4) : month === thisMonth
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {TABS.map((x) => (

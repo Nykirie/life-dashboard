@@ -33,7 +33,7 @@ function ChallengesContent({ me }: { me: Me }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
         <Button
           className="inline-flex items-center gap-1"

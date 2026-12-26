@@ -21,7 +21,7 @@ function ReflectionsContent({ me }: { me: Me }) {
     .toReversed()
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
       <p>{t('reflections.intro')}</p>
       <ErrorNote error={error} />
       {isPending && <p>{t('common.loading')}</p>}

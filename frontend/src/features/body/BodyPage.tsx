@@ -35,7 +35,7 @@ function BodyContent({ me }: { me: Me }) {
   const go = (by: number) => setChosen(shift(date, by) === today ? null : shift(date, by))
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <div className="flex items-center gap-2">
         <IconButton icon={ChevronLeft} label={t('body.previousDay')} onClick={() => go(-1)} />
         <h2 className="font-medium text-xl first-letter:uppercase" aria-live="polite">

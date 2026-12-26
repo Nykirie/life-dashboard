@@ -81,7 +81,7 @@ function MoodContent({ me }: { me: Me }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <Card title={t('mood.howWasIt')} icon={Smile} className="max-w-lg">
         <div className="space-y-4">
           <Field label={t('mood.day')}>

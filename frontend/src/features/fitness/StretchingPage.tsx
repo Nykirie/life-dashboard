@@ -35,7 +35,7 @@ function StretchingContent({ me }: { me: Me }) {
   const day = body.data?.[0] ?? emptyDay(today)
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-soft p-4">
         <p className="min-w-40 flex-1">
           {t('stretching.today')}{' '}

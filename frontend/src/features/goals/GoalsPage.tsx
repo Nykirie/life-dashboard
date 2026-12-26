@@ -39,7 +39,7 @@ function GoalsContent({ me }: { me: Me }) {
   const done = goals.filter((g) => g.completedAt).length
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="space-y-5">
       {me.enabledModules.includes('vision') && <VisionBoard />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
