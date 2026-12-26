@@ -19,3 +19,6 @@
 | 2026-12-09 | Category name uniqueness (BR-CAT-2) also compares against the readable form of system keys (`GOING_OUT` → "going out") | The backend does not know translations; this prevents the visible duplicates in English |
 | 2026-12-09 | Range queries (`GET /tasks`) are limited to 400 days | Prevents unbounded reads; the month view needs about 42 days |
 | 2026-12-09 | Hand-written `from(entity)` mappers for the first DTOs; MapStruct stays available | Mappings are trivial so far; revisit when a DTO needs real mapping logic |
+| 2026-12-09 | Task filters (status, categories) are applied in the browser on the loaded range; the API filters stay available | One cached query per period keeps tab and filter switches instant; ranges are small |
+| 2026-12-09 | The day view loads its week and month too, to show the WEEK/MONTH tasks of the period (SPEC 3.2 "This week / This month") | WEEK and MONTH tasks are stored on the first day of their period, which can be outside the day's own range |
+| 2026-12-09 | Week view uses 7 columns from the `xl` breakpoint; narrower screens use 2 columns / a list | Seven columns do not fit next to the sidebar below ~1280px |
