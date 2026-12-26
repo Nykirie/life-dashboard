@@ -84,12 +84,17 @@ describe('MoodPage', () => {
     fireEvent.change(await screen.findByLabelText('Day'), { target: { value: '2025-03-02' } })
 
     expect(
-      await screen.findByRole('img', { name: '2025: 2 rated days, average 4.5 of 5' }),
+      await screen.findByRole('img', { name: 'Mood: 2 rated days, average 4.5 of 5' }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '1 March, Mood: Great' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'March: mood 4.5, energy —' })).toBeInTheDocument()
     expect(year).toHaveBeenLastCalledWith(2025)
     expect(moodRow().getByRole('button', { name: 'Good' })).toHaveAttribute('aria-pressed', 'true')
 
     await userEvent.click(moodRow().getByRole('button', { name: 'Bad' }))
     expect(save).toHaveBeenCalledWith('2025-03-02', { mood: 2, energy: null })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }))
+    expect(screen.getByLabelText('Day')).toHaveValue('2025-02-28')
   })
 })

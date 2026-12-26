@@ -125,7 +125,10 @@ export function MealForm({ meal, date: initialDate, recipes, onClose }: Props) {
             checked={eaten}
             onChange={(e) => setEaten(e.target.checked)}
           />
-          {t('meals.eaten')}
+          <span>
+            {t('meals.eaten')}
+            <span className="block text-xs text-muted">{t('meals.eatenHint')}</span>
+          </span>
         </label>
         <ErrorNote error={saveMeal.error ?? removeMeal.error} />
         <div className="flex flex-wrap justify-between gap-2">

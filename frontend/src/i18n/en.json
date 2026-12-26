@@ -565,7 +565,7 @@
     "day": "Day",
     "notRated": "Not rated",
     "average": "Average {{value}} of 5",
-    "yearSummary": "{{year}}: {{days}} rated days, average {{value}} of 5",
+    "yearSummary": "{{days}} rated days, average mood {{mood}} and energy {{energy}} of 5",
     "mood": {
       "name": "Mood",
       "1": "Very bad",
@@ -582,9 +582,14 @@
       "4": "Rested",
       "5": "Full of energy"
     },
-    "low": "Low",
-    "high": "High",
-    "recent": "The last 7 days"
+    "recent": "The last 7 days",
+    "monthTitle": "How the month went",
+    "yearTitle": "{{year}} month by month",
+    "monthSummary": "{{scale}}: {{days}} rated days, average {{value}} of 5",
+    "monthOf": "{{month}}: mood {{mood}}, energy {{energy}}",
+    "fewDays": "Rate a few more days and a line will appear.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "reflections": {
     "intro": "A few minutes a month to see how far you have come.",
@@ -777,7 +782,8 @@
     "noRecipe": "Without a recipe",
     "what": "What is it?",
     "servings": "Servings",
-    "eaten": "Eaten",
+    "eaten": "I already ate it",
+    "eatenHint": "Without a check it is only a plan and does not count towards the day.",
     "newRecipe": "New recipe",
     "editRecipe": "Edit recipe",
     "recipeName": "Name",
