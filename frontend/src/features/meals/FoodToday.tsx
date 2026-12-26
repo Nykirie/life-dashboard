@@ -15,6 +15,7 @@ export function FoodToday({ date }: { date: string }) {
     <Card
       title={t('meals.food')}
       icon={Utensils}
+      className="flex flex-col"
       action={
         <Link to="/meals" className="text-sm text-muted hover:underline">
           {t('meals.open')}

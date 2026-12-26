@@ -8,7 +8,7 @@ import type { Macros } from './api'
 export function MacroBars({ eaten, targets }: { eaten: Macros; targets: Macros | null }) {
   const { t, i18n } = useTranslation()
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col justify-around gap-3">
       {MACROS.map((key) => {
         const target = targets?.[key] ?? null
         const unit = t(key === 'calories' ? 'meals.kcal' : 'meals.g')

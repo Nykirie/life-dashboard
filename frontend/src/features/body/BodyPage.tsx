@@ -14,6 +14,7 @@ import { formatDay } from '@/features/tasks/dates'
 import { formatNumber } from '@/lib/numbers'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useToday } from '@/lib/useToday'
+import { BodyRow } from './BodyRow'
 import { BodyTracker } from './BodyTracker'
 import { emptyDay } from './api'
 import { useBodyRange } from './hooks'
@@ -49,43 +50,42 @@ function BodyContent({ me }: { me: Me }) {
         />
       </div>
       <ErrorNote error={body.error ?? workouts.error} />
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Card title={t('body.trackerTitle')} icon={HeartPulse}>
-          {body.data ? (
-            <BodyTracker day={byDate.get(date) ?? emptyDay(date)} />
-          ) : (
-            <p>{t('common.loading')}</p>
-          )}
-        </Card>
-        <div className="min-w-0 space-y-5">
-          {me.enabledModules.includes('meals') && <FoodToday date={date} />}
-          <Card
-            title={t('body.workout')}
-            icon={Dumbbell}
-            action={
-              <Link to="/fitness" className="text-sm text-muted hover:underline">
-                {t('body.openFitness')}
-              </Link>
-            }
-          >
-            {ofDay.length === 0 ? (
-              <p className="text-sm">{t('body.noWorkout')}</p>
+          <div className="space-y-5">
+            {body.data ? (
+              <BodyTracker day={byDate.get(date) ?? emptyDay(date)} />
             ) : (
-              <ul className="space-y-1 text-sm">
-                {ofDay.map((w) => (
-                  <li key={w.id} className="flex justify-between gap-3">
-                    <span className="min-w-0 break-words">{w.title}</span>
-                    {w.durationMinutes !== null && (
-                      <span className="shrink-0 text-muted">
-                        {t('body.minutes', { count: w.durationMinutes })}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <p>{t('common.loading')}</p>
             )}
-          </Card>
-        </div>
+            <BodyRow icon={<Dumbbell size={22} className="text-accent" aria-hidden />}>
+              <div className="flex justify-between gap-3 text-sm">
+                <h3>{t('body.workout')}</h3>
+                <Link to="/fitness" className="shrink-0 text-muted hover:underline">
+                  {t('body.openFitness')}
+                </Link>
+              </div>
+              {workouts.data && ofDay.length === 0 && (
+                <p className="text-sm text-muted">{t('body.noWorkout')}</p>
+              )}
+              {ofDay.length > 0 && (
+                <ul className="space-y-1 text-sm">
+                  {ofDay.map((w) => (
+                    <li key={w.id} className="flex justify-between gap-3">
+                      <span className="min-w-0 break-words">{w.title}</span>
+                      {w.durationMinutes !== null && (
+                        <span className="shrink-0 text-muted">
+                          {t('body.minutes', { count: w.durationMinutes })}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </BodyRow>
+          </div>
+        </Card>
+        {me.enabledModules.includes('meals') && <FoodToday date={date} />}
       </div>
       <Card title={t('body.lastDays')} icon={CalendarDays}>
         <div className="overflow-x-auto">

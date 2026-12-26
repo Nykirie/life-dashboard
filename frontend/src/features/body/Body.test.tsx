@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
@@ -7,6 +7,8 @@ import { dashboardApi } from '@/features/dashboard/api'
 import { todayIn } from '@/features/tasks/dates'
 import { dashboard } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
+import { fitnessApi } from '@/features/fitness/api'
+import BodyPage from './BodyPage'
 import { bodyApi } from './api'
 import type { BodyDay } from './api'
 
@@ -71,5 +73,17 @@ describe('BodyCard', () => {
 
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText('0 min')).toBeInTheDocument())
+  })
+})
+
+describe('BodyPage', () => {
+  it('shows the workouts of the day together with water and sleep', async () => {
+    vi.spyOn(bodyApi, 'range').mockResolvedValue([])
+    vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
+    renderWithProviders(<BodyPage />)
+
+    const card = await screen.findByRole('region', { name: 'Water, sleep and trainings' })
+    expect(await within(card).findByText('No workout on this day.')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Open workouts' })).toBeInTheDocument()
   })
 })

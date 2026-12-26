@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Field'
 import { formatNumber } from '@/lib/numbers'
 import { SLEEP_GOAL_HOURS, WATER_GOAL_ML } from './api'
 import type { BodyDay } from './api'
+import { BodyRow } from './BodyRow'
 import { BOTTLE_SIZES_ML, useBottle } from './bottle'
 import { useSaveBody } from './hooks'
 
@@ -15,15 +16,6 @@ const MAX_WATER_ML = 10_000
 const MAX_STRETCH_MINUTES = 600
 /** From 0 to 14 hours, every half hour. */
 const SLEEP_CHOICES = Array.from({ length: 29 }, (_, i) => i / 2)
-
-function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex gap-3">
-      <span className="flex w-7 shrink-0 justify-center">{icon}</span>
-      <div className="min-w-0 flex-1 space-y-2">{children}</div>
-    </div>
-  )
-}
 
 function Tap({ label, disabled, onClick, children }: TapProps) {
   return (
@@ -66,7 +58,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
 
   return (
     <div className="space-y-5">
-      <Row icon={<FillIcon shape="drop" value={day.waterMl} target={WATER_GOAL_ML} />}>
+      <BodyRow icon={<FillIcon shape="drop" value={day.waterMl} target={WATER_GOAL_ML} />}>
         <AmountBar
           label={t('body.water')}
           text={t('body.liters', { done: liters(day.waterMl), goal: liters(WATER_GOAL_ML) })}
@@ -111,8 +103,10 @@ export function BodyTracker({ day }: { day: BodyDay }) {
             ))}
           </Select>
         </div>
-      </Row>
-      <Row icon={<FillIcon shape="moon" value={day.sleepHours ?? 0} target={SLEEP_GOAL_HOURS} />}>
+      </BodyRow>
+      <BodyRow
+        icon={<FillIcon shape="moon" value={day.sleepHours ?? 0} target={SLEEP_GOAL_HOURS} />}
+      >
         <AmountBar
           label={t('body.sleep')}
           text={
@@ -141,8 +135,8 @@ export function BodyTracker({ day }: { day: BodyDay }) {
             </option>
           ))}
         </Select>
-      </Row>
-      <Row icon={<StretchHorizontal size={22} className="text-accent" aria-hidden />}>
+      </BodyRow>
+      <BodyRow icon={<StretchHorizontal size={22} className="text-accent" aria-hidden />}>
         <AmountBar
           label={t('body.stretch')}
           text={t('body.minutes', { count: day.stretchMinutes })}
@@ -167,7 +161,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
             </Tap>
           ))}
         </div>
-      </Row>
+      </BodyRow>
       <ErrorNote error={save.error} />
     </div>
   )
