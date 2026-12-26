@@ -1,3 +1,4 @@
+import { Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -20,7 +21,7 @@ export function MoneyCard({ today, value }: { today: string; value: MoneyToday }
   return (
     <Card
       title={t('finance.today')}
-      tint="yellow"
+      icon={Wallet}
       action={
         <Link to="/finance" className="text-sm text-muted hover:underline">
           {t('finance.open')}

@@ -1,3 +1,4 @@
+import { Leaf } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import type { WeekStart } from '@/features/auth/api'
@@ -24,7 +25,7 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
   const short = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 })
 
   return (
-    <Card title={t('finance.noSpend.title')}>
+    <Card title={t('finance.noSpend.title')} icon={Leaf}>
       <p className="mb-3 text-sm">
         {days.length === 0
           ? t('finance.noSpend.empty')
@@ -42,7 +43,7 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
         </thead>
         <tbody>
           {weeks.map((week) => (
-            <tr key={week[0]}>
+            <tr key={week[0]} className="border-0">
               {week.map((d) => {
                 if (!d.startsWith(month)) return <td key={d} />
                 const amount = spent.get(d)

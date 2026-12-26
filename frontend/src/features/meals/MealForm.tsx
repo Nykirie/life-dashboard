@@ -121,7 +121,7 @@ export function MealForm({ meal, date: initialDate, recipes, onClose }: Props) {
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="size-4 accent-accent"
+            className="size-4"
             checked={eaten}
             onChange={(e) => setEaten(e.target.checked)}
           />

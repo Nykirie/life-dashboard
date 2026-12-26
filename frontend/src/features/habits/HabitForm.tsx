@@ -39,7 +39,7 @@ export function HabitForm({ habit, initialName = '', today, onClose }: Props) {
     defaultValues: {
       name: habit ? habitLabel(t, habit) : initialName,
       icon: habit?.icon ?? '✨',
-      color: habit?.color ?? '#5645d4',
+      color: habit?.color ?? '#4f5d3c',
       frequency: habit?.frequency ?? 'DAILY',
       weeklyTarget: String(habit?.weeklyTarget ?? 3),
       startDate: habit?.startDate ?? today,
@@ -81,7 +81,7 @@ export function HabitForm({ habit, initialName = '', today, onClose }: Props) {
                 type="button"
                 aria-label={t('habits.form.useIcon', { icon })}
                 onClick={() => setValue('icon', icon, { shouldValidate: true })}
-                className="rounded-md p-1.5 text-xl hover:bg-soft"
+                className="rounded-xl p-1.5 text-xl hover:bg-soft"
               >
                 {icon}
               </button>

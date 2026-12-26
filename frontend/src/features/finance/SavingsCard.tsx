@@ -1,4 +1,4 @@
-import { Pencil, Trash2, X } from 'lucide-react'
+import { Pencil, PiggyBank, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AmountBar } from '@/components/charts/AmountBar'
@@ -41,6 +41,7 @@ export function SavingsCard({ goal, today, onEdit, onDelete }: Props) {
   return (
     <Card
       title={goal.name}
+      icon={PiggyBank}
       action={
         <span className="flex">
           <IconButton

@@ -43,7 +43,7 @@ function GoalsContent({ me }: { me: Me }) {
       {me.enabledModules.includes('vision') && <VisionBoard />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-semibold tracking-tight text-lg">
+        <p className="font-medium text-lg">
           {goals.length > 0 && t('goals.progress', { done, total: goals.length })}
         </p>
         <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>

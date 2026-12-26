@@ -150,11 +150,11 @@ function TasksContent({ me }: { me: Me }) {
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <details className="relative">
-            <summary className="cursor-pointer rounded-md border border-line bg-white px-3 py-2 text-sm">
+            <summary className="cursor-pointer rounded-xl border border-line bg-white px-3 py-2 text-sm">
               {t('tasks.filters.categories')}
               {categoryFilter.length > 0 && ` (${categoryFilter.length})`}
             </summary>
-            <div className="absolute right-0 z-10 mt-1 w-56 space-y-1 rounded-md border border-line bg-white p-2 shadow">
+            <div className="absolute right-0 z-10 mt-1 w-56 space-y-1 rounded-xl border border-line bg-white p-2 shadow">
               {(categories ?? []).map((c) => (
                 <label key={c.id} className="flex items-center gap-2 text-sm">
                   <input
@@ -167,7 +167,6 @@ function TasksContent({ me }: { me: Me }) {
                           : categoryFilter.filter((id) => id !== c.id),
                       )
                     }
-                    className="accent-accent"
                   />
                   <span className="size-2.5 rounded-full" style={{ backgroundColor: c.color }} />
                   {categoryLabel(t, c)}
@@ -192,7 +191,7 @@ function TasksContent({ me }: { me: Me }) {
       </div>
 
       {failed && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
           {errorMessage(t, failed.error)}
         </p>
       )}

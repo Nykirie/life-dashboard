@@ -71,10 +71,11 @@ export function MonthGrid({ rows, days, today }: Props) {
                 <tr key={habit.id}>
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 max-w-28 truncate bg-white py-0.5 pr-3 text-left font-normal sm:max-w-52"
+                    className="sticky left-0 z-10 max-w-28 truncate bg-white py-1.5 pr-3 text-left font-normal sm:max-w-52"
                   >
                     <Link to={`/habits/${habit.id}`} className="hover:underline">
-                      <span aria-hidden>{habit.icon}</span> {name}
+                      <span aria-hidden>{habit.icon}&ensp;</span>
+                      {name}
                     </Link>
                   </th>
                   {days.map((day) => {
@@ -89,7 +90,7 @@ export function MonthGrid({ rows, days, today }: Props) {
                           disabled={locked}
                           aria-label={`${name}, ${formatDay(day, 'd MMMM', locale)}`}
                           onClick={() => toggle.mutate({ id: habit.id, date: day, done: !checked })}
-                          className={`mx-auto block size-5.5 rounded-md border focus-visible:outline-2 focus-visible:outline-accent ${
+                          className={`mx-auto block size-5.5 rounded-full border focus-visible:outline-2 focus-visible:outline-accent ${
                             checked
                               ? 'border-transparent'
                               : !active

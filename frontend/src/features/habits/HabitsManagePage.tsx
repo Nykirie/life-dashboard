@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  CheckCheck,
   Pencil,
   Plus,
   RotateCcw,
@@ -80,7 +81,7 @@ function ManageContent({ me }: { me: Me }) {
       ) : habits?.length === 0 ? (
         <HabitStarterPrompt />
       ) : (
-        <Card title={t('habits.active')}>
+        <Card title={t('habits.active')} icon={CheckCheck}>
           <ul className="divide-y divide-line">
             {active.map((habit, index) => {
               const name = habitLabel(t, habit)
@@ -117,7 +118,7 @@ function ManageContent({ me }: { me: Me }) {
       )}
 
       {archived.length > 0 && (
-        <Card title={t('habits.archived')}>
+        <Card title={t('habits.archived')} icon={Archive}>
           <ul className="divide-y divide-line">
             {archived.map((habit) => {
               const name = habitLabel(t, habit)

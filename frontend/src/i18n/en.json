@@ -139,7 +139,8 @@
     "closeMenu": "Close menu",
     "mainNavigation": "Main navigation",
     "language": "Language",
-    "quickAdd": "Quick add"
+    "quickAdd": "Quick add",
+    "motto": "Small steps every day."
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -190,7 +191,8 @@
     "openWeek": "Open week",
     "openMonth": "Open month",
     "habits": "Habits today",
-    "openHabits": "Open habit tracker"
+    "openHabits": "Open habit tracker",
+    "ownPicture": "Add your own picture"
   },
   "settings": {
     "profile": "Profile",
@@ -420,7 +422,12 @@
     "heatmapSummary_other": "Done on {{count}} days in the last 12 months",
     "streakShort": "Streak",
     "bestShort": "Best",
-    "forgiven": "One missed day a week is forgiven: the streak of a daily habit goes on. Two in the same week, or two in a row, break it."
+    "forgiven": "One missed day a week is forgiven: the streak of a daily habit goes on. Two in the same week, or two in a row, break it.",
+    "week": {
+      "title": "This week",
+      "open": "All habits",
+      "done": "{{done}} of {{planned}} habits so far"
+    }
   },
   "thoughts": {
     "title": "Daily thoughts",

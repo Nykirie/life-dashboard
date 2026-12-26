@@ -12,9 +12,7 @@ export function CanSpendNote({ value }: { value: CanSpend | null }) {
   return (
     <div>
       <p className="text-sm text-muted">{t(over ? 'finance.overToday' : 'finance.canSpend')}</p>
-      <p className="font-semibold tracking-tight text-3xl tabular-nums">
-        {money(Math.abs(value.today))}
-      </p>
+      <p className="font-display text-3xl tabular-nums">{money(Math.abs(value.today))}</p>
       <p className="mt-1 text-sm text-muted">
         {value.month < 0
           ? t('finance.overMonth', { amount: money(-value.month) })

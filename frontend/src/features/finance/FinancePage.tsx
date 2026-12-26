@@ -54,10 +54,7 @@ function FinanceContent({ me }: { me: Me }) {
               label={t(byYear ? 'finance.previousYear' : 'finance.previousMonth')}
               onClick={() => setParams({ tab, month: shifted(-1) })}
             />
-            <span
-              className="font-semibold tracking-tight first-letter:uppercase"
-              aria-live="polite"
-            >
+            <span className="font-medium first-letter:uppercase" aria-live="polite">
               {byYear ? month.slice(0, 4) : formatDay(first, 'LLLL yyyy', locale)}
             </span>
             <IconButton

@@ -34,13 +34,13 @@ function ItemRow({ item, actions }: { item: VisionItem; actions: SectionActions 
   const { text, done } = item
   const { onMakeTask, onMakeHabit } = actions
   return (
-    <li className="flex items-start gap-2 rounded-md px-1 text-sm hover:bg-wash">
+    <li className="flex items-start gap-2 rounded-xl px-1 text-sm hover:bg-wash">
       <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 py-1.5">
         <input
           type="checkbox"
           checked={done}
           onChange={() => actions.onToggleItem(item)}
-          className="mt-0.5 size-4 shrink-0 accent-accent"
+          className="mt-0.5 size-4 shrink-0"
         />
         <span className={`break-words ${done ? 'text-muted line-through' : ''}`}>{text}</span>
       </label>
@@ -103,7 +103,7 @@ export function SectionCard({
       )}
       <div className="min-w-0 flex-1 p-4 md:p-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="min-w-0 break-words font-semibold tracking-tight text-xl">{name}</h2>
+          <h2 className="min-w-0 break-words font-medium text-xl">{name}</h2>
           <span className="flex items-center">
             {items.length > 0 && (
               <span className="mr-2 text-sm tabular-nums text-muted">

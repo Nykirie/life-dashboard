@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { ListTodo, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -62,6 +62,7 @@ export function TodayTasks({ data }: { data: Dashboard }) {
   return (
     <Card
       title={t('dashboard.todayTasks')}
+      icon={ListTodo}
       action={
         <Link to="/tasks?view=week" className="text-sm text-muted hover:underline">
           {t('dashboard.openWeek')}

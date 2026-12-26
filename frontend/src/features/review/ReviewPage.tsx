@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, PencilLine, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -35,7 +35,7 @@ function ReviewContent({ me }: { me: Me }) {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex items-center gap-2">
         <IconButton icon={ChevronLeft} label={t('meals.previousWeek')} onClick={() => go(-1)} />
-        <h2 className="font-semibold tracking-tight text-2xl" aria-live="polite">
+        <h2 className="font-display text-2xl" aria-live="polite">
           {periodLabel('week', week, me.weekStart, locale)}
         </h2>
         <IconButton
@@ -51,7 +51,7 @@ function ReviewContent({ me }: { me: Me }) {
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <div className="space-y-5">
             {data.previousFocus.trim() && (
-              <Card title={t('review.previousFocus')}>
+              <Card title={t('review.previousFocus')} icon={Target}>
                 <p className="whitespace-pre-wrap break-words text-sm">{data.previousFocus}</p>
               </Card>
             )}
@@ -59,7 +59,7 @@ function ReviewContent({ me }: { me: Me }) {
           </div>
           <div className="space-y-5">
             {planner && <UnfinishedTasks week={week} ahead={ahead} weekStart={me.weekStart} />}
-            <Card title={t('reflections.yourWords')}>
+            <Card title={t('reflections.yourWords')} icon={PencilLine}>
               <ReviewEditor
                 key={week}
                 week={week}

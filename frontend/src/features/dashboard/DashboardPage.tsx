@@ -1,3 +1,4 @@
+import { CheckCheck, Moon, Smile, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ProgressRing } from '@/components/charts/ProgressRing'
@@ -9,6 +10,7 @@ import { BodyCard } from '@/features/body/BodyCard'
 import { ChallengeToday } from '@/features/challenges/ChallengeToday'
 import { MoneyCard } from '@/features/finance/MoneyCard'
 import { HabitChecklist } from '@/features/habits/HabitChecklist'
+import { WeekCard } from '@/features/habits/WeekCard'
 import { YearCard } from '@/features/habits/YearCard'
 import { MoodPicker } from '@/features/mood/MoodPicker'
 import { ReflectionPrompt } from '@/features/reflections/ReflectionPrompt'
@@ -17,10 +19,14 @@ import { ThoughtCard } from '@/features/thoughts/ThoughtCard'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useHour, useToday } from '@/lib/useToday'
+import { HomeBanner } from './HomeBanner'
 import { MiniCalendar } from './MiniCalendar'
 import { TodayTasks } from './TodayTasks'
 import { useDashboard } from './hooks'
 import type { Dashboard } from './types'
+
+/** One column from 1024px; below that its cards join the single list and `order-*` sorts them. */
+const COLUMN = 'contents lg:block lg:min-w-0 lg:space-y-5'
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'dashboard.greeting.morning'
@@ -44,15 +50,20 @@ function DashboardContent({ me }: { me: Me }) {
   const { data, isPending, error } = useDashboard(today)
   const has = (module: string) => me.enabledModules.includes(module)
   const score = data ? dayScore(data) : null
+  const TimeOfDay = hour >= 6 && hour < 18 ? Sun : Moon
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <header className="flex items-center justify-between gap-4">
-        <div>
-          <p className="font-semibold tracking-tight text-2xl md:text-3xl">
+      <HomeBanner />
+      <header className="flex items-center gap-4">
+        <span className="hidden size-14 shrink-0 items-center justify-center rounded-full border border-line bg-white text-amber-600 shadow-xs sm:flex">
+          <TimeOfDay size={26} strokeWidth={1.5} aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xl font-medium md:text-2xl">
             {t(greetingKey(hour), { name: me.displayName })}
           </p>
-          <p className="mt-1 text-muted">{formatDay(today, 'EEEE, d MMMM yyyy', locale)}</p>
+          <p className="mt-0.5 text-muted">{formatDay(today, 'EEEE, d MMMM yyyy', locale)}</p>
         </div>
         {score && score.total > 0 && (
           <ProgressRing {...score} label={t('dashboard.dayScore', { ...score })} />
@@ -69,8 +80,8 @@ function DashboardContent({ me }: { me: Me }) {
         </div>
       )}
       {data && (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div className="contents lg:block lg:space-y-5">
+        <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
+          <div className={COLUMN}>
             {has('tasks') && <TodayTasks data={data} />}
             {has('challenges') &&
               data.challenges.map((challenge) => (
@@ -78,32 +89,18 @@ function DashboardContent({ me }: { me: Me }) {
                   <ChallengeToday challenge={challenge} today={today} />
                 </div>
               ))}
-            {has('thoughts') && (
-              <div className="order-3">
-                <ThoughtCard date={today} thought={data.thought} />
+            {has('tasks') && (
+              <div className="order-4">
+                <MiniCalendar today={today} weekStart={me.weekStart} dots={data.monthDots} />
               </div>
             )}
-            {has('mood') && (
-              <Card
-                title={t('mood.today')}
-                tint="rose"
-                className="order-3"
-                action={
-                  <Link to="/mood" className="text-sm text-muted hover:underline">
-                    {t('mood.openYear')}
-                  </Link>
-                }
-              >
-                <MoodPicker date={today} value={data.mood} />
-              </Card>
-            )}
           </div>
-          <div className="contents lg:block lg:space-y-5">
+          <div className={COLUMN}>
             {has('habits') && (
               <Card
                 title={t('dashboard.habits')}
-                tint="mint"
-                className="order-2"
+                icon={CheckCheck}
+                className="order-1"
                 action={
                   <Link to="/habits" className="text-sm text-muted hover:underline">
                     {t('dashboard.openHabits')}
@@ -113,20 +110,41 @@ function DashboardContent({ me }: { me: Me }) {
                 <HabitChecklist habits={data.habits} date={today} />
               </Card>
             )}
-            {has('fitness') && (
-              <div className="order-3">
-                <BodyCard date={today} day={data.body} workedOut={data.workedOut} />
-              </div>
-            )}
             {has('finance') && (
               <div className="order-3">
                 <MoneyCard today={today} value={data.money} />
               </div>
             )}
-            {has('tasks') && (
-              <div className="order-4">
-                <MiniCalendar today={today} weekStart={me.weekStart} dots={data.monthDots} />
+            {has('thoughts') && (
+              <div className="order-3">
+                <ThoughtCard date={today} thought={data.thought} />
               </div>
+            )}
+          </div>
+          <div className={`${COLUMN} lg:max-xl:col-span-2`}>
+            {has('habits') && data.habits.length > 0 && (
+              <div className="order-2">
+                <WeekCard today={today} weekStart={me.weekStart} />
+              </div>
+            )}
+            {has('fitness') && (
+              <div className="order-3">
+                <BodyCard date={today} day={data.body} workedOut={data.workedOut} />
+              </div>
+            )}
+            {has('mood') && (
+              <Card
+                title={t('mood.today')}
+                icon={Smile}
+                className="order-3"
+                action={
+                  <Link to="/mood" className="text-sm text-muted hover:underline">
+                    {t('mood.openYear')}
+                  </Link>
+                }
+              >
+                <MoodPicker date={today} value={data.mood} />
+              </Card>
             )}
           </div>
         </div>

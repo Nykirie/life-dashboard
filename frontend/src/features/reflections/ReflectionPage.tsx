@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, PencilLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -36,7 +36,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
           disabled={!isMonth(shiftMonth(month, -1), current)}
           onClick={() => go(-1)}
         />
-        <h2 className="font-semibold tracking-tight text-2xl first-letter:uppercase">
+        <h2 className="font-display text-2xl first-letter:uppercase">
           {formatDay(`${month}-01`, 'LLLL yyyy', locale)}
         </h2>
         <IconButton
@@ -50,7 +50,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
       {isPending && <div className="h-64 animate-pulse rounded-xl bg-soft" />}
       {data && (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Card title={t('reflections.yourWords')}>
+          <Card title={t('reflections.yourWords')} icon={PencilLine}>
             <ReflectionEditor key={month} month={month} initial={data.text} />
           </Card>
           <MonthSummary summary={data.summary} enabledModules={me.enabledModules} />

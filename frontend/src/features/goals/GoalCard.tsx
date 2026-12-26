@@ -35,7 +35,7 @@ export function GoalCard({ goal, today, busy, onSetCompleted, onEdit, onDelete }
         />
       )}
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="break-words font-semibold tracking-tight text-lg leading-snug">{title}</h3>
+        <h3 className="break-words font-medium text-lg leading-snug">{title}</h3>
         {goal.description && (
           <p className="whitespace-pre-wrap break-words text-sm">{goal.description}</p>
         )}

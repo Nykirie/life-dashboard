@@ -15,8 +15,8 @@ export function PercentBars({ bars }: { bars: PercentBar[] }) {
             <span className="truncate">{bar.label}</span>
             <span className="tabular-nums">{bar.value === null ? '—' : `${bar.value}%`}</span>
           </div>
-          <div className="h-2 rounded bg-soft" aria-hidden>
-            <div className="h-2 rounded bg-heat-3" style={{ width: `${bar.value ?? 0}%` }} />
+          <div className="h-1.5 rounded-full bg-soft" aria-hidden>
+            <div className="h-1.5 rounded-full bg-heat-3" style={{ width: `${bar.value ?? 0}%` }} />
           </div>
         </li>
       ))}

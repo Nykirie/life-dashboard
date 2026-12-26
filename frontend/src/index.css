@@ -2,43 +2,74 @@
 
 @theme {
   /* Text, lines and quiet surfaces. */
-  --color-ink: #37352f;
-  --color-muted: #5d5b54;
-  --color-line: #e5e3df;
-  --color-soft: #f1f0ee;
-  --color-wash: #f8f7f6;
+  --color-ink: #2f3129;
+  --color-muted: #62655a;
+  --color-line: #e3e1d7;
+  --color-soft: #f1f0ea;
+  --color-wash: #fbfaf7;
 
-  /* One accent: the main action, what is chosen, progress. */
-  --color-accent: #5645d4;
-  --color-accent-strong: #4534b3;
+  /* Sage: the menu, highlighted panels and blocks in a calendar. */
+  --color-sage: #69744f;
+  --color-sage-dark: #4b573a;
+  --color-sage-soft: #e4e9dc;
 
-  /* Card backgrounds, one per area of life. */
-  --color-tint-peach: #ffe8d4;
-  --color-tint-rose: #fde0ec;
-  --color-tint-mint: #d9f3e1;
-  --color-tint-lavender: #e6e0f5;
-  --color-tint-sky: #dcecfa;
-  --color-tint-yellow: #fef7d6;
+  /* Olive: the main action, what is chosen, progress. */
+  --color-accent: #4f5d3c;
+  --color-accent-strong: #3a462b;
+
+  /* Importance of a task. */
+  --color-high: #f8dedb;
+  --color-medium: #faecc8;
 
   /* One hue, light to dark: how much of a day was done. */
-  --color-heat-0: #f1f0ee;
-  --color-heat-1: #b5aaee;
-  --color-heat-2: #9285e2;
-  --color-heat-3: #6c5bd6;
-  --color-heat-4: #4534b3;
+  --color-heat-0: #f1f0ea;
+  --color-heat-1: #a9b596;
+  --color-heat-2: #839269;
+  --color-heat-3: #61714a;
+  --color-heat-4: #3f4c2e;
 
   /* Money in and money out, side by side. */
   --color-chart-in: #0f9384;
   --color-chart-out: #b5673a;
+
+  /* Avenir Next comes with macOS and has Cyrillic letters. */
+  --font-sans: 'Avenir Next', 'Nunito Sans', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  @apply bg-white text-ink antialiased;
+/* Big headings and numbers are light rather than bold. */
+@utility font-display {
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
-/* On a coloured card the quiet surfaces and lines let the colour through. */
-[data-tint] {
-  --color-line: rgb(55 53 47 / 0.16);
-  --color-soft: rgb(255 255 255 / 0.75);
-  --color-wash: rgb(255 255 255 / 0.5);
+@layer base {
+  body {
+    @apply bg-wash text-ink antialiased;
+  }
+
+  /* Tables are thin lines, without boxes. */
+  tbody tr {
+    @apply border-t border-line;
+  }
+
+  /* Round checks that fill with olive. */
+  input[type='checkbox'] {
+    @apply cursor-pointer appearance-none rounded-full border border-muted bg-white bg-center bg-no-repeat checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50;
+    background-size: 75%;
+  }
+
+  input[type='checkbox']:not([class*='size-']) {
+    @apply size-4.5 shrink-0;
+  }
+
+  input[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+}
+
+/* Keeps the browser's own marks where colours are replaced (high contrast). */
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    appearance: auto;
+  }
 }

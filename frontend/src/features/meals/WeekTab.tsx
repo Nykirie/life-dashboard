@@ -85,9 +85,7 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
                 day.date === today ? 'border-accent' : 'border-line'
               }`}
             >
-              <h3 className="font-semibold tracking-tight text-base first-letter:uppercase">
-                {name}
-              </h3>
+              <h3 className="font-medium text-base first-letter:uppercase">{name}</h3>
               {MEAL_TYPES.map((type) => {
                 const meals = day.entries.filter((m) => m.mealType === type)
                 return (
@@ -99,7 +97,7 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
                           <li key={meal.id} className="flex items-start gap-2 py-1">
                             <input
                               type="checkbox"
-                              className="mt-0.5 size-4 shrink-0 accent-accent"
+                              className="mt-0.5 size-4 shrink-0"
                               aria-label={t('meals.markEaten', { name: meal.name })}
                               checked={meal.eaten}
                               disabled={saveMeal.isPending}

@@ -76,7 +76,7 @@ function CategoryForm({
         </Field>
         {canBeEvent && (
           <label className="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" className="accent-accent" {...register('event')} />
+            <input type="checkbox" {...register('event')} />
             {t('categoriesSettings.event')}
           </label>
         )}
@@ -145,8 +145,10 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
   }
 
   return (
-    <section className="max-w-lg space-y-4 rounded-lg border border-line bg-white p-4">
-      <h2 className="text-lg font-semibold">{t(`categoriesSettings.title.${kind}`)}</h2>
+    <section className="max-w-lg space-y-4 rounded-2xl border border-line bg-white p-4 shadow-xs md:p-5">
+      <h2 className="border-b border-line pb-3 text-lg font-medium">
+        {t(`categoriesSettings.title.${kind}`)}
+      </h2>
 
       {isPending ? (
         <p>{t('common.loading')}</p>
@@ -230,7 +232,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
       <div className="border-t border-line pt-4">
         <h3 className="mb-2 text-sm font-semibold">{t('categoriesSettings.add')}</h3>
         <CategoryForm
-          initial={{ name: '', color: '#5645d4', event: false }}
+          initial={{ name: '', color: '#4f5d3c', event: false }}
           submitLabel={t('categoriesSettings.add')}
           canBeEvent={kind === 'TASK'}
           pending={create.isPending}

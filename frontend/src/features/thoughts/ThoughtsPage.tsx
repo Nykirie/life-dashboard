@@ -45,7 +45,7 @@ export default function ThoughtsPage() {
           {data?.content.map((thought) => {
             const label = formatDay(thought.date, 'd MMMM yyyy', locale)
             return (
-              <li key={thought.date} className="rounded-xl border border-line bg-white p-4">
+              <li key={thought.date} className="rounded-2xl border border-line bg-white p-4">
                 <div className="mb-1 flex items-center justify-between text-xs text-muted">
                   <time dateTime={thought.date}>{label}</time>
                   <button

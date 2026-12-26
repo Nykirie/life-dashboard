@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, ReceiptText, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
@@ -39,7 +39,7 @@ export function TransactionList({ transactions, onEdit }: Props) {
   )
 
   return (
-    <Card title={t('finance.transactions')}>
+    <Card title={t('finance.transactions')} icon={ReceiptText}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {FILTERS.map((x) => (
           <Chip key={x} on={filter === x} onClick={() => setFilter(x)}>

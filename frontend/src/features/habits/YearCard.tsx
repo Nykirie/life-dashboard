@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react'
 import { eachDayOfInterval, format } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,6 +47,7 @@ export function YearCard({ today, weekStart }: Props) {
   return (
     <Card
       title={t('habits.year.title', { year })}
+      icon={CalendarRange}
       action={
         <div className="flex gap-1">
           <button
@@ -79,7 +80,7 @@ export function YearCard({ today, weekStart }: Props) {
             {numbers?.map(({ key, value }) => (
               <div key={key} className="flex flex-col-reverse">
                 <dt className="text-xs text-muted">{t(`habits.year.${key}`)}</dt>
-                <dd className="font-semibold tracking-tight text-2xl">{value}</dd>
+                <dd className="font-display text-2xl">{value}</dd>
               </div>
             ))}
           </dl>

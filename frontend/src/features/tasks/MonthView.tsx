@@ -54,7 +54,7 @@ export function MonthView({
   const header = (key: SortKey, label: string) => (
     <th
       scope="col"
-      className="px-2 py-1 text-left font-medium"
+      className="px-2 pb-2 text-left text-xs font-medium text-muted"
       aria-sort={sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
     >
       <button
@@ -69,10 +69,7 @@ export function MonthView({
 
   return (
     <div className="space-y-6">
-      <section
-        className="rounded-md border border-line bg-soft p-3"
-        aria-label={t('tasks.thisMonth')}
-      >
+      <section className="rounded-2xl bg-sage-soft p-4" aria-label={t('tasks.thisMonth')}>
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
             {t('tasks.thisMonth')}
@@ -102,7 +99,7 @@ export function MonthView({
       </section>
 
       <div className="overflow-x-auto">
-        <div className="grid min-w-[42rem] grid-cols-7 gap-px rounded-md border border-line bg-line text-sm">
+        <div className="grid min-w-[42rem] grid-cols-7 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm">
           {grid.flat().map((day) => {
             const dayTasks = tasks.filter((x) => x.horizon === 'DAY' && x.plannedDate === day)
             const inMonth = day.startsWith(month)
@@ -115,7 +112,7 @@ export function MonthView({
                   <button
                     type="button"
                     onClick={() => onShowDay(day)}
-                    className={`rounded px-1 text-xs font-semibold hover:underline ${day === today ? 'bg-accent text-white' : ''}`}
+                    className={`flex size-6 items-center justify-center rounded-full text-xs hover:underline ${day === today ? 'bg-accent text-white' : ''}`}
                   >
                     {formatDay(day, 'd', locale)}
                   </button>
@@ -135,7 +132,7 @@ export function MonthView({
                       key={task.id}
                       type="button"
                       onClick={() => onOpen(task)}
-                      className={`block w-full truncate rounded border-l-4 bg-wash px-1 text-left text-xs hover:bg-soft ${task.status === 'DONE' ? 'line-through' : ''}`}
+                      className={`block w-full truncate rounded-md border-l-3 bg-sage-soft px-1.5 py-0.5 text-left text-xs hover:underline ${task.status === 'DONE' ? 'line-through' : ''}`}
                       style={{ borderLeftColor: category?.color ?? 'var(--color-line)' }}
                       title={category ? categoryLabel(t, category) : undefined}
                     >
@@ -158,12 +155,12 @@ export function MonthView({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-white p-4 md:p-5">
         <table className="w-full text-sm">
           <caption className="mb-2 text-left text-sm font-semibold uppercase tracking-wide text-muted">
             {t('tasks.table.title')}
           </caption>
-          <thead className="border-b border-line">
+          <thead>
             <tr>
               {header('title', t('tasks.table.name'))}
               {header('plannedDate', t('tasks.table.date'))}
@@ -174,16 +171,16 @@ export function MonthView({
           </thead>
           <tbody>
             {tableRows.map((task) => (
-              <tr key={task.id} className="border-b border-line">
-                <td className="px-2 py-1">
+              <tr key={task.id}>
+                <td className="px-2 py-2.5">
                   <button type="button" onClick={() => onOpen(task)} className="hover:underline">
                     {task.title}
                   </button>
                 </td>
-                <td className="px-2 py-1">{task.plannedDate}</td>
-                <td className="px-2 py-1">{t(`tasks.horizon.${task.horizon}`)}</td>
-                <td className="px-2 py-1">{t(`tasks.status.${task.status}`)}</td>
-                <td className="px-2 py-1">
+                <td className="px-2 py-2.5">{task.plannedDate}</td>
+                <td className="px-2 py-2.5">{t(`tasks.horizon.${task.horizon}`)}</td>
+                <td className="px-2 py-2.5">{t(`tasks.status.${task.status}`)}</td>
+                <td className="px-2 py-2.5">
                   {task.estimatedMinutes === null
                     ? ''
                     : t('tasks.minutes', { count: task.estimatedMinutes })}

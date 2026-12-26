@@ -27,7 +27,7 @@ export function ImagePicker({ value, onChange }: Props) {
       <span className="block text-sm font-medium">{t('files.image')}</span>
       <div className="flex items-center gap-3">
         {preview && <img src={preview} alt="" className="size-20 rounded-lg object-cover" />}
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-line bg-soft px-3 py-2 text-sm hover:bg-line has-focus-visible:outline-2 has-focus-visible:outline-accent">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-soft px-3 py-2 text-sm hover:bg-line has-focus-visible:outline-2 has-focus-visible:outline-accent">
           <ImagePlus size={16} aria-hidden />
           {t(preview ? 'files.change' : 'files.add')}
           <input

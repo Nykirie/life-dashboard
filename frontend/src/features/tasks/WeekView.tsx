@@ -122,7 +122,7 @@ export function WeekView({
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <DropZone id={WEEK_STRIP} className="mb-4 rounded-md border border-line bg-soft p-3">
+      <DropZone id={WEEK_STRIP} className="mb-4 rounded-2xl bg-sage-soft p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
             {t('tasks.thisWeek')}
@@ -139,15 +139,18 @@ export function WeekView({
         <div className="space-y-1.5">{weekTasks.map(row)}</div>
       </DropZone>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-7">
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line xl:grid-cols-7">
         {days.map((date) => (
-          <DropZone
-            key={date}
-            id={dayId(date)}
-            className={`min-h-24 rounded-md border bg-wash p-2 ${date === today ? 'border-accent' : 'border-line'}`}
-          >
+          <DropZone key={date} id={dayId(date)} className="min-h-24 bg-white p-2 xl:min-h-72">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-sm font-semibold">{formatDay(date, 'EEE d', locale)}</h3>
+              <h3 className="flex items-center gap-2 text-sm">
+                <span className="text-muted">{formatDay(date, 'EEE', locale)}</span>{' '}
+                <span
+                  className={`flex size-7 items-center justify-center rounded-full tabular-nums ${date === today ? 'bg-accent text-white' : ''}`}
+                >
+                  {formatDay(date, 'd', locale)}
+                </span>
+              </h3>
               <button
                 type="button"
                 onClick={() => onCreate(date)}

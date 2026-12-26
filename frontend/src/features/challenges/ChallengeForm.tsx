@@ -161,7 +161,7 @@ export function ChallengeForm({ today, template, onClose }: Props) {
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-accent"
+            className="mt-0.5 size-4"
             checked={strict}
             onChange={(e) => setStrict(e.target.checked)}
           />

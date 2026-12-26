@@ -38,8 +38,8 @@ const passwordSchema = z
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="max-w-lg space-y-4 rounded-lg border border-line bg-white p-4">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section className="max-w-lg space-y-4 rounded-2xl border border-line bg-white p-4 shadow-xs md:p-5">
+      <h2 className="border-b border-line pb-3 text-lg font-medium">{title}</h2>
       {children}
     </section>
   )

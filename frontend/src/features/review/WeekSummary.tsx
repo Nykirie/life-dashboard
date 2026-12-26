@@ -1,3 +1,4 @@
+import { ChartNoAxesColumn } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PercentBars } from '@/components/charts/PercentBars'
 import { Card } from '@/components/ui/Card'
@@ -23,7 +24,7 @@ export function WeekSummary({ summary, enabledModules }: Props) {
   ] as const
 
   return (
-    <Card title={t('review.summary')}>
+    <Card title={t('review.summary')} icon={ChartNoAxesColumn}>
       <div className="space-y-5">
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {numbers
@@ -31,7 +32,7 @@ export function WeekSummary({ summary, enabledModules }: Props) {
             .map(({ key }) => (
               <div key={key} className="flex flex-col-reverse justify-end">
                 <dt className="text-xs text-muted">{t(`review.numbers.${key}`)}</dt>
-                <dd className="font-semibold tracking-tight text-2xl">
+                <dd className="font-display text-2xl">
                   {key === 'spent' && summary.spent !== null
                     ? money(summary.spent)
                     : formatNumber(summary[key], i18n.language)}
@@ -43,7 +44,7 @@ export function WeekSummary({ summary, enabledModules }: Props) {
           <PercentBars
             bars={summary.habitRates.map(({ habit, rate }) => ({
               id: habit.id,
-              label: `${habit.icon} ${habitLabel(t, habit)}`,
+              label: `${habit.icon}\u2002${habitLabel(t, habit)}`,
               value: rate,
             }))}
           />

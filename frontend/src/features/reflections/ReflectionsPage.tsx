@@ -37,7 +37,7 @@ function ReflectionsContent({ me }: { me: Me }) {
                     preview ? 'bg-white' : 'border-dashed'
                   }`}
                 >
-                  <span className="block font-semibold tracking-tight text-lg first-letter:uppercase">
+                  <span className="block font-medium text-lg first-letter:uppercase">
                     {formatDay(`${month}-01`, 'LLLL yyyy', locale)}
                   </span>
                   <span className="line-clamp-2 break-words text-sm text-muted">

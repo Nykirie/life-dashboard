@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -22,6 +23,7 @@ export function MiniCalendar({ today, weekStart, dots }: Props) {
   return (
     <Card
       title={formatDay(today, 'LLLL yyyy', locale)}
+      icon={CalendarDays}
       action={
         <Link to="/tasks?view=month" className="text-sm text-muted hover:underline">
           {t('dashboard.openMonth')}

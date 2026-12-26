@@ -16,7 +16,7 @@ export function ReviewPrompt({ today, weekStart }: { today: string; weekStart: W
   return (
     <Link
       to={`/review?week=${week}`}
-      className="flex items-center gap-3 rounded-xl bg-tint-lavender p-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex items-center gap-3 rounded-xl bg-sage-soft p-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
     >
       <NotebookPen size={20} className="shrink-0 text-muted" aria-hidden />
       <span>{t('review.prompt')}</span>

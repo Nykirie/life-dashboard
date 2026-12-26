@@ -79,10 +79,10 @@ function StretchingContent({ me }: { me: Me }) {
         {visible.map((stretch) => (
           <li
             key={stretch.id}
-            className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4 text-sm"
+            className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4 text-sm"
           >
             <div className="flex items-start gap-1">
-              <h3 className="min-w-0 flex-1 break-words font-semibold tracking-tight text-lg leading-snug">
+              <h3 className="min-w-0 flex-1 break-words font-medium text-lg leading-snug">
                 {stretch.name}
               </h3>
               <IconButton

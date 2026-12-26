@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
@@ -33,6 +33,7 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, on
   return (
     <Card
       title={challenge.name}
+      icon={Trophy}
       action={
         <span className="shrink-0 rounded-full bg-soft px-3 py-0.5 text-xs">
           {t(`challenges.status.${status}`)}
@@ -66,7 +67,7 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, on
         {active && (
           <>
             {dayToSave(challenge, today) && (
-              <p className="rounded-md bg-soft p-3 text-sm">{t('challenges.saveYesterday')}</p>
+              <p className="rounded-xl bg-soft p-3 text-sm">{t('challenges.saveYesterday')}</p>
             )}
             <div>
               <div className="mb-1 flex items-center gap-1">

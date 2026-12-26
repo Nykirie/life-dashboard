@@ -1,5 +1,5 @@
 import { format, parseISO, subDays } from 'date-fns'
-import { Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { Dumbbell, History, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
@@ -89,7 +89,7 @@ function FitnessContent({ me }: { me: Me }) {
               {suggested ? (
                 <>
                   <span className="block text-sm text-muted">{t('fitness.next')}</span>
-                  <span className="font-semibold tracking-tight text-xl">{suggested.name}</span>
+                  <span className="font-medium text-xl">{suggested.name}</span>
                 </>
               ) : (
                 t('fitness.empty')
@@ -108,6 +108,7 @@ function FitnessContent({ me }: { me: Me }) {
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <Card
               title={t('fitness.program')}
+              icon={Dumbbell}
               action={
                 <IconButton
                   icon={Plus}
@@ -155,7 +156,7 @@ function FitnessContent({ me }: { me: Me }) {
 
             <div className="min-w-0 space-y-5">
               <ProgressCard progress={progress.data} />
-              <Card title={t('fitness.history')}>
+              <Card title={t('fitness.history')} icon={History}>
                 {workouts.data.length === 0 && <p className="text-sm">{t('fitness.noWorkouts')}</p>}
                 <ul className="divide-y divide-line">
                   {workouts.data.map((workout) => {

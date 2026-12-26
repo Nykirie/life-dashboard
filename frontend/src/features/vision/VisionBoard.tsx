@@ -5,7 +5,7 @@ import { IMAGE_TYPES, fileUrl } from '@/features/files/api'
 import { useVision, useVisionMutations } from './hooks'
 
 const action =
-  'inline-flex cursor-pointer items-center gap-2 rounded-md border border-line bg-white/90 px-3 py-1.5 text-sm hover:bg-soft has-focus-visible:outline-2 focus-visible:outline-2 outline-accent'
+  'inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white/90 px-3 py-1.5 text-sm hover:bg-soft has-focus-visible:outline-2 focus-visible:outline-2 outline-accent'
 
 /** The big picture above the goals (SPEC 3.6). */
 export function VisionBoard() {

@@ -1,4 +1,4 @@
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarClock, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
@@ -43,6 +43,7 @@ export function BillsTab({ today }: { today: string }) {
             <Card
               key={type}
               title={t(`finance.bills.${type}`)}
+              icon={CalendarClock}
               action={
                 own.length > 0 && (
                   <span className="text-sm tabular-nums text-muted">

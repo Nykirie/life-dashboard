@@ -1,59 +1,75 @@
 ---
 name: Life Dashboard
-description: Light and calm. A warm paper-like background, white cards, one brown accent and quiet serif headings. The data is the decoration.
+description: A quiet study desk. Cream page, white cards with a line icon and a hairline, a sage menu, olive for what matters. The data is the decoration.
 colors:
-  background: "#faf7f2"      # sand-50
+  background: "#fbfaf7"      # wash
   surface: "#ffffff"
-  surface-soft: "#f3ede3"    # sand-100: hover, empty bars, highlighted panels
-  border: "#e8dfd0"          # sand-200
-  accent: "#7a5c3e"          # brown-600: primary button, chosen chip, icons, secondary text
-  text: "#4a3a2a"            # brown-800
+  surface-soft: "#f1f0ea"    # soft: hover, empty bars, done habits
+  border: "#e3e1d7"          # line
+  text: "#2f3129"            # ink
+  text-secondary: "#62655a"  # muted
+  menu: "#69744f"            # sage, with white text
+  menu-chosen: "#4b573a"     # sage-dark
+  highlight: "#e4e9dc"       # sage-soft: panels, notes, blocks in a calendar
+  accent: "#4f5d3c"          # olive: main button, chosen, progress
+  accent-pressed: "#3a462b"  # accent-strong
+  priority: { high: "#f8dedb", medium: "#faecc8", low: "#f1f0ea" }
   danger: "tailwind red-700" # errors, late items, deleting
-  progress: ["#f3ede3", "#e3cfb4", "#c8a57b", "#a0774c", "#6b4a2c"] # heat-0 to heat-4
+  progress: ["#f1f0ea", "#a9b596", "#839269", "#61714a", "#3f4c2e"] # heat-0 to heat-4
   chart-in: "#0f9384"
   chart-out: "#b5673a"
 typography:
-  display: "Iowan Old Style, Palatino, Georgia, serif" # greeting, card titles, big numbers
-  body: "Tailwind default sans"
+  all: "Avenir Next (part of macOS, has Cyrillic), Nunito Sans, Segoe UI, system sans"
+  display: "regular weight, slightly tight" # big numbers and page headings
 radius:
   card: 16px
-  control: 6px
+  control: 12px
   chip: full
 ---
 
 # Life Dashboard design
 
-The tokens live in `frontend/src/index.css` and the shared parts in `frontend/src/components/ui` and
-`components/charts`. Use those before making anything new.
+The model is a picture chosen by the owner on 2026-12-26: a sage and cream study planner. The tokens live in
+`frontend/src/index.css` and the shared parts in `frontend/src/components/ui` and `components/charts`. Use those
+before making anything new.
 
 ## Principles
 
-1. **Calm.** One accent colour, no gradients, no shadows except on dialogs and side panels. Space separates things.
+1. **Calm.** Green and cream only, no gradients, a barely visible shadow on cards. Space separates things.
 2. **One or two taps.** What is done every day sits on the home screen and needs no form.
-3. **One big number** per card at most, with a sentence that explains it.
+3. **One big number** per card at most, large but not bold, with a sentence that explains it.
 4. **Kind words.** Say what is left or possible, not what failed. Red is only for errors, late items and deleting.
 
 ## Parts
 
-- **Card:** white, 1px sand border, 16px corners, serif title, optional link on the right.
-- **Button:** brown for the main action, sand for the others, red for deleting. One brown button per group.
-- **Chip:** round; tabs and filters. Brown when chosen.
-- **Tap button:** round with a border, for adding a fixed amount (+250 ml, +1 bottle).
+- **Menu:** a sage panel with round corners and white text, always in view on a laptop. The chosen page is dark sage.
+- **Card:** white, 1px border, 16px corners. Olive line icon, title, optional link on the right, hairline below.
+- **Button:** olive for the main action, white with a border for the others, red for deleting. 12px corners. One olive
+  button per group.
+- **Chip:** fully round; tabs and filters. Olive when chosen.
+- **Tap button:** round, white, for adding a fixed amount (+250 ml, +1 bottle).
+- **Check:** a circle that fills with olive.
+- **List and table:** rows between hairlines, no boxes and no stripes; small grey headings.
+- **Week and month:** one white sheet with thin lines between the days, tasks as sage blocks, today in an olive circle.
+- **Badge:** pastel with dark text: rose for high priority, yellow for medium, grey for low.
+- **Highlighted panel:** light sage, for the one thing to look at first.
+- **Banner:** the picture from the vision board on top of the home screen; a drawn landscape until there is one.
 - **Drawer:** adding and editing opens from the right. Every deletion asks first in a dialog.
 - **Empty state:** one sentence and what to do next.
 
 ## Charts
 
-- Progress uses the brown scale, light to dark. Two series use `chart-in` and `chart-out` with a legend.
+- Progress uses the green scale, light to dark. Two series use `chart-in` and `chart-out` with a legend.
 - Text is never in a series colour. Every chart has a text alternative; bars have thin marks and rounded ends.
 - Colours chosen by the user (habits, categories) appear only as a dot, a tick or a small mark.
 
 ## Layout
 
-- Content is at most 1152px wide, two columns from 1024px, one below. Nothing scrolls sideways at 375px.
+- Content is at most 1152px wide. Home has three columns from 1280px, two from 1024px, one below. Nothing scrolls
+  sideways at 375px.
 - Amounts use tabular figures. Bulgarian texts are longer: let them wrap, and shorten only titles.
 - Visible focus outline, a label for every control, and no animation when reduced motion is asked for.
 
 ## Not used
 
-Dark mode, emoji as buttons, stock illustrations, brand fonts.
+Dark mode, emoji as buttons, stock photos, brand fonts.

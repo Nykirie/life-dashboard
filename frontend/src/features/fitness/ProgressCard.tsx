@@ -1,3 +1,4 @@
+import { TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LineChart } from '@/components/charts/LineChart'
@@ -23,7 +24,7 @@ export function ProgressCard({ progress }: { progress: ExerciseProgress[] }) {
     weighted.toSorted((a, b) => b.points.length - a.points.length)[0]
   if (!exercise) {
     return (
-      <Card title={t('fitness.progress')}>
+      <Card title={t('fitness.progress')} icon={TrendingUp}>
         <p className="text-sm">{t('fitness.noProgress')}</p>
       </Card>
     )
@@ -38,7 +39,7 @@ export function ProgressCard({ progress }: { progress: ExerciseProgress[] }) {
   })
 
   return (
-    <Card title={t('fitness.progress')}>
+    <Card title={t('fitness.progress')} icon={TrendingUp}>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Select

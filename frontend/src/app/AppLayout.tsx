@@ -3,14 +3,15 @@ import { LayoutDashboard, LogOut, Menu, Settings, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Sprig } from '@/components/ui/Sprig'
 import { authApi, meApi } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { QuickAdd } from './QuickAdd'
 import { navItemOf, visibleGroups } from './navigation'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 rounded-md px-3 py-2 text-sm ${
-    isActive ? 'bg-line font-semibold' : 'hover:bg-soft'
+  `flex items-center gap-3 rounded-xl px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-white ${
+    isActive ? 'bg-sage-dark font-medium' : 'hover:bg-sage-dark/50'
   }`
 
 function LanguageSwitcher() {
@@ -26,7 +27,7 @@ function LanguageSwitcher() {
     <div
       role="group"
       aria-label={t('layout.language')}
-      className="flex overflow-hidden rounded-md border border-line"
+      className="flex overflow-hidden rounded-xl border border-line"
     >
       {(['en', 'bg'] as const).map((locale) => (
         <button
@@ -92,12 +93,12 @@ export default function AppLayout() {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col gap-4 overflow-y-auto border-r border-line bg-wash p-4 transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 flex w-64 shrink-0 flex-col gap-4 overflow-y-auto bg-sage p-4 text-white transition-transform md:sticky md:inset-y-3 md:m-3 md:mr-0 md:h-[calc(100dvh-1.5rem)] md:translate-x-0 md:rounded-2xl ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between">
-          <span className="text-lg font-semibold">{t('app.name')}</span>
+          <span className="px-3 text-lg font-medium">{t('app.name')}</span>
           <button
             type="button"
             className="md:hidden"
@@ -113,7 +114,7 @@ export default function AppLayout() {
           </NavLink>
           {groups.map((group) => (
             <div key={group.id}>
-              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-white">
                 {t(`nav.groups.${group.id}`)}
               </p>
               {group.items.map((item) => (
@@ -129,14 +130,18 @@ export default function AppLayout() {
               ))}
             </div>
           ))}
-          <div className="mt-auto space-y-1">
+          <div className="mt-auto hidden px-3 pt-4 [@media(min-height:1000px)]:block">
+            <Sprig className="h-10" />
+            <p className="mt-3 text-sm">{t('layout.motto')}</p>
+          </div>
+          <div className="mt-auto space-y-1 [@media(min-height:1000px)]:mt-0">
             <NavLink to="/settings" className={linkClass} onClick={() => setOpen(false)}>
               <Settings size={18} aria-hidden /> {t('nav.settings')}
             </NavLink>
             <button
               type="button"
               onClick={() => logout.mutate()}
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-soft"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-sage-dark/50 focus-visible:outline-2 focus-visible:outline-white"
             >
               <LogOut size={18} aria-hidden /> {t('nav.logout')}
             </button>
@@ -144,7 +149,7 @@ export default function AppLayout() {
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex items-center justify-between gap-3 px-4 pt-4 md:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -154,7 +159,7 @@ export default function AppLayout() {
             >
               <Menu size={22} />
             </button>
-            <h1 className="min-w-0 truncate text-lg font-semibold sm:text-xl">{title}</h1>
+            <h1 className="min-w-0 truncate text-xl font-medium sm:text-2xl">{title}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {me?.enabledModules.includes('tasks') && <QuickAdd timeZone={me.timeZone} />}

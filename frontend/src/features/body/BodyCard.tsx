@@ -1,4 +1,4 @@
-import { Check, Dumbbell } from 'lucide-react'
+import { Check, Dumbbell, HeartPulse } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
@@ -18,7 +18,7 @@ export function BodyCard({ date, day, workedOut }: Props) {
   return (
     <Card
       title={t('body.today')}
-      tint="sky"
+      icon={HeartPulse}
       action={
         <Link to="/body" className="text-sm text-muted hover:underline">
           {t('body.open')}
