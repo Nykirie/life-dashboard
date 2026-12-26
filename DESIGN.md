@@ -45,7 +45,7 @@ before making anything new.
 ## Parts
 
 - **Menu:** the areas of life are in a floating sage pill at the top (the "island"). It shrinks to the current page while scrolling and grows under the pointer, the keyboard or a tap. The pages of the area are in a sage panel on the left as tall as the page, which scrolls away with it, a row on a phone; an area with one page has no panel. The chosen one is dark sage, text is white. A page that is marked in the panel shows no title of its own.
-- **Header:** a white card as wide as the page with the name of the app and the settings; the island lies on its middle.
+- **Header:** the name of the app, the island and the settings on one line, straight on the page without a card.
 - **Card:** white, 1px border, 16px corners. Olive line icon, title, optional link on the right, hairline below.
 - **Button:** olive for the main action, white with a border for the others, red for deleting. 12px corners. One olive
   button per group.
