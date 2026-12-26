@@ -84,40 +84,42 @@ export default function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       {/* In the middle of the header row (above it on a phone), in one place whether the page is scrolled or not. */}
-      <div className="pointer-events-none sticky top-2 z-30 mt-2 md:top-4 md:mt-4 flex h-14 items-start justify-center px-2">
+      <div className="pointer-events-none sticky top-2 z-30 mt-2 md:top-5 md:mt-5 flex h-14 items-start justify-center px-2">
         <Island groups={groups} currentId={currentId} title={title} />
       </div>
-      <header className="mx-auto w-full max-w-[110rem] flex h-16 md:-mt-15.5 items-center justify-between gap-3 px-4 md:px-6 xl:px-10">
-        {/* The island is wider in Bulgarian and leaves less room. */}
-        <span
-          className={`whitespace-nowrap font-logo text-2xl font-bold !leading-normal text-accent md:text-3xl ${i18n.language === 'bg' ? '' : 'xl:text-4xl'}`}
-        >
-          {t('app.name')}
-        </span>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <LanguageSwitcher />
-          <NavLink
-            to="/settings"
-            aria-label={t('nav.settings')}
-            title={t('nav.settings')}
-            className={({ isActive }) =>
-              `rounded-full p-2 focus-visible:outline-2 focus-visible:outline-accent ${isActive ? 'bg-sage-soft' : 'hover:bg-soft'}`
-            }
+      <header className="mx-auto w-full max-w-[110rem] px-4 md:-mt-15.5 md:px-6 xl:px-10">
+        <div className="flex h-16 items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 shadow-xs md:px-5">
+          {/* The island is wider in Bulgarian and leaves less room. */}
+          <span
+            className={`whitespace-nowrap font-logo text-2xl font-bold !leading-normal text-accent md:text-3xl ${i18n.language === 'bg' ? '' : 'xl:text-4xl'}`}
           >
-            <Settings size={18} aria-hidden />
-          </NavLink>
-          <button
-            type="button"
-            aria-label={t('nav.logout')}
-            title={t('nav.logout')}
-            onClick={() => logout.mutate()}
-            className="rounded-full p-2 hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <LogOut size={18} aria-hidden />
-          </button>
+            {t('app.name')}
+          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <LanguageSwitcher />
+            <NavLink
+              to="/settings"
+              aria-label={t('nav.settings')}
+              title={t('nav.settings')}
+              className={({ isActive }) =>
+                `rounded-full p-2 focus-visible:outline-2 focus-visible:outline-accent ${isActive ? 'bg-sage-soft' : 'hover:bg-soft'}`
+              }
+            >
+              <Settings size={18} aria-hidden />
+            </NavLink>
+            <button
+              type="button"
+              aria-label={t('nav.logout')}
+              title={t('nav.logout')}
+              onClick={() => logout.mutate()}
+              className="rounded-full p-2 hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <LogOut size={18} aria-hidden />
+            </button>
+          </div>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-5 px-4 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10 xl:px-10">
+      <div className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-5 px-4 pt-5 md:flex-row md:gap-8 md:px-6 xl:px-10">
         {menu && <AreaMenu group={menu} />}
         {/* A page marked with data-fill takes the height that is left on the screen. */}
         <main className="w-full min-w-0 flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
