@@ -81,6 +81,29 @@ describe('DashboardPage', () => {
     await waitFor(() => expect(get).toHaveBeenCalledTimes(2))
   })
 
+  it('puts the most important tasks first and the done ones last', async () => {
+    mockApi({
+      today: [
+        task({ id: '1', title: 'Done', priority: 'HIGH', status: 'DONE' }),
+        task({ id: '2', title: 'Plain' }),
+        task({ id: '3', title: 'Low', priority: 'LOW' }),
+        task({ id: '4', title: 'High', priority: 'HIGH' }),
+      ],
+    })
+    renderWithProviders(<DashboardPage />)
+
+    const list = await screen.findByRole('region', { name: 'Today' })
+    const names = within(list)
+      .getAllByRole('checkbox')
+      .map((x) => x.getAttribute('aria-label'))
+    expect(names.map((x) => x?.match(/High|Low|Plain|Done/)?.[0])).toEqual([
+      'High',
+      'Low',
+      'Plain',
+      'Done',
+    ])
+  })
+
   it('moves an overdue task to today', async () => {
     const late = task({ id: 'late', title: 'Pay bill', plannedDate: '2020-01-01' })
     mockApi({ overdue: [late] })

@@ -189,6 +189,8 @@
     "addTask": "Add a task for today…",
     "addTaskButton": "Add task",
     "openWeek": "Open week",
+    "more": "{{count}} more",
+    "moreTasks": "Open week to see more",
     "openHabits": "Open habit tracker",
     "myDay": "My day",
     "openBoard": "Open vision board"
@@ -496,6 +498,7 @@
     "allStepsDone": "Every step is done.",
     "noSteps": "No steps yet.",
     "open": "Open goals",
+    "openForMore": "Open goals to see more",
     "step": {
       "add": "Add step",
       "addTo": "Add step to “{{name}}”",

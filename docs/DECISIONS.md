@@ -70,3 +70,4 @@
 | 2026-12-27 | A rule added to a running challenge counts from that day | Otherwise a strict challenge would fail at once |
 | 2026-12-27 | The menu of an area scrolls away with the page | The owner did not want it to follow the scrolling |
 | 2026-12-27 | The small month calendar left the home screen, with `monthDots`; "How was the day?" stands under the tasks and the goals under the food | The owner found it of no use; the weekly planner shows the same days |
+| 2026-12-27 | Tasks and goals on the home screen hide what does not fit and say how many more there are; tasks go by priority | Asked for by the owner: the columns keep one height, and what is hidden is the least important |
