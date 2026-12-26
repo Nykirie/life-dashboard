@@ -15,7 +15,7 @@ export function IconButton({ icon: Icon, label, disabled, onClick }: IconButtonP
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="rounded p-1.5 hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-brown-600 disabled:opacity-30"
+      className="rounded p-1.5 hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-30"
     >
       <Icon size={16} aria-hidden />
     </button>

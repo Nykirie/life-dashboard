@@ -37,7 +37,7 @@ function MealsContent({ me }: { me: Me }) {
         {tab !== 'recipes' && (
           <div className="flex items-center gap-1">
             <IconButton icon={ChevronLeft} label={t('meals.previousWeek')} onClick={() => go(-1)} />
-            <span className="font-display" aria-live="polite">
+            <span className="font-semibold tracking-tight" aria-live="polite">
               {periodLabel('week', week, me.weekStart, locale)}
             </span>
             <IconButton icon={ChevronRight} label={t('meals.nextWeek')} onClick={() => go(1)} />

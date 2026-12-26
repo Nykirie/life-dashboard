@@ -49,10 +49,10 @@ function DashboardContent({ me }: { me: Me }) {
     <div className="mx-auto max-w-6xl space-y-5">
       <header className="flex items-center justify-between gap-4">
         <div>
-          <p className="font-display text-2xl md:text-3xl">
+          <p className="font-semibold tracking-tight text-2xl md:text-3xl">
             {t(greetingKey(hour), { name: me.displayName })}
           </p>
-          <p className="mt-1 text-brown-600">{formatDay(today, 'EEEE, d MMMM yyyy', locale)}</p>
+          <p className="mt-1 text-muted">{formatDay(today, 'EEEE, d MMMM yyyy', locale)}</p>
         </div>
         {score && score.total > 0 && (
           <ProgressRing {...score} label={t('dashboard.dayScore', { ...score })} />
@@ -64,8 +64,8 @@ function DashboardContent({ me }: { me: Me }) {
       <ErrorNote error={error} />
       {isPending && (
         <div className="grid gap-5 lg:grid-cols-2" aria-label={t('common.loading')} role="status">
-          <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />
-          <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />
+          <div className="h-64 animate-pulse rounded-xl bg-soft" />
+          <div className="h-64 animate-pulse rounded-xl bg-soft" />
         </div>
       )}
       {data && (
@@ -83,14 +83,29 @@ function DashboardContent({ me }: { me: Me }) {
                 <ThoughtCard date={today} thought={data.thought} />
               </div>
             )}
+            {has('mood') && (
+              <Card
+                title={t('mood.today')}
+                tint="rose"
+                className="order-3"
+                action={
+                  <Link to="/mood" className="text-sm text-muted hover:underline">
+                    {t('mood.openYear')}
+                  </Link>
+                }
+              >
+                <MoodPicker date={today} value={data.mood} />
+              </Card>
+            )}
           </div>
           <div className="contents lg:block lg:space-y-5">
             {has('habits') && (
               <Card
                 title={t('dashboard.habits')}
+                tint="mint"
                 className="order-2"
                 action={
-                  <Link to="/habits" className="text-sm text-brown-600 hover:underline">
+                  <Link to="/habits" className="text-sm text-muted hover:underline">
                     {t('dashboard.openHabits')}
                   </Link>
                 }
@@ -107,19 +122,6 @@ function DashboardContent({ me }: { me: Me }) {
               <div className="order-3">
                 <MoneyCard today={today} value={data.money} />
               </div>
-            )}
-            {has('mood') && (
-              <Card
-                title={t('mood.today')}
-                className="order-3"
-                action={
-                  <Link to="/mood" className="text-sm text-brown-600 hover:underline">
-                    {t('mood.openYear')}
-                  </Link>
-                }
-              >
-                <MoodPicker date={today} value={data.mood} />
-              </Card>
             )}
             {has('tasks') && (
               <div className="order-4">

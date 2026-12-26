@@ -20,7 +20,7 @@ export function Drawer({ title, onClose, children }: DrawerProps) {
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-brown-800/30" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-ink/30" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -36,7 +36,7 @@ export function Drawer({ title, onClose, children }: DrawerProps) {
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="rounded p-1 text-xl leading-none hover:bg-sand-100"
+            className="rounded p-1 text-xl leading-none hover:bg-soft"
           >
             ×
           </button>

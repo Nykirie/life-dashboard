@@ -122,7 +122,7 @@ export function TaskDrawer({ task, defaults, categories, onClose }: TaskDrawerPr
           {(p) => (
             <textarea
               rows={3}
-              className="w-full rounded-md border border-sand-200 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-brown-600"
+              className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-accent"
               {...p}
               {...register('notes')}
             />

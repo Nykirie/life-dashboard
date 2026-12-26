@@ -53,7 +53,7 @@ export function YearCard({ today, weekStart }: Props) {
             type="button"
             aria-label={t('habits.year.previous')}
             onClick={() => setBack(back + 1)}
-            className="rounded p-1.5 hover:bg-sand-100"
+            className="rounded p-1.5 hover:bg-soft"
           >
             <ChevronLeft size={18} aria-hidden />
           </button>
@@ -62,7 +62,7 @@ export function YearCard({ today, weekStart }: Props) {
             aria-label={t('habits.year.next')}
             disabled={back === 0}
             onClick={() => setBack(back - 1)}
-            className="rounded p-1.5 hover:bg-sand-100 disabled:opacity-30"
+            className="rounded p-1.5 hover:bg-soft disabled:opacity-30"
           >
             <ChevronRight size={18} aria-hidden />
           </button>
@@ -72,14 +72,14 @@ export function YearCard({ today, weekStart }: Props) {
       {error ? (
         <ErrorNote error={error} />
       ) : isPending ? (
-        <div className="h-40 animate-pulse rounded-xl bg-sand-100" />
+        <div className="h-40 animate-pulse rounded-xl bg-soft" />
       ) : (
         <>
           <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-2">
             {numbers?.map(({ key, value }) => (
               <div key={key} className="flex flex-col-reverse">
-                <dt className="text-xs text-brown-600">{t(`habits.year.${key}`)}</dt>
-                <dd className="font-display text-2xl">{value}</dd>
+                <dt className="text-xs text-muted">{t(`habits.year.${key}`)}</dt>
+                <dd className="font-semibold tracking-tight text-2xl">{value}</dd>
               </div>
             ))}
           </dl>

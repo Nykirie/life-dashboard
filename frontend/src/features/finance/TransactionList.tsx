@@ -57,7 +57,7 @@ export function TransactionList({ transactions, onEdit }: Props) {
       </div>
       <ErrorNote error={remove.error} />
       {shown.length === 0 && <p className="text-sm">{t('finance.nothing')}</p>}
-      <ul className="divide-y divide-sand-100 text-sm">
+      <ul className="divide-y divide-line text-sm">
         {shown.map((x) => (
           <li key={x.id} className="flex items-center gap-2 py-2">
             <span
@@ -67,7 +67,7 @@ export function TransactionList({ transactions, onEdit }: Props) {
             />
             <span className="min-w-0 flex-1 break-words">
               {titleOf(x)}
-              <span className="block text-xs text-brown-600">
+              <span className="block text-xs text-muted">
                 {formatDay(x.date, 'd MMM', locale)}
                 {x.name && x.categoryId && ` · ${nameOf(x.categoryId)}`}
                 {x.regular && ` · ${t('finance.regular')}`}

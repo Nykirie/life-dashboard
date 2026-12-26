@@ -31,7 +31,7 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
           : t('finance.noSpend.count', { count: quiet, total: days.length })}
       </p>
       <table className="w-full table-fixed text-center text-xs tabular-nums">
-        <thead className="text-brown-600">
+        <thead className="text-muted">
           <tr>
             {weeks[0].map((d) => (
               <th key={d} scope="col" className="pb-1 font-medium">
@@ -57,11 +57,11 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
                     <div
                       className={`rounded-lg py-1 ${
                         amount === 0
-                          ? 'bg-brown-600 text-white'
+                          ? 'bg-accent text-white'
                           : amount === undefined
-                            ? 'text-brown-600'
-                            : 'bg-sand-100'
-                      } ${d === today ? 'ring-1 ring-brown-800' : ''}`}
+                            ? 'text-muted'
+                            : 'bg-soft'
+                      } ${d === today ? 'ring-1 ring-ink' : ''}`}
                     >
                       {Number(d.slice(8))}
                       <span className="block text-[10px] leading-tight" aria-hidden>
@@ -80,7 +80,7 @@ export function SpendCalendar({ month, today, days, weekStart }: Props) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-brown-600">{t('finance.noSpend.hint')}</p>
+      <p className="mt-2 text-xs text-muted">{t('finance.noSpend.hint')}</p>
     </Card>
   )
 }

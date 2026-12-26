@@ -81,23 +81,25 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
             <section
               key={day.date}
               aria-label={name}
-              className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 text-sm ${
-                day.date === today ? 'border-brown-600' : 'border-sand-200'
+              className={`flex flex-col gap-3 rounded-xl border bg-white p-4 text-sm ${
+                day.date === today ? 'border-accent' : 'border-line'
               }`}
             >
-              <h3 className="font-display text-base first-letter:uppercase">{name}</h3>
+              <h3 className="font-semibold tracking-tight text-base first-letter:uppercase">
+                {name}
+              </h3>
               {MEAL_TYPES.map((type) => {
                 const meals = day.entries.filter((m) => m.mealType === type)
                 return (
                   meals.length > 0 && (
                     <div key={type}>
-                      <h4 className="text-xs text-brown-600">{t(`meals.types.${type}`)}</h4>
+                      <h4 className="text-xs text-muted">{t(`meals.types.${type}`)}</h4>
                       <ul>
                         {meals.map((meal) => (
                           <li key={meal.id} className="flex items-start gap-2 py-1">
                             <input
                               type="checkbox"
-                              className="mt-0.5 size-4 shrink-0 accent-brown-600"
+                              className="mt-0.5 size-4 shrink-0 accent-accent"
                               aria-label={t('meals.markEaten', { name: meal.name })}
                               checked={meal.eaten}
                               disabled={saveMeal.isPending}
@@ -112,7 +114,7 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
                               {meal.servings !== 1 && ` × ${number(meal.servings)}`}
                             </button>
                             {meal.total.calories !== null && (
-                              <span className="shrink-0 tabular-nums text-brown-600">
+                              <span className="shrink-0 tabular-nums text-muted">
                                 {number(meal.total.calories)}
                               </span>
                             )}
@@ -127,15 +129,15 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
                 type="button"
                 aria-label={t('meals.addOn', { day: name })}
                 onClick={() => setForm({ date: day.date })}
-                className="inline-flex items-center gap-1 self-start rounded text-brown-600 hover:underline focus-visible:outline-2 focus-visible:outline-brown-600"
+                className="inline-flex items-center gap-1 self-start rounded text-muted hover:underline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <Plus size={16} aria-hidden /> {t('meals.add')}
               </button>
               {day.entries.length > 0 && (
-                <dl className="mt-auto space-y-0.5 border-t border-sand-100 pt-2 text-xs tabular-nums">
+                <dl className="mt-auto space-y-0.5 border-t border-line pt-2 text-xs tabular-nums">
                   {(['planned', 'eaten'] as const).map((key) => (
                     <div key={key} className="flex justify-between gap-2">
-                      <dt className="text-brown-600">{t(`meals.sum.${key}`)}</dt>
+                      <dt className="text-muted">{t(`meals.sum.${key}`)}</dt>
                       <dd>
                         {goal === null
                           ? `${number(day[key].calories)} ${t('meals.kcal')}`

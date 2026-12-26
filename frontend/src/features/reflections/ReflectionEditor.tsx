@@ -34,7 +34,7 @@ export function ReflectionEditor({ month, initial }: { month: string; initial: R
         </Field>
       ))}
       <ErrorNote error={save.error} />
-      <div className="flex min-h-9 items-center gap-3 text-sm text-brown-600">
+      <div className="flex min-h-9 items-center gap-3 text-sm text-muted">
         <span role="status">
           {unsaved
             ? t('reflections.saving')

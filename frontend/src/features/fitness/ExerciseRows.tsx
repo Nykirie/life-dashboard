@@ -37,7 +37,7 @@ export function ExerciseRows({ rows, onChange, withWeight, knownNames }: Props) 
         ))}
       </datalist>
       {rows.map((row, i) => (
-        <div key={row.key} className="rounded-lg border border-sand-200 p-2">
+        <div key={row.key} className="rounded-lg border border-line p-2">
           <div className="flex items-center gap-1">
             <Input
               aria-label={t('fitness.exerciseName', { number: i + 1 })}
@@ -55,7 +55,7 @@ export function ExerciseRows({ rows, onChange, withWeight, knownNames }: Props) 
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {numbers.map(({ field, props }) => (
-              <label key={field} className="text-xs text-brown-600">
+              <label key={field} className="text-xs text-muted">
                 {t(`fitness.${field}`)}
                 <Input
                   type="number"

@@ -28,14 +28,14 @@ export function TaskRow({
   const done = task.status === 'DONE'
 
   return (
-    <div className="flex items-center gap-2 rounded-md border border-sand-200 bg-white px-2 py-1.5 text-sm">
+    <div className="flex items-center gap-2 rounded-md border border-line bg-white px-2 py-1.5 text-sm">
       {handle}
       <input
         type="checkbox"
         checked={done}
         onChange={() => onToggle(task)}
         aria-label={t('tasks.markDone', { title: task.title })}
-        className="size-4 shrink-0 accent-brown-600"
+        className="size-4 shrink-0 accent-accent"
       />
       {category && (
         <span
@@ -47,15 +47,13 @@ export function TaskRow({
       <button
         type="button"
         onClick={() => onOpen(task)}
-        className={`min-w-0 flex-1 truncate text-left hover:underline ${done ? 'text-brown-600 line-through' : ''}`}
+        className={`min-w-0 flex-1 truncate text-left hover:underline ${done ? 'text-muted line-through' : ''}`}
       >
-        {task.startTime && (
-          <span className="mr-1 text-brown-600">{task.startTime.slice(0, 5)}</span>
-        )}
+        {task.startTime && <span className="mr-1 text-muted">{task.startTime.slice(0, 5)}</span>}
         {task.title}
       </button>
       {!compact && task.status === 'IN_PROGRESS' && (
-        <span className="rounded bg-sand-100 px-1.5 text-xs">{t('tasks.status.IN_PROGRESS')}</span>
+        <span className="rounded bg-soft px-1.5 text-xs">{t('tasks.status.IN_PROGRESS')}</span>
       )}
       {!compact && task.priority === 'HIGH' && (
         <span className="rounded bg-red-100 px-1.5 text-xs text-red-800">

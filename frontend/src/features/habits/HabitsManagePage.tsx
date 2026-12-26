@@ -57,7 +57,7 @@ function ManageContent({ me }: { me: Me }) {
         <Link to={`/habits/${habit.id}`} className="block truncate hover:underline">
           {habitLabel(t, habit)}
         </Link>
-        <span className="text-xs text-brown-600">{frequencyLabel(t, habit)}</span>
+        <span className="text-xs text-muted">{frequencyLabel(t, habit)}</span>
       </div>
       <div className="flex shrink-0">{actions}</div>
     </li>
@@ -81,7 +81,7 @@ function ManageContent({ me }: { me: Me }) {
         <HabitStarterPrompt />
       ) : (
         <Card title={t('habits.active')}>
-          <ul className="divide-y divide-sand-100">
+          <ul className="divide-y divide-line">
             {active.map((habit, index) => {
               const name = habitLabel(t, habit)
               return row(
@@ -118,7 +118,7 @@ function ManageContent({ me }: { me: Me }) {
 
       {archived.length > 0 && (
         <Card title={t('habits.archived')}>
-          <ul className="divide-y divide-sand-100">
+          <ul className="divide-y divide-line">
             {archived.map((habit) => {
               const name = habitLabel(t, habit)
               return row(

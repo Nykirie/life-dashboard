@@ -44,7 +44,7 @@ export function ReviewEditor({ week, ahead, initial }: Props) {
       ))}
       {ahead && <FocusTasks lines={focusLines(value.focus)} week={ahead} />}
       <ErrorNote error={save.error} />
-      <div className="flex min-h-9 items-center gap-3 text-sm text-brown-600">
+      <div className="flex min-h-9 items-center gap-3 text-sm text-muted">
         <span role="status">
           {unsaved
             ? t('reflections.saving')
@@ -102,7 +102,7 @@ function FocusTasks({ lines, week }: { lines: string[]; week: string }) {
           {t('review.makeTasks', { count: missing.length })}
         </Button>
       ) : (
-        <p className="text-sm text-brown-600">{t('review.tasksMade')}</p>
+        <p className="text-sm text-muted">{t('review.tasksMade')}</p>
       )}
       <ErrorNote error={create.error} />
     </div>

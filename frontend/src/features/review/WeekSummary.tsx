@@ -30,8 +30,8 @@ export function WeekSummary({ summary, enabledModules }: Props) {
             .filter(({ module }) => enabledModules.includes(module))
             .map(({ key }) => (
               <div key={key} className="flex flex-col-reverse justify-end">
-                <dt className="text-xs text-brown-600">{t(`review.numbers.${key}`)}</dt>
-                <dd className="font-display text-2xl">
+                <dt className="text-xs text-muted">{t(`review.numbers.${key}`)}</dt>
+                <dd className="font-semibold tracking-tight text-2xl">
                   {key === 'spent' && summary.spent !== null
                     ? money(summary.spent)
                     : formatNumber(summary[key], i18n.language)}

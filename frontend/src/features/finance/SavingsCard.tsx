@@ -69,7 +69,7 @@ export function SavingsCard({ goal, today, onEdit, onDelete }: Props) {
         {progress.remaining === 0 ? (
           <p className="font-medium">{t(`finance.savings.reached.${kind}`)}</p>
         ) : (
-          <ul className="space-y-0.5 text-brown-600">
+          <ul className="space-y-0.5 text-muted">
             <li>{t('finance.savings.remaining', { amount: money(progress.remaining) })}</li>
             {progress.finish && (
               <li>
@@ -127,7 +127,7 @@ export function SavingsCard({ goal, today, onEdit, onDelete }: Props) {
             <summary className="cursor-pointer">
               {t('finance.savings.history', { count: goal.entries.length })}
             </summary>
-            <ul className="mt-1 divide-y divide-sand-100">
+            <ul className="mt-1 divide-y divide-line">
               {goal.entries.map((entry) => {
                 const day = formatDay(entry.date, 'd MMM yyyy', locale)
                 return (

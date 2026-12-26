@@ -19,9 +19,7 @@ interface Props {
 
 function Heading({ children }: { children: string }) {
   return (
-    <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-brown-600">
-      {children}
-    </h3>
+    <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{children}</h3>
   )
 }
 
@@ -64,7 +62,7 @@ export function DayView({
                 task,
                 <>
                   {task.horizon !== 'DAY' && (
-                    <span className="text-xs text-brown-600">
+                    <span className="text-xs text-muted">
                       {t(task.horizon === 'WEEK' ? 'tasks.lastWeek' : 'tasks.lastMonth')}
                     </span>
                   )}
@@ -84,7 +82,7 @@ export function DayView({
 
       <section aria-label={t('tasks.tabs.day')}>
         {dayTasks.length === 0 ? (
-          <div className="rounded-md border border-dashed border-sand-200 p-6 text-center">
+          <div className="rounded-md border border-dashed border-line p-6 text-center">
             <p className="mb-3 text-sm">{t('tasks.empty.day')}</p>
             <Button onClick={onCreate}>{t('tasks.newTask')}</Button>
           </div>
@@ -94,7 +92,7 @@ export function DayView({
       </section>
 
       {(weekTasks.length > 0 || monthTasks.length > 0) && (
-        <details className="rounded-md border border-sand-200 p-3">
+        <details className="rounded-md border border-line p-3">
           <summary className="cursor-pointer text-sm font-semibold">
             {t('tasks.thisWeek')} / {t('tasks.thisMonth')}
           </summary>

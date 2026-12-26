@@ -83,7 +83,7 @@ export function SavingsForm({ goal, onClose }: { goal?: SavingsGoal; onClose: ()
             )}
           </Field>
         </div>
-        <p className="text-xs text-brown-600">{t('finance.savings.hint')}</p>
+        <p className="text-xs text-muted">{t('finance.savings.hint')}</p>
         <ErrorNote error={save.error} />
         <FormActions busy={save.isPending} onCancel={onClose} />
       </form>

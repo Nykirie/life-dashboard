@@ -37,7 +37,7 @@ export default function ThoughtsPage() {
       {isPending ? (
         <p>{t('common.loading')}</p>
       ) : data?.content.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-sand-200 p-6 text-center text-sm">
+        <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
           {t(query ? 'thoughts.noResults' : 'thoughts.empty')}
         </p>
       ) : (
@@ -45,14 +45,14 @@ export default function ThoughtsPage() {
           {data?.content.map((thought) => {
             const label = formatDay(thought.date, 'd MMMM yyyy', locale)
             return (
-              <li key={thought.date} className="rounded-2xl border border-sand-200 bg-white p-4">
-                <div className="mb-1 flex items-center justify-between text-xs text-brown-600">
+              <li key={thought.date} className="rounded-xl border border-line bg-white p-4">
+                <div className="mb-1 flex items-center justify-between text-xs text-muted">
                   <time dateTime={thought.date}>{label}</time>
                   <button
                     type="button"
                     aria-label={t('thoughts.delete', { date: label })}
                     onClick={() => setDeleting(thought.date)}
-                    className="rounded p-1 hover:bg-sand-100"
+                    className="rounded p-1 hover:bg-soft"
                   >
                     <Trash2 size={15} aria-hidden />
                   </button>

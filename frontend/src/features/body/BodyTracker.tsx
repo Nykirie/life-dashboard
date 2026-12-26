@@ -19,7 +19,7 @@ const SLEEP_CHOICES = Array.from({ length: 29 }, (_, i) => i / 2)
 function Row({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
     <div className="flex gap-3">
-      <Icon size={20} className="mt-0.5 shrink-0 text-brown-600" aria-hidden />
+      <Icon size={20} className="mt-0.5 shrink-0 text-muted" aria-hidden />
       <div className="min-w-0 flex-1 space-y-2">{children}</div>
     </div>
   )
@@ -32,7 +32,7 @@ function Tap({ label, disabled, onClick, children }: TapProps) {
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="rounded-full border border-sand-200 px-3 py-1 text-sm tabular-nums hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-brown-600 disabled:opacity-40"
+      className="rounded-full border border-line bg-white px-3 py-1 text-sm tabular-nums hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40"
     >
       {children}
     </button>

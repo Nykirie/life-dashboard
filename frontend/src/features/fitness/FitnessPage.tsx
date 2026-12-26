@@ -84,12 +84,12 @@ function FitnessContent({ me }: { me: Me }) {
       {!ready && !plans.error && <p>{t('common.loading')}</p>}
       {ready && (
         <>
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-sand-200 bg-sand-100 p-4">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-soft p-4">
             <p className="min-w-48 flex-1">
               {suggested ? (
                 <>
-                  <span className="block text-sm text-brown-600">{t('fitness.next')}</span>
-                  <span className="font-display text-xl">{suggested.name}</span>
+                  <span className="block text-sm text-muted">{t('fitness.next')}</span>
+                  <span className="font-semibold tracking-tight text-xl">{suggested.name}</span>
                 </>
               ) : (
                 t('fitness.empty')
@@ -117,7 +117,7 @@ function FitnessContent({ me }: { me: Me }) {
               }
             >
               {plans.data.length === 0 && <p className="text-sm">{t('fitness.noPlans')}</p>}
-              <ul className="divide-y divide-sand-100">
+              <ul className="divide-y divide-line">
                 {plans.data.map((plan) => (
                   <li key={plan.id} className="flex items-start gap-1 py-2">
                     <details className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ function FitnessContent({ me }: { me: Me }) {
                         {plan.exercises.map((e, i) => (
                           <li key={i} className="flex justify-between gap-3">
                             <span className="min-w-0 break-words">{e.name}</span>
-                            <span className="shrink-0 tabular-nums text-brown-600">
+                            <span className="shrink-0 tabular-nums text-muted">
                               {e.sets} × {e.reps}
                             </span>
                           </li>
@@ -157,7 +157,7 @@ function FitnessContent({ me }: { me: Me }) {
               <ProgressCard progress={progress.data} />
               <Card title={t('fitness.history')}>
                 {workouts.data.length === 0 && <p className="text-sm">{t('fitness.noWorkouts')}</p>}
-                <ul className="divide-y divide-sand-100">
+                <ul className="divide-y divide-line">
                   {workouts.data.map((workout) => {
                     const { id, ...initial } = workout
                     const day = formatDay(workout.date, 'd MMM', locale)
@@ -167,7 +167,7 @@ function FitnessContent({ me }: { me: Me }) {
                         <details className="min-w-0 flex-1">
                           <summary className="cursor-pointer break-words">
                             {workout.title}{' '}
-                            <span className="text-sm text-brown-600">
+                            <span className="text-sm text-muted">
                               {day}
                               {workout.durationMinutes !== null &&
                                 ` · ${t('body.minutes', { count: workout.durationMinutes })}`}
@@ -177,7 +177,7 @@ function FitnessContent({ me }: { me: Me }) {
                             {workout.exercises.map((e, i) => (
                               <li key={i} className="flex justify-between gap-3">
                                 <span className="min-w-0 break-words">{e.name}</span>
-                                <span className="shrink-0 tabular-nums text-brown-600">
+                                <span className="shrink-0 tabular-nums text-muted">
                                   {setsText(e)}
                                 </span>
                               </li>

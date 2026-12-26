@@ -35,7 +35,7 @@ function ReviewContent({ me }: { me: Me }) {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex items-center gap-2">
         <IconButton icon={ChevronLeft} label={t('meals.previousWeek')} onClick={() => go(-1)} />
-        <h2 className="font-display text-2xl" aria-live="polite">
+        <h2 className="font-semibold tracking-tight text-2xl" aria-live="polite">
           {periodLabel('week', week, me.weekStart, locale)}
         </h2>
         <IconButton
@@ -46,7 +46,7 @@ function ReviewContent({ me }: { me: Me }) {
         />
       </div>
       <ErrorNote error={error} />
-      {isPending && <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />}
+      {isPending && <div className="h-64 animate-pulse rounded-xl bg-soft" />}
       {data && (
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <div className="space-y-5">

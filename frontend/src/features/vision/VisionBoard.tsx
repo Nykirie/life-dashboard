@@ -5,7 +5,7 @@ import { IMAGE_TYPES, fileUrl } from '@/features/files/api'
 import { useVision, useVisionMutations } from './hooks'
 
 const action =
-  'inline-flex cursor-pointer items-center gap-2 rounded-md border border-sand-200 bg-white/90 px-3 py-1.5 text-sm hover:bg-sand-100 has-focus-visible:outline-2 focus-visible:outline-2 outline-brown-600'
+  'inline-flex cursor-pointer items-center gap-2 rounded-md border border-line bg-white/90 px-3 py-1.5 text-sm hover:bg-soft has-focus-visible:outline-2 focus-visible:outline-2 outline-accent'
 
 /** The big picture above the goals (SPEC 3.6). */
 export function VisionBoard() {
@@ -36,7 +36,7 @@ export function VisionBoard() {
   return (
     <section aria-label={t('vision.board')} className="space-y-2">
       {image ? (
-        <div className="relative overflow-hidden rounded-2xl border border-sand-200 bg-white">
+        <div className="relative overflow-hidden rounded-xl border border-line bg-white">
           <img
             src={fileUrl(image)}
             alt={t('vision.board')}
@@ -56,7 +56,7 @@ export function VisionBoard() {
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-dashed border-sand-200 p-6 text-sm">
+        <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl border border-dashed border-line p-6 text-sm">
           <span>{t('vision.boardHint')}</span>
           {picker}
         </div>

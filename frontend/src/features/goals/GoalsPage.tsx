@@ -43,7 +43,7 @@ function GoalsContent({ me }: { me: Me }) {
       {me.enabledModules.includes('vision') && <VisionBoard />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-display text-lg">
+        <p className="font-semibold tracking-tight text-lg">
           {goals.length > 0 && t('goals.progress', { done, total: goals.length })}
         </p>
         <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>
@@ -77,7 +77,7 @@ function GoalsContent({ me }: { me: Me }) {
         <p>{t('common.loading')}</p>
       ) : visible.length === 0 ? (
         !error && (
-          <p className="rounded-xl border border-dashed border-sand-200 p-6 text-center text-sm">
+          <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
             {t(goals.length === 0 ? 'goals.empty' : 'goals.noMatch')}
           </p>
         )

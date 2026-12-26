@@ -25,7 +25,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
     <div className="mx-auto max-w-6xl space-y-5">
       <Link
         to="/reflections"
-        className="inline-flex items-center gap-1 text-sm text-brown-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm text-muted hover:underline"
       >
         <ArrowLeft size={16} aria-hidden /> {t('reflections.all')}
       </Link>
@@ -36,7 +36,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
           disabled={!isMonth(shiftMonth(month, -1), current)}
           onClick={() => go(-1)}
         />
-        <h2 className="font-display text-2xl first-letter:uppercase">
+        <h2 className="font-semibold tracking-tight text-2xl first-letter:uppercase">
           {formatDay(`${month}-01`, 'LLLL yyyy', locale)}
         </h2>
         <IconButton
@@ -47,7 +47,7 @@ function MonthContent({ me, month, current }: { me: Me; month: string; current: 
         />
       </div>
       <ErrorNote error={error} />
-      {isPending && <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />}
+      {isPending && <div className="h-64 animate-pulse rounded-xl bg-soft" />}
       {data && (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Card title={t('reflections.yourWords')}>

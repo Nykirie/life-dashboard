@@ -25,7 +25,7 @@ export function GoalCard({ goal, today, busy, onSetCompleted, onEdit, onDelete }
   const late = !completedAt && targetDate !== null && targetDate < today
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white">
+    <li className="flex flex-col overflow-hidden rounded-xl border border-line bg-white">
       {goal.imageFileId && (
         <img
           src={fileUrl(goal.imageFileId)}
@@ -35,21 +35,21 @@ export function GoalCard({ goal, today, busy, onSetCompleted, onEdit, onDelete }
         />
       )}
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="break-words font-display text-lg leading-snug">{title}</h3>
+        <h3 className="break-words font-semibold tracking-tight text-lg leading-snug">{title}</h3>
         {goal.description && (
           <p className="whitespace-pre-wrap break-words text-sm">{goal.description}</p>
         )}
         {goal.tags.length > 0 && (
           <ul className="flex flex-wrap gap-1.5">
             {goal.tags.map((tag) => (
-              <li key={tag} className="rounded-full bg-sand-100 px-2.5 py-0.5 text-xs">
+              <li key={tag} className="rounded-full bg-soft px-2.5 py-0.5 text-xs">
                 {tagLabel(t, tag)}
               </li>
             ))}
           </ul>
         )}
         {(completedAt || targetDate) && (
-          <p className="flex items-center gap-1.5 text-xs text-brown-600">
+          <p className="flex items-center gap-1.5 text-xs text-muted">
             {completedAt ? <Check size={14} aria-hidden /> : <CalendarDays size={14} aria-hidden />}
             {completedAt
               ? t('goals.completedOn', { date: day(completedAt) })

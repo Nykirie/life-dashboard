@@ -45,10 +45,10 @@ function DetailContent({ me, id }: { me: Me; id: string }) {
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl">
+          <h2 className="font-semibold tracking-tight text-2xl">
             <span aria-hidden>{habit.icon}</span> {habitLabel(t, habit)}
           </h2>
-          <p className="text-sm text-brown-600">
+          <p className="text-sm text-muted">
             {frequencyLabel(t, habit)}
             {habit.archivedAt && ` · ${t('habits.archived')}`}
           </p>
@@ -86,10 +86,10 @@ function DetailContent({ me, id }: { me: Me; id: string }) {
         {numbers.map((n) => (
           <div
             key={n.label}
-            className="flex flex-col-reverse rounded-2xl border border-sand-200 bg-white p-4"
+            className="flex flex-col-reverse rounded-xl border border-line bg-white p-4"
           >
-            <dt className="text-xs text-brown-600">{n.label}</dt>
-            <dd className="font-display text-2xl">{n.value}</dd>
+            <dt className="text-xs text-muted">{n.label}</dt>
+            <dd className="font-semibold tracking-tight text-2xl">{n.value}</dd>
           </div>
         ))}
       </dl>

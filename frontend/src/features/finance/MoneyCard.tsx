@@ -20,8 +20,9 @@ export function MoneyCard({ today, value }: { today: string; value: MoneyToday }
   return (
     <Card
       title={t('finance.today')}
+      tint="yellow"
       action={
-        <Link to="/finance" className="text-sm text-brown-600 hover:underline">
+        <Link to="/finance" className="text-sm text-muted hover:underline">
           {t('finance.open')}
         </Link>
       }
@@ -31,16 +32,16 @@ export function MoneyCard({ today, value }: { today: string; value: MoneyToday }
         <QuickExpense today={today} />
         {value.dueBills.length > 0 && (
           <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-brown-600">
+            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
               {t('finance.dueSoon')}
             </h3>
-            <ul className="divide-y divide-sand-100 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {value.dueBills.map((bill) => (
                 <li key={bill.id} className="flex items-center gap-2 py-1.5">
                   <span className="min-w-0 flex-1 break-words">
                     {bill.name}
                     <span
-                      className={`block text-xs ${bill.dueDate < today ? 'text-red-700' : 'text-brown-600'}`}
+                      className={`block text-xs ${bill.dueDate < today ? 'text-red-700' : 'text-muted'}`}
                     >
                       {t(bill.dueDate < today ? 'finance.lateSince' : 'finance.dueOn', {
                         date: formatDay(bill.dueDate, 'd MMM', locale),

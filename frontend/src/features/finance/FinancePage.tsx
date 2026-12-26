@@ -54,7 +54,10 @@ function FinanceContent({ me }: { me: Me }) {
               label={t(byYear ? 'finance.previousYear' : 'finance.previousMonth')}
               onClick={() => setParams({ tab, month: shifted(-1) })}
             />
-            <span className="font-display first-letter:uppercase" aria-live="polite">
+            <span
+              className="font-semibold tracking-tight first-letter:uppercase"
+              aria-live="polite"
+            >
               {byYear ? month.slice(0, 4) : formatDay(first, 'LLLL yyyy', locale)}
             </span>
             <IconButton
@@ -71,7 +74,7 @@ function FinanceContent({ me }: { me: Me }) {
       {tab === 'savings' && <SavingsTab today={today} />}
       {tab === 'year' && <YearTab year={Number(month.slice(0, 4))} />}
       <p className="text-sm">
-        <Link to="/settings" className="text-brown-600 hover:underline">
+        <Link to="/settings" className="text-muted hover:underline">
           {t('finance.manageCategories')}
         </Link>
       </p>

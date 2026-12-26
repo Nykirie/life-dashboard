@@ -34,8 +34,8 @@ export function MonthSummary({ summary, enabledModules }: Props) {
         <dl className="grid grid-cols-2 gap-4">
           {numbers.map(({ key, value }) => (
             <div key={key} className="flex flex-col-reverse">
-              <dt className="text-xs text-brown-600">{t(`reflections.${key}`)}</dt>
-              <dd className="font-display text-2xl">{value}</dd>
+              <dt className="text-xs text-muted">{t(`reflections.${key}`)}</dt>
+              <dd className="font-semibold tracking-tight text-2xl">{value}</dd>
             </div>
           ))}
         </dl>
@@ -43,7 +43,7 @@ export function MonthSummary({ summary, enabledModules }: Props) {
           <ul className="space-y-1 text-sm">
             {summary.goalsCompleted.map((goal) => (
               <li key={goal.id} className="flex gap-2">
-                <Check size={16} className="mt-0.5 shrink-0 text-brown-600" aria-hidden />
+                <Check size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden />
                 <span className="min-w-0 break-words">{goal.title}</span>
               </li>
             ))}

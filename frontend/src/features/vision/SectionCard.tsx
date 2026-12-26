@@ -34,15 +34,15 @@ function ItemRow({ item, actions }: { item: VisionItem; actions: SectionActions 
   const { text, done } = item
   const { onMakeTask, onMakeHabit } = actions
   return (
-    <li className="flex items-start gap-2 rounded-md px-1 text-sm hover:bg-sand-50">
+    <li className="flex items-start gap-2 rounded-md px-1 text-sm hover:bg-wash">
       <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 py-1.5">
         <input
           type="checkbox"
           checked={done}
           onChange={() => actions.onToggleItem(item)}
-          className="mt-0.5 size-4 shrink-0 accent-brown-600"
+          className="mt-0.5 size-4 shrink-0 accent-accent"
         />
-        <span className={`break-words ${done ? 'text-brown-600 line-through' : ''}`}>{text}</span>
+        <span className={`break-words ${done ? 'text-muted line-through' : ''}`}>{text}</span>
       </label>
       <span className="flex shrink-0">
         {onMakeTask && (
@@ -88,7 +88,7 @@ export function SectionCard({
   return (
     <section
       aria-label={name}
-      className="overflow-hidden rounded-2xl border border-sand-200 bg-white md:flex"
+      className="overflow-hidden rounded-xl border border-line bg-white md:flex"
     >
       {imageFileId && (
         // The text sets the height of the card; the image fills it.
@@ -103,10 +103,10 @@ export function SectionCard({
       )}
       <div className="min-w-0 flex-1 p-4 md:p-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="min-w-0 break-words font-display text-xl">{name}</h2>
+          <h2 className="min-w-0 break-words font-semibold tracking-tight text-xl">{name}</h2>
           <span className="flex items-center">
             {items.length > 0 && (
-              <span className="mr-2 text-sm tabular-nums text-brown-600">
+              <span className="mr-2 text-sm tabular-nums text-muted">
                 {done}/{items.length}
               </span>
             )}
@@ -146,14 +146,14 @@ export function SectionCard({
             )
             if (group === null) return <div key="ungrouped">{list}</div>
             return (
-              <details key={group} open className="rounded-lg bg-sand-50 px-3 py-2">
+              <details key={group} open className="rounded-lg bg-wash px-3 py-2">
                 <summary className="cursor-pointer text-sm font-medium">{group}</summary>
                 {list}
                 <button
                   type="button"
                   aria-label={t('vision.addToGroup', { group })}
                   onClick={() => actions.onAddItem(group)}
-                  className="mt-1 inline-flex items-center gap-1 rounded px-1 text-sm text-brown-600 hover:underline"
+                  className="mt-1 inline-flex items-center gap-1 rounded px-1 text-sm text-muted hover:underline"
                 >
                   <Plus size={14} aria-hidden /> {t('vision.addItem')}
                 </button>
@@ -165,7 +165,7 @@ export function SectionCard({
           type="button"
           aria-label={t('vision.addToSection', { name })}
           onClick={() => actions.onAddItem(null)}
-          className="mt-2 inline-flex items-center gap-1 rounded px-1 text-sm text-brown-600 hover:underline"
+          className="mt-2 inline-flex items-center gap-1 rounded px-1 text-sm text-muted hover:underline"
         >
           <Plus size={14} aria-hidden /> {t('vision.addItem')}
         </button>

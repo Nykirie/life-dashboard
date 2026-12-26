@@ -50,7 +50,7 @@ function YearOfScale({ scale, year, entries, focusDate, weekStart }: YearProps) 
       title={t(`mood.${scale}.name`)}
       action={
         rated > 0 && (
-          <span className="text-sm text-brown-600">{t('mood.average', { value: mean })}</span>
+          <span className="text-sm text-muted">{t('mood.average', { value: mean })}</span>
         )
       }
     >
@@ -111,7 +111,7 @@ function MoodContent({ me }: { me: Me }) {
           disabled={year <= 2000}
           onClick={() => goToYear(year - 1)}
         />
-        <h2 className="font-display text-xl">{year}</h2>
+        <h2 className="font-semibold tracking-tight text-xl">{year}</h2>
         <IconButton
           icon={ChevronRight}
           label={t('habits.year.next')}
@@ -120,7 +120,7 @@ function MoodContent({ me }: { me: Me }) {
         />
       </div>
       <ErrorNote error={error} />
-      {isPending && <div className="h-40 animate-pulse rounded-2xl bg-sand-100" />}
+      {isPending && <div className="h-40 animate-pulse rounded-xl bg-soft" />}
       {data &&
         SCALES.map((scale) => (
           <YearOfScale

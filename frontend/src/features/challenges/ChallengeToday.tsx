@@ -11,14 +11,15 @@ export function ChallengeToday({ challenge, today }: { challenge: Challenge; tod
   return (
     <Card
       title={challenge.name}
+      tint="peach"
       action={
-        <Link to="/challenges" className="shrink-0 text-sm text-brown-600 hover:underline">
+        <Link to="/challenges" className="shrink-0 text-sm text-muted hover:underline">
           {t('challenges.day', { day: challenge.dayNumber, total: challenge.durationDays })}
         </Link>
       }
     >
       {dayToSave(challenge, today) && (
-        <p className="mb-3 rounded-md bg-sand-100 p-3 text-sm">
+        <p className="mb-3 rounded-md bg-soft p-3 text-sm">
           <Link to="/challenges" className="underline">
             {t('challenges.saveYesterday')}
           </Link>

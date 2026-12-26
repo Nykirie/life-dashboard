@@ -10,7 +10,7 @@ import { navItemOf, visibleGroups } from './navigation'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-md px-3 py-2 text-sm ${
-    isActive ? 'bg-sand-200 font-semibold' : 'hover:bg-sand-100'
+    isActive ? 'bg-line font-semibold' : 'hover:bg-soft'
   }`
 
 function LanguageSwitcher() {
@@ -26,7 +26,7 @@ function LanguageSwitcher() {
     <div
       role="group"
       aria-label={t('layout.language')}
-      className="flex overflow-hidden rounded-md border border-sand-200"
+      className="flex overflow-hidden rounded-md border border-line"
     >
       {(['en', 'bg'] as const).map((locale) => (
         <button
@@ -37,7 +37,7 @@ function LanguageSwitcher() {
             void i18n.changeLanguage(locale)
             change.mutate(locale)
           }}
-          className={`px-3 py-1 text-sm uppercase ${current === locale ? 'bg-brown-600 text-white' : 'bg-white'}`}
+          className={`px-3 py-1 text-sm uppercase ${current === locale ? 'bg-accent text-white' : 'bg-white'}`}
         >
           {locale}
         </button>
@@ -92,7 +92,7 @@ export default function AppLayout() {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col gap-4 overflow-y-auto border-r border-sand-200 bg-sand-50 p-4 transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col gap-4 overflow-y-auto border-r border-line bg-wash p-4 transition-transform md:static md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -113,7 +113,7 @@ export default function AppLayout() {
           </NavLink>
           {groups.map((group) => (
             <div key={group.id}>
-              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-brown-600">
+              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">
                 {t(`nav.groups.${group.id}`)}
               </p>
               {group.items.map((item) => (
@@ -136,7 +136,7 @@ export default function AppLayout() {
             <button
               type="button"
               onClick={() => logout.mutate()}
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-sand-100"
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-soft"
             >
               <LogOut size={18} aria-hidden /> {t('nav.logout')}
             </button>
@@ -144,7 +144,7 @@ export default function AppLayout() {
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-sand-200 px-4 py-3">
+        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"

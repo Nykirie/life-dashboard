@@ -52,11 +52,14 @@ function HabitsContent({ me }: { me: Me }) {
             type="button"
             aria-label={t('habits.previousMonth')}
             onClick={() => go(-1)}
-            className="rounded p-1.5 hover:bg-sand-100"
+            className="rounded p-1.5 hover:bg-soft"
           >
             <ChevronLeft size={18} aria-hidden />
           </button>
-          <span className="min-w-36 text-center font-display text-lg" aria-live="polite">
+          <span
+            className="min-w-36 text-center font-semibold tracking-tight text-lg"
+            aria-live="polite"
+          >
             {formatDay(firstDay, 'LLLL yyyy', locale)}
           </span>
           <button
@@ -64,14 +67,14 @@ function HabitsContent({ me }: { me: Me }) {
             aria-label={t('habits.nextMonth')}
             disabled={month === current}
             onClick={() => go(1)}
-            className="rounded p-1.5 hover:bg-sand-100 disabled:opacity-30"
+            className="rounded p-1.5 hover:bg-soft disabled:opacity-30"
           >
             <ChevronRight size={18} aria-hidden />
           </button>
         </div>
         <Link
           to="/habits/manage"
-          className="inline-flex items-center gap-2 rounded-md border border-sand-200 bg-white px-3 py-2 text-sm hover:bg-sand-100"
+          className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-3 py-2 text-sm hover:bg-soft"
         >
           <SlidersHorizontal size={16} aria-hidden /> {t('habits.manage')}
         </Link>
@@ -110,7 +113,7 @@ function HabitsContent({ me }: { me: Me }) {
           ) : (
             <>
               <MonthGrid rows={data.habits} days={days} today={today} />
-              <p className="mt-3 text-xs text-brown-600">{t('habits.forgiven')}</p>
+              <p className="mt-3 text-xs text-muted">{t('habits.forgiven')}</p>
             </>
           )
         ) : (
@@ -124,7 +127,7 @@ function HabitsContent({ me }: { me: Me }) {
         <Card title={t('habits.weeklySummary')}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-xs text-brown-600">
+              <thead className="text-xs text-muted">
                 <tr>
                   <th scope="col" className="pb-1 text-left font-medium">
                     {t('habits.habit')}
@@ -142,7 +145,7 @@ function HabitsContent({ me }: { me: Me }) {
               </thead>
               <tbody>
                 {data.habits.map(({ habit }) => (
-                  <tr key={habit.id} className="border-t border-sand-100">
+                  <tr key={habit.id} className="border-t border-line">
                     <th scope="row" className="py-1.5 pr-2 text-left font-normal">
                       {habitLabel(t, habit)}
                     </th>

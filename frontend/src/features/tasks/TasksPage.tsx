@@ -106,11 +106,7 @@ function TasksContent({ me }: { me: Me }) {
         </Button>
       </div>
 
-      <div
-        role="tablist"
-        aria-label={t('tasks.title')}
-        className="flex gap-1 border-b border-sand-200"
-      >
+      <div role="tablist" aria-label={t('tasks.title')} className="flex gap-1 border-b border-line">
         {VIEWS.map((v) => (
           <button
             key={v}
@@ -118,7 +114,7 @@ function TasksContent({ me }: { me: Me }) {
             type="button"
             aria-selected={v === view}
             onClick={() => go(v)}
-            className={`-mb-px border-b-2 px-3 py-1.5 text-sm font-medium ${v === view ? 'border-brown-600 text-brown-800' : 'border-transparent text-brown-600 hover:text-brown-800'}`}
+            className={`-mb-px border-b-2 px-3 py-1.5 text-sm font-medium ${v === view ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}
           >
             {t(`tasks.tabs.${v}`)}
           </button>
@@ -132,7 +128,7 @@ function TasksContent({ me }: { me: Me }) {
               type="button"
               aria-label={t('tasks.previous')}
               onClick={() => go(view, shiftDate(view, date, -1))}
-              className="rounded p-1.5 hover:bg-sand-100"
+              className="rounded p-1.5 hover:bg-soft"
             >
               <ChevronLeft size={18} aria-hidden />
             </button>
@@ -143,7 +139,7 @@ function TasksContent({ me }: { me: Me }) {
               type="button"
               aria-label={t('tasks.next')}
               onClick={() => go(view, shiftDate(view, date, 1))}
-              className="rounded p-1.5 hover:bg-sand-100"
+              className="rounded p-1.5 hover:bg-soft"
             >
               <ChevronRight size={18} aria-hidden />
             </button>
@@ -154,11 +150,11 @@ function TasksContent({ me }: { me: Me }) {
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <details className="relative">
-            <summary className="cursor-pointer rounded-md border border-sand-200 bg-white px-3 py-2 text-sm">
+            <summary className="cursor-pointer rounded-md border border-line bg-white px-3 py-2 text-sm">
               {t('tasks.filters.categories')}
               {categoryFilter.length > 0 && ` (${categoryFilter.length})`}
             </summary>
-            <div className="absolute right-0 z-10 mt-1 w-56 space-y-1 rounded-md border border-sand-200 bg-white p-2 shadow">
+            <div className="absolute right-0 z-10 mt-1 w-56 space-y-1 rounded-md border border-line bg-white p-2 shadow">
               {(categories ?? []).map((c) => (
                 <label key={c.id} className="flex items-center gap-2 text-sm">
                   <input
@@ -171,7 +167,7 @@ function TasksContent({ me }: { me: Me }) {
                           : categoryFilter.filter((id) => id !== c.id),
                       )
                     }
-                    className="accent-brown-600"
+                    className="accent-accent"
                   />
                   <span className="size-2.5 rounded-full" style={{ backgroundColor: c.color }} />
                   {categoryLabel(t, c)}

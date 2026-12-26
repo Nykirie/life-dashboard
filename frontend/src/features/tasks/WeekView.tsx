@@ -52,7 +52,7 @@ function DraggableRow({
           <button
             type="button"
             aria-label={t('tasks.drag', { title: task.title })}
-            className="cursor-grab touch-none text-brown-600"
+            className="cursor-grab touch-none text-muted"
             {...attributes}
             {...listeners}
           >
@@ -75,7 +75,7 @@ function DropZone({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id })
   return (
-    <div ref={setNodeRef} className={`${className} ${isOver ? 'ring-2 ring-brown-600' : ''}`}>
+    <div ref={setNodeRef} className={`${className} ${isOver ? 'ring-2 ring-accent' : ''}`}>
       {children}
     </div>
   )
@@ -122,16 +122,16 @@ export function WeekView({
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <DropZone id={WEEK_STRIP} className="mb-4 rounded-md border border-sand-200 bg-sand-100 p-3">
+      <DropZone id={WEEK_STRIP} className="mb-4 rounded-md border border-line bg-soft p-3">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-brown-600">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
             {t('tasks.thisWeek')}
           </h3>
           <button
             type="button"
             onClick={onCreateWeek}
             aria-label={t('tasks.addForWeek')}
-            className="rounded p-1 hover:bg-sand-200"
+            className="rounded p-1 hover:bg-line"
           >
             <Plus size={16} aria-hidden />
           </button>
@@ -144,7 +144,7 @@ export function WeekView({
           <DropZone
             key={date}
             id={dayId(date)}
-            className={`min-h-24 rounded-md border bg-sand-50 p-2 ${date === today ? 'border-brown-600' : 'border-sand-200'}`}
+            className={`min-h-24 rounded-md border bg-wash p-2 ${date === today ? 'border-accent' : 'border-line'}`}
           >
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-sm font-semibold">{formatDay(date, 'EEE d', locale)}</h3>
@@ -152,7 +152,7 @@ export function WeekView({
                 type="button"
                 onClick={() => onCreate(date)}
                 aria-label={t('tasks.addForDay', { date: formatDay(date, 'd MMMM', locale) })}
-                className="rounded p-1 hover:bg-sand-200"
+                className="rounded p-1 hover:bg-line"
               >
                 <Plus size={14} aria-hidden />
               </button>

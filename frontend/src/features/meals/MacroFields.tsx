@@ -16,7 +16,7 @@ export function MacroFields({ legend, value, onChange }: Props) {
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {MACROS.map((key) => (
-          <label key={key} className="text-xs text-brown-600">
+          <label key={key} className="text-xs text-muted">
             {t(`meals.macros.${key}`)}
             <Input
               type="number"

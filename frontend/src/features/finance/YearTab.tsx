@@ -36,7 +36,7 @@ export function YearTab({ year }: { year: number }) {
           />
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm tabular-nums">
-              <thead className="text-xs text-brown-600">
+              <thead className="text-xs text-muted">
                 <tr>
                   <th scope="col" className="py-1 text-left font-medium">
                     {t('finance.month')}
@@ -50,7 +50,7 @@ export function YearTab({ year }: { year: number }) {
               </thead>
               <tbody>
                 {used.map((m) => (
-                  <tr key={m.month} className="border-t border-sand-100">
+                  <tr key={m.month} className="border-t border-line">
                     <th scope="row" className="py-1.5 text-left font-normal first-letter:uppercase">
                       {formatDay(`${m.month}-01`, 'LLLL', locale)}
                     </th>
@@ -61,7 +61,7 @@ export function YearTab({ year }: { year: number }) {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t border-sand-200 font-semibold">
+                <tr className="border-t border-line font-semibold">
                   <th scope="row" className="py-1.5 text-left">
                     {t('finance.total')}
                   </th>

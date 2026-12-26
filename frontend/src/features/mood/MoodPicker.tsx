@@ -37,7 +37,7 @@ export function MoodPicker({ date, value }: { date: string; value: Ratings | nul
           <div key={scale} role="group" aria-label={t(`mood.${scale}.name`)}>
             <div className="mb-1.5 flex justify-between text-sm">
               <span className="font-medium">{t(`mood.${scale}.name`)}</span>
-              <span className="text-brown-600">
+              <span className="text-muted">
                 {chosen ? t(`mood.${scale}.${chosen}`) : t('mood.notRated')}
               </span>
             </div>
@@ -61,10 +61,10 @@ export function MoodPicker({ date, value }: { date: string; value: Ratings | nul
                         [scale]: on ? null : rating,
                       })
                     }
-                    className={`flex justify-center rounded-xl border py-2.5 focus-visible:outline-2 focus-visible:outline-brown-600 ${
+                    className={`flex justify-center rounded-xl border py-2.5 focus-visible:outline-2 focus-visible:outline-accent ${
                       on
-                        ? 'border-brown-600 bg-brown-600 text-white'
-                        : 'border-sand-200 hover:bg-sand-100'
+                        ? 'border-accent bg-accent text-white'
+                        : 'border-line bg-white hover:bg-soft'
                     }`}
                   >
                     <Icon size={22} aria-hidden />

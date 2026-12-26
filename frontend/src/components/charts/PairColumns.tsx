@@ -27,19 +27,19 @@ export function PairColumns({ pairs, names, label }: Props) {
           </span>
         ))}
       </div>
-      <div className="flex h-44 gap-1 border-b border-sand-200 sm:gap-2" aria-hidden>
+      <div className="flex h-44 gap-1 border-b border-line sm:gap-2" aria-hidden>
         {pairs.map((p) => (
           <div
             key={p.label}
             title={p.title}
-            className="flex min-w-0 flex-1 items-end justify-center gap-0.5 rounded-t hover:bg-sand-100"
+            className="flex min-w-0 flex-1 items-end justify-center gap-0.5 rounded-t hover:bg-soft"
           >
             <span className="w-full max-w-4 rounded-t bg-chart-in" style={height(p.first)} />
             <span className="w-full max-w-4 rounded-t bg-chart-out" style={height(p.second)} />
           </div>
         ))}
       </div>
-      <div className="mt-1 flex gap-1 text-center text-[11px] text-brown-600 sm:gap-2" aria-hidden>
+      <div className="mt-1 flex gap-1 text-center text-[11px] text-muted sm:gap-2" aria-hidden>
         {pairs.map((p) => (
           <span key={p.label} className="min-w-0 flex-1 truncate">
             {p.label}

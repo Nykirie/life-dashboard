@@ -64,7 +64,7 @@ describe('CategoriesSettings', () => {
     expect(create).toHaveBeenCalledWith({
       kind: 'TASK',
       name: 'Gaming',
-      color: '#7a5c3e',
+      color: '#5645d4',
       event: false,
     })
   })

@@ -38,7 +38,7 @@ export function ImportSettings() {
     <Card title={t('import.title')} className="max-w-lg">
       <div className="space-y-3 text-sm">
         <p>{t('import.hint')}</p>
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-sand-200 bg-sand-100 px-4 py-2 font-medium hover:bg-sand-200 has-focus-visible:outline-2 has-focus-visible:outline-brown-600">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-line bg-soft px-4 py-2 font-medium hover:bg-line has-focus-visible:outline-2 has-focus-visible:outline-accent">
           <FileUp size={16} aria-hidden />
           {t(run.isPending ? 'common.loading' : 'import.choose')}
           <input

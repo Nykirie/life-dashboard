@@ -60,7 +60,7 @@ export function Heatmap({
     <div>
       <div ref={scroller} className="overflow-x-auto pb-1">
         <div role="img" aria-label={summary} onMouseLeave={() => setActive(null)}>
-          <div className="grid gap-[3px] text-xs text-brown-600" style={columns} aria-hidden>
+          <div className="grid gap-[3px] text-xs text-muted" style={columns} aria-hidden>
             {days.map((day, index) =>
               day.date.endsWith('-01') && columnOf(index) <= weeks - 2 ? (
                 <span
@@ -81,16 +81,16 @@ export function Heatmap({
                 data-level={day.level ?? 'none'}
                 onMouseEnter={() => setActive(day)}
                 onClick={() => setActive(day)}
-                className={`aspect-square rounded-[3px] ${day.level === null ? 'border border-sand-200' : LEVEL_CLASS[day.level]} ${
-                  day.date === focusDate ? 'ring-1 ring-brown-800' : ''
-                } ${active?.date === day.date ? 'outline-2 outline-brown-800' : ''}`}
+                className={`aspect-square rounded-[3px] ${day.level === null ? 'border border-line' : LEVEL_CLASS[day.level]} ${
+                  day.date === focusDate ? 'ring-1 ring-ink' : ''
+                } ${active?.date === day.date ? 'outline-2 outline-ink' : ''}`}
                 style={index === 0 ? { gridRowStart: offset + 1 } : undefined}
               />
             ))}
           </div>
         </div>
       </div>
-      <div className="mt-2 flex min-h-5 items-center justify-between gap-3 text-xs text-brown-600">
+      <div className="mt-2 flex min-h-5 items-center justify-between gap-3 text-xs text-muted">
         <span>
           {active ? `${formatDay(active.date, 'd MMMM yyyy', locale)}: ${active.detail}` : ''}
         </span>

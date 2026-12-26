@@ -15,7 +15,7 @@ export function PercentBars({ bars }: { bars: PercentBar[] }) {
             <span className="truncate">{bar.label}</span>
             <span className="tabular-nums">{bar.value === null ? '—' : `${bar.value}%`}</span>
           </div>
-          <div className="h-2 rounded bg-sand-100" aria-hidden>
+          <div className="h-2 rounded bg-soft" aria-hidden>
             <div className="h-2 rounded bg-heat-3" style={{ width: `${bar.value ?? 0}%` }} />
           </div>
         </li>
@@ -31,10 +31,10 @@ export function PercentColumns({ bars }: { bars: PercentBar[] }) {
       {bars.map((bar) => (
         <li key={bar.id} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-xs">
           <span className="tabular-nums">{bar.value === null ? '—' : bar.value}</span>
-          <span className="flex w-full max-w-8 flex-1 items-end rounded bg-sand-100" aria-hidden>
+          <span className="flex w-full max-w-8 flex-1 items-end rounded bg-soft" aria-hidden>
             <span className="w-full rounded bg-heat-3" style={{ height: `${bar.value ?? 0}%` }} />
           </span>
-          <span className="max-w-full truncate text-brown-600">{bar.label}</span>
+          <span className="max-w-full truncate text-muted">{bar.label}</span>
         </li>
       ))}
     </ol>

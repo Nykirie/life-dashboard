@@ -61,9 +61,7 @@ export function ProgressCard({ progress }: { progress: ExerciseProgress[] }) {
           points={points}
           label={`${exercise.name}, ${t(`fitness.measure.${measure}`)}: ${points.map((p) => p.title).join('; ')}`}
         />
-        {measure === 'volume' && (
-          <p className="text-xs text-brown-600">{t('fitness.volumeHint')}</p>
-        )}
+        {measure === 'volume' && <p className="text-xs text-muted">{t('fitness.volumeHint')}</p>}
       </div>
     </Card>
   )

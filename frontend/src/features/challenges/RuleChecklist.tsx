@@ -14,14 +14,14 @@ function RuleCheck({ id, rule, date }: { id: string; rule: ChallengeRule; date: 
       <label className="flex cursor-pointer items-center gap-3 rounded-lg py-1">
         <input
           type="checkbox"
-          className="size-5 shrink-0 accent-brown-600"
+          className="size-5 shrink-0 accent-accent"
           checked={kept}
           disabled={set.isPending}
           onChange={() => set.mutate({ id, ruleId: rule.id, date, kept: !kept })}
         />
         <span className="min-w-0 break-words">{rule.text}</span>
         {rule.habitKey && (
-          <span className="ml-auto shrink-0 text-xs text-brown-600">{t('challenges.habit')}</span>
+          <span className="ml-auto shrink-0 text-xs text-muted">{t('challenges.habit')}</span>
         )}
       </label>
       <ErrorNote error={set.error} />
