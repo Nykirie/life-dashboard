@@ -7,6 +7,8 @@ import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { HabitChecklist } from '@/features/habits/HabitChecklist'
 import { YearCard } from '@/features/habits/YearCard'
+import { MoodPicker } from '@/features/mood/MoodPicker'
+import { ReflectionPrompt } from '@/features/reflections/ReflectionPrompt'
 import { ThoughtCard } from '@/features/thoughts/ThoughtCard'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
@@ -53,6 +55,7 @@ function DashboardContent({ me }: { me: Me }) {
         )}
       </header>
 
+      {has('reflections') && <ReflectionPrompt today={today} />}
       <ErrorNote error={error} />
       {isPending && (
         <div className="grid gap-5 lg:grid-cols-2" aria-label={t('common.loading')} role="status">
@@ -82,6 +85,19 @@ function DashboardContent({ me }: { me: Me }) {
                 }
               >
                 <HabitChecklist habits={data.habits} date={today} />
+              </Card>
+            )}
+            {has('mood') && (
+              <Card
+                title={t('mood.today')}
+                className="order-3"
+                action={
+                  <Link to="/mood" className="text-sm text-brown-600 hover:underline">
+                    {t('mood.openYear')}
+                  </Link>
+                }
+              >
+                <MoodPicker date={today} value={data.mood} />
               </Card>
             )}
             {has('tasks') && (

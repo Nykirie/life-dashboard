@@ -52,6 +52,7 @@ export const dashboard = (overrides: Partial<Dashboard> = {}): Dashboard => ({
   habits: [],
   habitProgress: { done: 0, total: 0 },
   thought: null,
+  mood: null,
   monthDots: [],
   ...overrides,
 })
