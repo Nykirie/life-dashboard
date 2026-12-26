@@ -41,3 +41,12 @@
 | 2026-12-26 | Mood and energy are two ratings from 1 to 5 without a note | One tap a day is easy to keep; words belong in the daily thought |
 | 2026-12-26 | "Tasks done" in a month counts tasks by the day they were finished, in the user's time zone | It answers what was done that month, not what was planned |
 | 2026-12-26 | The Mac reminder is a small window from `launchd`, set up by the script and not in Settings | The app runs in Docker and cannot reach macOS; a window needs no permission and its button opens the app |
+| 2026-12-26 | Water, sleep and stretching are typed in by hand; no Apple Health or scale | Owner tracks nothing with a device; one or two taps are enough |
+| 2026-12-26 | A workout, stretching, 2 l of water and 8 h of sleep tick their starter habit; undoing them removes only that automatic tick | The same fact is entered once, and a tick made by hand is never lost |
+| 2026-12-26 | One missed day a week does not break a daily streak | A single bad day should not make the owner give up; the percentage still shows it |
+| 2026-12-26 | A strict challenge fails only when a day before yesterday is unfinished | Yesterday can still be ticked in the morning |
+| 2026-12-26 | A challenge rule can be linked to a starter habit and shares its tick; rules cannot be edited later | No double ticking; changing the rules midway would change past days |
+| 2026-12-26 | Workout exercises are names with one row for sets, reps and weight; no exercise library or separate rows per set | Fast to log by hand; progress groups by name |
+| 2026-12-26 | A planned meal keeps its own name and macros; text meals can have macros too | Deleting or changing a recipe must not rewrite what was eaten |
+| 2026-12-26 | Bought items on the shopping list are remembered in the browser | They matter for one shopping trip |
+| 2026-12-26 | The weekly review moves unfinished tasks to the next week and turns focus lines into tasks | The review should change the plan, not only describe the week |

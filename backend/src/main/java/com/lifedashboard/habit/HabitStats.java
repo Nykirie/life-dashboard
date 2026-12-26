@@ -10,7 +10,7 @@ import java.util.NavigableSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** Pure streak and percentage rules for one habit (BR-HAB-1 to BR-HAB-6). */
+/** Pure streak and percentage rules for one habit (BR-HAB-1 to BR-HAB-6, BR-HAB-11). */
 final class HabitStats {
 
     private final HabitFrequency frequency;
@@ -47,7 +47,10 @@ final class HabitStats {
         return doneByWeek.getOrDefault(weekStart.startOfWeek(date), 0);
     }
 
-    /** An unfinished last day or week does not break the streak (BR-HAB-3, BR-HAB-4). */
+    /**
+     * An unfinished last day or week does not break the streak (BR-HAB-3, BR-HAB-4). In a daily habit neither does
+     * a single missed day, once a week (BR-HAB-11); it adds nothing to the number.
+     */
     int currentStreak() {
         boolean daily = frequency == HabitFrequency.DAILY;
         LocalDate unit = daily ? lastDay : weekStart.startOfWeek(lastDay);
@@ -55,24 +58,62 @@ final class HabitStats {
             unit = previous(unit);
         }
         int streak = 0;
-        while (isComplete(unit)) {
-            streak++;
+        LocalDate forgivenWeek = null;
+        while (true) {
+            if (isComplete(unit)) {
+                streak++;
+            } else if (daily && isComplete(previous(unit)) && !weekStart.startOfWeek(unit).equals(forgivenWeek)) {
+                forgivenWeek = weekStart.startOfWeek(unit);
+            } else {
+                return streak;
+            }
             unit = previous(unit);
         }
-        return streak;
     }
 
     int longestStreak() {
+        return frequency == HabitFrequency.DAILY ? longestDailyStreak() : longestWeeklyStreak();
+    }
+
+    /** When a week has two missed days, the run goes on from the day after the first of them. */
+    private int longestDailyStreak() {
+        int longest = 0;
+        int run = 0;
+        int sinceForgiven = 0;
+        LocalDate forgivenWeek = null;
+        LocalDate last = null;
+        for (LocalDate day : done) {
+            long gap = last == null ? Long.MAX_VALUE : ChronoUnit.DAYS.between(last, day);
+            if (gap == 1) {
+                run++;
+                sinceForgiven++;
+            } else if (gap == 2) {
+                LocalDate week = weekStart.startOfWeek(last.plusDays(1));
+                run = (week.equals(forgivenWeek) ? sinceForgiven : run) + 1;
+                sinceForgiven = 1;
+                forgivenWeek = week;
+            } else {
+                run = 1;
+                sinceForgiven = 1;
+                forgivenWeek = null;
+            }
+            longest = Math.max(longest, run);
+            last = day;
+        }
+        return longest;
+    }
+
+    private int longestWeeklyStreak() {
         int longest = 0;
         int run = 0;
         LocalDate last = null;
-        for (LocalDate unit : frequency == HabitFrequency.DAILY ? done : doneByWeek.navigableKeySet()) {
-            if (!isComplete(unit)) {
+        for (LocalDate week : doneByWeek.navigableKeySet()) {
+            if (!isComplete(week)) {
                 continue;
             }
-            run = previous(unit).equals(last) ? run + 1 : 1;
+            run = previous(week).equals(last) ? run + 1 : 1;
             longest = Math.max(longest, run);
-            last = unit;
+            last = week;
         }
         return longest;
     }

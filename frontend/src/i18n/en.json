@@ -102,6 +102,19 @@
       "month": {
         "future": "This month has not started yet"
       }
+    },
+    "challenge": {
+      "closed": "This day of the challenge can no longer be changed"
+    },
+    "meal": {
+      "what": {
+        "required": "Choose a recipe or write what it is"
+      }
+    },
+    "review": {
+      "week": {
+        "future": "This week has not started yet"
+      }
     }
   },
   "layout": {
@@ -142,7 +155,9 @@
     "challenges": "Challenges",
     "checklists": "Checklists",
     "mood": "Mood and energy",
-    "reflections": "Monthly reflection"
+    "reflections": "Monthly reflection",
+    "body": "Body today",
+    "review": "Weekly review"
   },
   "dashboard": {
     "greeting": {
@@ -375,7 +390,8 @@
     "heatmapSummary_one": "Done on {{count}} day in the last 12 months",
     "heatmapSummary_other": "Done on {{count}} days in the last 12 months",
     "streakShort": "Streak",
-    "bestShort": "Best"
+    "bestShort": "Best",
+    "forgiven": "One missed day a week is forgiven: the streak of a daily habit goes on. Two in the same week, or two in a row, break it."
   },
   "thoughts": {
     "title": "Daily thoughts",
@@ -468,9 +484,24 @@
   },
   "import": {
     "title": "Import",
-    "hint": "Load goals and vision sections from a JSON file. Anything with a title you already have is skipped.",
+    "hint": "Load goals, vision, training days, stretches, recipes and food targets from a JSON file. Anything with a name you already have is skipped.",
     "choose": "Choose file",
-    "done": "Added {{goals}} goals and {{visionSections}} vision sections. Skipped as already there: {{skipped}}."
+    "done": "Added: {{list}}.",
+    "nothing": "Nothing new to add.",
+    "skipped": "Skipped as already there: {{count}}.",
+    "counts": {
+      "goals_one": "{{count}} goal",
+      "goals_other": "{{count}} goals",
+      "visionSections_one": "{{count}} vision section",
+      "visionSections_other": "{{count}} vision sections",
+      "workoutPlans_one": "{{count}} training day",
+      "workoutPlans_other": "{{count}} training days",
+      "stretches_one": "{{count}} stretch",
+      "stretches_other": "{{count}} stretches",
+      "recipes_one": "{{count}} recipe",
+      "recipes_other": "{{count}} recipes",
+      "nutritionTargets": "daily food targets"
+    }
   },
   "mood": {
     "today": "How is today?",
@@ -525,5 +556,260 @@
     "averageMood": "average mood of 5",
     "averageEnergy": "average energy of 5",
     "prompt": "Time to look back: write your reflection for {{month}}"
+  },
+  "body": {
+    "today": "Body today",
+    "open": "Open",
+    "trackerTitle": "Water, sleep, stretching",
+    "water": "Water",
+    "liters": "{{done}} of {{goal}} l",
+    "ml": "ml",
+    "moreWater": "Add {{ml}} ml of water",
+    "lessWater": "Take away {{ml}} ml of water",
+    "sleep": "Sleep",
+    "hours": "{{hours}} h",
+    "notEntered": "Not entered",
+    "chooseSleep": "How long did you sleep?",
+    "stretch": "Stretching",
+    "min": "min",
+    "minutes": "{{count}} min",
+    "moreStretch": "Add {{minutes}} minutes of stretching",
+    "lessStretch": "Take away {{minutes}} minutes of stretching",
+    "workedOut": "Workout done",
+    "logWorkout": "Log a workout",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "workout": "Workout",
+    "openFitness": "Open workouts",
+    "noWorkout": "No workout on this day.",
+    "lastDays": "Last 7 days",
+    "day": "Day",
+    "waterLiters": "Water, l",
+    "sleepHours": "Sleep, h",
+    "stretchMinutes": "Stretching, min",
+    "yes": "Yes"
+  },
+  "fitness": {
+    "next": "Next in your program",
+    "log": "Log it",
+    "other": "Another workout",
+    "empty": "Log your first workout, or make your own program.",
+    "program": "Your program",
+    "noPlans": "No training days yet.",
+    "newPlan": "New training day",
+    "editPlan": "Edit training day",
+    "planName": "Name",
+    "logNamed": "Log {{name}}",
+    "editNamed": "Edit {{name}}",
+    "deleteNamed": "Delete {{name}}",
+    "history": "Last 90 days",
+    "noWorkouts": "No workouts yet.",
+    "newWorkout": "New workout",
+    "editWorkout": "Edit workout",
+    "title": "What",
+    "titleHint": "For example: Run",
+    "date": "Date",
+    "duration": "Minutes",
+    "notes": "Notes",
+    "exercises": "Exercises",
+    "exercise": "Exercise",
+    "exerciseName": "Exercise {{number}}",
+    "removeExercise": "Remove exercise {{number}}",
+    "addExercise": "Add exercise",
+    "sets": "Sets",
+    "reps": "Reps",
+    "weight": "Weight, kg",
+    "kg": "{{value}} kg",
+    "progress": "Progress",
+    "noProgress": "Log a workout with weights to see how you get stronger.",
+    "measure": {
+      "weight": "Heaviest weight",
+      "volume": "Volume"
+    },
+    "volumeHint": "Volume is sets × reps × weight.",
+    "deleteTitle": "Delete it?",
+    "deletePlanBody": "“{{name}}” will be deleted from your program. Workouts you have already logged stay.",
+    "deleteWorkoutBody": "The workout “{{name}}” will be deleted permanently."
+  },
+  "stretching": {
+    "today": "Stretching today:",
+    "log": "I stretched {{minutes}} minutes",
+    "new": "New stretch",
+    "edit": "Edit stretch",
+    "name": "Name",
+    "description": "How to do it",
+    "benefits": "What it helps",
+    "areas": "Parts of the body",
+    "empty": "No stretches yet. Add the ones you like.",
+    "deleteBody": "“{{name}}” will be deleted permanently.",
+    "area": {
+      "NECK": "Neck",
+      "SHOULDERS": "Shoulders",
+      "ARMS": "Arms",
+      "CHEST": "Chest",
+      "UPPER_BACK": "Upper back",
+      "LOWER_BACK": "Lower back",
+      "CORE": "Core",
+      "HIPS": "Hips",
+      "LEGS": "Legs",
+      "FEET": "Feet"
+    }
+  },
+  "meals": {
+    "tabs": {
+      "week": "Week",
+      "recipes": "Recipes",
+      "shopping": "Shopping list"
+    },
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "food": "Food",
+    "open": "Open menu",
+    "kcal": "kcal",
+    "g": "g",
+    "ofTarget": "{{done}} of {{target}} {{unit}}",
+    "proteinShort": "{{value}} g protein",
+    "names": {
+      "calories": "Calories",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "fiber": "Fiber"
+    },
+    "macros": {
+      "calories": "Calories, kcal",
+      "protein": "Protein, g",
+      "carbs": "Carbs, g",
+      "fat": "Fat, g",
+      "fiber": "Fiber, g"
+    },
+    "types": {
+      "BREAKFAST": "Breakfast",
+      "LUNCH": "Lunch",
+      "LATE_LUNCH": "Late lunch",
+      "DINNER": "Dinner",
+      "SNACK": "Snack"
+    },
+    "copyWeek": "Copy last week",
+    "clearWeek": "Clear week",
+    "clearTitle": "Clear the week?",
+    "clearBody": "Every meal in this week will be deleted. Recipes stay.",
+    "targets": "Daily targets",
+    "targetsHint": "Leave a field empty for no target.",
+    "perDay": "For one day",
+    "perServing": "For one serving, if you know it",
+    "markEaten": "Eaten: {{name}}",
+    "add": "Add",
+    "addOn": "Add a meal on {{day}}",
+    "sum": {
+      "planned": "Planned",
+      "eaten": "Eaten"
+    },
+    "addMeal": "Add a meal",
+    "editMeal": "Edit meal",
+    "removeMeal": "Remove",
+    "date": "Date",
+    "mealType": "Meal",
+    "recipe": "Recipe",
+    "noRecipe": "Without a recipe",
+    "what": "What is it?",
+    "servings": "Servings",
+    "eaten": "Eaten",
+    "newRecipe": "New recipe",
+    "editRecipe": "Edit recipe",
+    "recipeName": "Name",
+    "ingredients": "Ingredients, one per line",
+    "instructions": "Instructions",
+    "minutes": "Minutes",
+    "difficulty": "Difficulty",
+    "url": "Link",
+    "difficulties": {
+      "EASY": "Easy",
+      "MEDIUM": "Medium",
+      "HARD": "Hard"
+    },
+    "show": {
+      "ingredients": "Ingredients",
+      "instructions": "Instructions"
+    },
+    "openUrl": "Open the original",
+    "noRecipes": "No recipes yet. Add the ones you cook most often.",
+    "deleteRecipeTitle": "Delete the recipe?",
+    "deleteRecipeBody": "“{{name}}” will be deleted. Meals planned with it keep its name and calories.",
+    "shopping": "Shopping list",
+    "shoppingEmpty": "Plan meals with recipes that have ingredients, and they will appear here."
+  },
+  "challenges": {
+    "startTemplate": "Start the 75 days",
+    "own": "Your own challenge",
+    "empty": "No challenges yet. Pick one and start today.",
+    "new": "New challenge",
+    "status": {
+      "UPCOMING": "Upcoming",
+      "ACTIVE": "Running",
+      "COMPLETED": "Completed",
+      "FAILED": "Interrupted",
+      "ABANDONED": "Stopped"
+    },
+    "day": "Day {{day}} of {{total}}",
+    "completed": "{{done}} of {{total}} full days",
+    "strictShort": "strict",
+    "habit": "habit",
+    "saveYesterday": "Yesterday is not finished. You can still tick it today.",
+    "restart": "Start again from today",
+    "abandon": "Stop",
+    "abandonTitle": "Stop the challenge?",
+    "abandonBody": "“{{name}}” will stop. Your days stay in the history.",
+    "deleteTitle": "Delete the challenge?",
+    "deleteBody": "“{{name}}” and all its days will be deleted permanently.",
+    "name": "Name",
+    "description": "Why are you doing it?",
+    "start": "Start",
+    "days": "Days",
+    "rules": "Every day",
+    "rule": "Rule {{number}}",
+    "ruleHabit": "Habit for rule {{number}}",
+    "removeRule": "Remove rule {{number}}",
+    "addRule": "Add rule",
+    "noHabit": "Tick it here",
+    "withHabit": "Together with the habit “{{habit}}”",
+    "strict": "Strict: one missed day ends the challenge. A day can still be ticked on the next day.",
+    "template": {
+      "name": "75 days challenge",
+      "workout": "Workout",
+      "read": "Read",
+      "water": "Drink 2 l of water",
+      "food": "Eat well",
+      "positive": "No negativity"
+    }
+  },
+  "review": {
+    "prompt": "The week is ending. Take ten minutes to look back and plan the next one.",
+    "previousFocus": "What you set out to do",
+    "summary": "The week in numbers",
+    "numbers": {
+      "tasksDone": "tasks done",
+      "workouts": "workouts",
+      "averageMood": "average mood of 5",
+      "averageEnergy": "average energy of 5",
+      "averageSleepHours": "hours of sleep on average",
+      "averageWaterLiters": "liters of water on average",
+      "stretchMinutes": "minutes of stretching"
+    },
+    "unfinished": "Not finished",
+    "allDone": "Nothing is left over.",
+    "moveOn": "Move to the next week: {{title}}",
+    "letGo": "Delete: {{title}}",
+    "wentWell": "What went well?",
+    "toImprove": "What could be better?",
+    "focus": "Focus for the next week",
+    "hints": {
+      "wentWell": "Small things count too.",
+      "toImprove": "What got in the way?",
+      "focus": "Up to three things, each on its own line."
+    },
+    "makeTasks_one": "Add {{count}} task for the week",
+    "makeTasks_other": "Add {{count}} tasks for the week",
+    "tasksMade": "The focus is in your tasks for the week."
   }
 }

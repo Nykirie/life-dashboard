@@ -108,7 +108,10 @@ function HabitsContent({ me }: { me: Me }) {
           data.habits.length === 0 ? (
             <p className="text-sm">{t('habits.emptyMonth')}</p>
           ) : (
-            <MonthGrid rows={data.habits} days={days} today={today} />
+            <>
+              <MonthGrid rows={data.habits} days={days} today={today} />
+              <p className="mt-3 text-xs text-brown-600">{t('habits.forgiven')}</p>
+            </>
           )
         ) : (
           <p>{t('common.loading')}</p>

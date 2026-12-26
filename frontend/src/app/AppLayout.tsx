@@ -6,7 +6,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { authApi, meApi } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { QuickAdd } from './QuickAdd'
-import { navGroups, routePath, visibleGroups } from './navigation'
+import { navItemOf, visibleGroups } from './navigation'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-md px-3 py-2 text-sm ${
@@ -69,9 +69,7 @@ export default function AppLayout() {
   }, [])
 
   const groups = visibleGroups(me?.enabledModules ?? [])
-  const current = navGroups
-    .flatMap((g) => g.items)
-    .find((i) => `${location.pathname}/`.startsWith(`${routePath(i)}/`))
+  const current = navItemOf(location.pathname)
   const title =
     location.pathname === '/'
       ? t('nav.dashboard')
@@ -122,6 +120,7 @@ export default function AppLayout() {
                 <NavLink
                   key={item.id}
                   to={item.to}
+                  end={item.to === '/fitness'}
                   className={linkClass}
                   onClick={() => setOpen(false)}
                 >
@@ -146,7 +145,7 @@ export default function AppLayout() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-3 border-b border-sand-200 px-4 py-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               className="md:hidden"
@@ -155,9 +154,9 @@ export default function AppLayout() {
             >
               <Menu size={22} />
             </button>
-            <h1 className="text-xl font-semibold">{title}</h1>
+            <h1 className="min-w-0 truncate text-lg font-semibold sm:text-xl">{title}</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {me?.enabledModules.includes('tasks') && <QuickAdd timeZone={me.timeZone} />}
             <LanguageSwitcher />
           </div>

@@ -158,13 +158,15 @@ life-dashboard/
 
 | # | Функционалност | Модул |
 |---|---|---|
-| F-30 | Библиотека с упражнения (сила/стречинг/кардио) по мускулни зони, с описание и „какво прави“ | fitness |
-| F-31 | Дневник на тренировките: упражнения, серии, повторения, тежест; „копирай последната тренировка“ | fitness |
+| F-30 | Програма от тренировъчни дни и библиотека със стречинг по зони, с описание и „какво прави“ | fitness |
+| F-31 | Дневник на тренировките: упражнения, серии, повторения, тежест; следващият ден от програмата идва попълнен с последните тежести | fitness |
 | F-32 | Рецепти с макроси (калории, протеин, въглехидрати, мазнини, фибри), време, трудност, линк | meal |
 | F-33 | Седмично меню (Meal planner) по дни и хранения + дневни цели за макроси | meal |
 | F-34 | Финанси: приходи и разходи, категории, месечен отчет, топ 10 разхода за месеца, годишна графика | finance |
 | F-35 | Проекти с приоритет, дати и прогрес; задачи, свързани с проект | project |
 | F-36 | Document hub: Markdown бележки с категории и ниво на познание (Not familiar / Familiar / Good knowledge) | document |
+| F-37 | Вода, сън и разтягане за деня с едно-две докосвания; отмятат навиците сами | body |
+| F-38 | Неделен преглед: седмицата в числа, недовършени задачи, фокус за следващата | review |
 
 ### P3
 
@@ -224,7 +226,9 @@ life-dashboard/
 - **Month at a glance:** мини-календар на текущия месец; точки в цвета на категорията за дни със задачи. Клик по ден → `/tasks?view=day&date=YYYY-MM-DD`.
 - **{година} в навици:** heatmap с по един квадрат на ден (по-тъмен = повече изпълнени навици), избор на година и числата „изпълнени навика“, „активни дни“, „перфектни дни“. Същата карта е и на `/habits`.
 - До поздрава: progress ring за деня = изпълнени задачи за днес + DAILY навици.
-- *(P3)* Активно предизвикателство: „75 days challenge — ден 23/75“ + чекбоксове за днес.
+- Активните предизвикателства: „ден 23 от 75“ + чекбоксове за днес; напомня, ако вчера не е довършено.
+- **Тяло днес:** вода, сън, разтягане и линк за запис на тренировка (3.9.1).
+- В последния ден на седмицата и на следващия: покана за неделния преглед, докато не е написан.
 
 Данните идват от един endpoint: `GET /api/v1/dashboard?date=`.
 
@@ -312,23 +316,30 @@ life-dashboard/
 - Бързи действия: **Start reading** (статус READING, `startedOn` = днес), **Finish** (FINISHED, `finishedOn` = днес, отваря поле за оценка).
 - Горе: брой прочетени книги тази година.
 
+### 3.8.2 Неделен преглед — `/review`
+- Седмицата в числа: свършени задачи, тренировки, средно настроение, енергия, сън и вода, минути разтягане и % на всеки навик. Показва се само от включените модули.
+- Недовършените задачи с хоризонт DAY и WEEK: премести в следващата седмица, готово или изтрий.
+- Какво мина добре / какво може по-добре / фокус за следващата седмица; записва се само. Редовете на фокуса стават задачи за седмицата с един бутон. Фокусът от предния преглед се показва отгоре.
+
+### 3.9.1 Тяло днес — `/body`
+- За избран ден: вода (−250, +250, +500 мл, цел 2 л), сън (избор на часове, цел 8 ч), разтягане (−5, +5, +10 мин), храната спрямо целите и тренировките.
+- Таблица за последните 7 дни. Всичко се въвежда ръчно.
+
 ### 3.10 Fitness planner — `/fitness` (P2)
-Табове:
-- **Workouts:** списък с тренировки по дата. **+ New workout** → форма: Date, Title, Duration, Notes + редове с упражнения (избор от библиотеката) и серии (reps, weight kg или duration sec). Бутон **Copy last workout** попълва формата с последната тренировка със същото заглавие.
-- **Exercises:** библиотека с упражнения (тип STRENGTH/CARDIO), филтър по мускулна зона (Glutes, Legs, Core…). **+ New exercise**: Name, Type, Focus areas, Description, Video URL, Image.
-- **Progress:** избор на упражнение → графика на максималната тежест и обема по дати.
+- **Следваща по програмата:** денят след последно записания ден от програмата. **Запиши я** отваря попълнена форма (BR-FIT-2); **Друга тренировка** отваря празна.
+- **Програма:** дни с име и упражнения (име, серии, повторения).
+- **Напредък:** избор на упражнение → графика на най-голямата тежест или обема по дати.
+- **Последните 90 дни:** записаните тренировки, с редакция и изтриване. Форма: Какво, Дата, Минути, упражнения (серии, повторения, тежест), Бележки.
 
 ### 3.11 Stretching — `/fitness/stretching` (P2)
-- Кратък въвеждащ текст (редактируем, Markdown) — като цитата в Notion.
-- Галерия с упражнения тип STRETCH, филтър по зона (Neck, Shoulders, Upper back, Lower back, Chest, Arms, Core, Hips, Legs, Feet). Картата показва Name, Description, What does it do, изображение.
-- **+ New stretch** (същата форма като упражнение, тип STRETCH).
+- Галерия с филтър по зона (Neck, Shoulders, Arms, Chest, Upper back, Lower back, Core, Hips, Legs, Feet). Картата показва Name, Description, What does it do и зоните.
+- Бутон **I stretched 10 minutes** добавя минутите към деня.
 
 ### 3.12 Meal planner — `/meals` (P2)
-- **Week plan:** мрежа 7 дни × хранения (Breakfast, Lunch, Late lunch, Dinner, Snack). Клетка: рецепта или свободен текст; клик → избор на рецепта (търсене) или текст. Чекбокс **Eaten**.
-- Под всеки ден сума на макросите за деня спрямо целите (лента: зелено ≤ цел, оранжево > цел).
-- Бутони: **Copy previous week**, **Clear week** (с потвърждение), **Generate shopping list** (обединява съставките на рецептите от седмицата в текстов чеклист, който може да се копира).
-- Таб **Recipes** `/meals/recipes`: галерия, филтри по тип хранене и трудност, търсене. Форма: Name, Image, URL, Cooking time (min), Difficulty (Easy/Medium/Hard), Meal types, Calories, Protein, Carbs, Fat, Fiber (на порция), Ingredients (по един на ред), Instructions (Markdown).
-- Таб **Nutrition targets**: дневни цели за калории и макроси.
+- **Week** (`?week=`): карта за всеки ден със записите по хранения (Breakfast, Lunch, Late lunch, Dinner, Snack), чекбокс **Eaten**, планирани и изядени калории спрямо целта. Записът е рецепта с брой порции или текст с незадължителни макроси.
+- Бутони: **Copy previous week**, **Clear week** (с потвърждение), **Daily targets** (калории, протеин, въглехидрати, мазнини, фибри).
+- **Recipes** (`?tab=recipes`): галерия. Форма: Name, Image, URL, Cooking time, Difficulty, макроси на порция, Ingredients (по един на ред), Instructions.
+- **Shopping list** (`?tab=shopping`): BR-MEAL-3; отметките се помнят в браузъра за седмицата.
 
 ### 3.13 Finance — `/finance` (P2)
 - Избор на месец ◀ ▶.
@@ -365,9 +376,9 @@ life-dashboard/
 Задачи с категория House (същият списъков компонент) + списък с повтарящите се шаблони с категория House. Бутон **+ New house task**.
 
 ### 3.20 Challenges — `/challenges` (P3)
-- Карти: активни, завършени, провалени. **+ New challenge** → Name, Description, Start date, Duration (days), Strict mode (да/не), Rules (списък с текстове, напр. Workout, Read, Drink 2l water, Eat good, No negativity).
-- Шаблон **75 days challenge** с горните правила, strict mode включен.
-- Детайл `/challenges/:id`: „Ден N от D“, мрежа дни × правила с отметки (само днес и минали дни), % изпълнени дни, статус. Ако е FAILED: бутон **Restart** (създава копие, започващо днес).
+- Карта за всяко предизвикателство: статус, „Ден N от D“, пълни дни, квадрат за всеки ден и правилата за избрания ден с отметки. Строго: само днес и вчера; иначе всеки минал ден.
+- **Start the 75 days** отваря формата с готови правила (Workout, Read, Drink 2 l of water, Eat well, No negativity), строг режим. **Own challenge** е празна форма: Name, Description, Start date, Days, Strict, Rules; правило може да се върже с начален навик.
+- **Stop** прекратява, **Restart** започва копие от днес, **Delete** изтрива (с потвърждение).
 
 ### 3.21 Checklists — `/checklists` (P3)
 - Списък с чеклисти. Шаблон **1 week reset** със стъпки: *Step 1 Reset your space and plan your week* (clean your space, take a break from your phone, pick your meals for the week, write your grocery list, plan your workouts and priorities); *Step 2 Eat healthy + move your body*; *Step 3 Reward yourself*.
@@ -470,6 +481,7 @@ UNIQUE (`user_id`, `kind`, `system_key`). CHECK: `system_key` или `name` е N
 | user_id | UUID | дублиран за бързи заявки по потребител |
 | habit_id | UUID | FK habits ON DELETE CASCADE |
 | log_date | DATE | |
+| automatic | BOOLEAN | отметнато от друг модул, не на ръка (BR-HAB-10) |
 
 UNIQUE (`habit_id`, `log_date`). **Наличието на ред означава „изпълнен“**; toggle създава или изтрива реда.
 
@@ -498,24 +510,27 @@ UNIQUE (`habit_id`, `log_date`). **Наличието на ред означав
 #### books (P1)
 `user_id`, `title VARCHAR(200)`, `author VARCHAR(200)`, `status` (`WANT` | `READING` | `FINISHED` | `ABANDONED`), `started_on DATE`, `finished_on DATE`, `rating NUMERIC(2,1)` (0–5, стъпка 0.5), `notes TEXT`, `cover_file_id`.
 
-#### exercises (P2)
-`user_id`, `name VARCHAR(120)`, `type` (`STRENGTH` | `CARDIO` | `STRETCH`), `description TEXT`, `benefits TEXT` („What does it do“), `video_url VARCHAR(500)`, `image_file_id`.
-**exercise_focus_areas:** `exercise_id FK CASCADE`, `area` (`GLUTES`, `LEGS`, `CORE`, `ARMS`, `CHEST`, `SHOULDERS`, `NECK`, `UPPER_BACK`, `LOWER_BACK`, `HIPS`, `FEET`, `FULL_BODY`); PK (`exercise_id`, `area`).
+#### body_days (P2)
+`user_id`, `body_date DATE`, вода в мл, часове сън (NULL = не е въведен), минути разтягане; един ред на ден.
 
-#### workouts / workout_sets (P2)
-- `workouts`: `user_id`, `workout_date DATE`, `title VARCHAR(120)`, `duration_minutes INT`, `notes TEXT`.
-- `workout_sets`: `workout_id FK CASCADE`, `exercise_id FK exercises ON DELETE RESTRICT`, `position INT` (ред на упражнението), `set_number INT`, `reps INT NULL`, `weight_kg NUMERIC(6,2) NULL`, `duration_seconds INT NULL`. CHECK: поне едно от `reps` и `duration_seconds` е попълнено.
+#### workout_plans / workouts (P2)
+- `workout_plans` + `workout_plan_exercises`: ден от програмата с име и подредени упражнения (име, серии, повторения).
+- `workouts` + `workout_exercises`: дата, заглавие, `plan_id ON DELETE SET NULL`, минути, бележки; по един ред на упражнение (име, серии, повторения, тежест NULL). Името е текст: няма отделна библиотека.
+
+#### stretches / stretch_areas (P2)
+Име, описание, полза; зони `NECK`, `SHOULDERS`, `ARMS`, `CHEST`, `UPPER_BACK`, `LOWER_BACK`, `CORE`, `HIPS`, `LEGS`, `FEET`.
 
 #### recipes (P2)
-`user_id`, `name VARCHAR(150)`, `url VARCHAR(500)`, `cooking_minutes INT`, `difficulty` (`EASY` | `MEDIUM` | `HARD`), `calories NUMERIC(7,1)`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (`NUMERIC(6,1)`), `ingredients TEXT` (по един на ред), `instructions TEXT`, `image_file_id`.
-**recipe_meal_types:** `recipe_id FK CASCADE`, `meal_type`; PK двете.
+Име, линк, минути, трудност (`EASY` | `MEDIUM` | `HARD`), макроси на порция, съставки (по една на ред), начин на приготвяне, снимка.
 
 #### meal_plan_entries (P2)
-`user_id`, `plan_date DATE`, `meal_type` (`BREAKFAST` | `LUNCH` | `LATE_LUNCH` | `DINNER` | `SNACK`), `recipe_id FK recipes ON DELETE SET NULL`, `custom_text VARCHAR(200)`, `servings NUMERIC(4,2) DEFAULT 1`, `eaten BOOLEAN`.
-CHECK: `recipe_id` или `custom_text` е NOT NULL. Една клетка може да има повече от един запис.
+Дата, хранене (`BREAKFAST` | `LUNCH` | `LATE_LUNCH` | `DINNER` | `SNACK`), `recipe_id ON DELETE SET NULL`, име, макроси на порция, порции, `eaten`. Едно хранене може да има повече от един запис.
 
 #### nutrition_targets (P2)
-`user_id PK`, `calories`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g`.
+Един ред на потребител с петте дневни цели.
+
+#### weekly_reviews (P2)
+`user_id`, първи ден на седмицата, трите текста; един ред на седмица.
 
 #### transactions (P2)
 `user_id`, `type` (`INCOME` | `EXPENSE`), `name VARCHAR(150)` (за приход = източник), `amount NUMERIC(12,2)` (> 0), `currency CHAR(3)`, `tx_date DATE`, `category_id FK categories ON DELETE SET NULL`, `trip_id FK trips ON DELETE SET NULL` (P3), `period_start DATE NULL`, `period_end DATE NULL`, `notes TEXT`.
@@ -540,7 +555,7 @@ CHECK: `recipe_id` или `custom_text` е NOT NULL. Една клетка мо�
 
 #### challenges / challenge_rules / challenge_checks (P3)
 - `challenges`: `user_id`, `name`, `description`, `start_date`, `duration_days INT` (1–365), `strict BOOLEAN`, `abandoned_at DATE NULL`. Статусът се изчислява (BR-CH-*).
-- `challenge_rules`: `challenge_id FK CASCADE`, `text VARCHAR(150)`, `sort_order`.
+- `challenge_rules`: `challenge_id FK CASCADE`, `text VARCHAR(150)`, `sort_order`, `habit_key NULL` (BR-CH-6).
 - `challenge_checks`: `rule_id FK CASCADE`, `check_date DATE`; UNIQUE (`rule_id`, `check_date`).
 
 #### checklists / checklist_sections / checklist_items (P3)
@@ -552,7 +567,8 @@ CHECK: `recipe_id` или `custom_text` е NOT NULL. Една клетка мо�
 
 ```
 users 1─* categories, tasks, task_recurrences, habits, habit_logs, daily_thoughts,
-          monthly_reflections, files, goals, vision_sections, books, exercises, workouts,
+          monthly_reflections, files, goals, vision_sections, books, body_days, workout_plans, workouts,
+          stretches, nutrition_targets, weekly_reviews,
           recipes, meal_plan_entries, transactions, projects, documents, trips,
           wardrobe_items, outfits, challenges, checklists
 users 1─1 user_settings, nutrition_targets
@@ -562,15 +578,16 @@ task_recurrences 1─* tasks
 habits 1─* habit_logs
 goals 1─* goal_tags
 vision_sections 1─* vision_items
-exercises 1─* exercise_focus_areas, workout_sets
-workouts 1─* workout_sets
-recipes 1─* recipe_meal_types, meal_plan_entries
+workout_plans 1─* workout_plan_exercises, workouts
+workouts 1─* workout_exercises
+stretches 1─* stretch_areas
+recipes 1─* meal_plan_entries
 documents 1─* document_tags, document_files
 trips 1─* trip_checklist_items, transactions
 outfits *─* wardrobe_items (outfit_items)
 challenges 1─* challenge_rules 1─* challenge_checks
 checklists 1─* checklist_sections 1─* checklist_items
-files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items, document_files
+files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_files
 ```
 
 ### 4.4 Начални данни (при създаване на потребител)
@@ -626,6 +643,8 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 - **BR-HAB-7 Дневен прогрес:** отметнати DAILY навици днес / активни DAILY навици. WEEKLY_TARGET навиците се показват на dashboard-а с брояч „2/3 this week“ и не участват в дневния процент.
 - **BR-HAB-8:** изтриването на навик (а не архивирането) изтрива и историята му; диалогът изрично предупреждава и предлага Archive.
 - **BR-HAB-9:** статистиките се изчисляват в един SQL/сервизен метод за месец (без N+1), за да се отварят месечната мрежа и dashboard-ът за < 300 ms при 20 навика × 2 години история.
+- **BR-HAB-10 Автоматична отметка:** тренировка, разтягане > 0 мин, 2 л вода и 8 ч сън отмятат съответния начален навик за деня. Ако данните се променят, отпада само автоматичната отметка; ръчната остава. Дни преди `start_date` и архивирани навици не се пипат.
+- **BR-HAB-11 Прощаване:** един пропуснат ден в седмица не прекъсва серията на DAILY навик. Пропуснатият ден не се брои в серията и остава в процента.
 
 ### Мисли и рефлексии
 - **BR-THT-1:** най-много една мисъл на ден. `PUT /thoughts/{date}` е upsert. Празен текст изтрива записа.
@@ -642,14 +661,16 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 - **BR-BOOK-3:** `rating` е между 0 и 5, кратно на 0.5; позволен е само при `FINISHED` или `ABANDONED`.
 
 ### Фитнес
-- **BR-FIT-1:** упражнение, използвано в тренировка, не може да се изтрие (409 `exercise.inUse`). Предлага се преименуване.
-- **BR-FIT-2:** „Copy last workout“ копира упражненията и сериите от последната тренировка със същото заглавие (case-insensitive) с нова дата днес; не записва, докато потребителят не натисне Save.
-- **BR-FIT-3 Прогрес:** за упражнение и дата максимална тежест = max(`weight_kg`), обем = Σ(`reps` × `weight_kg`).
+- **BR-FIT-1:** изтриването на ден от програмата не изтрива записаните тренировки.
+- **BR-FIT-2:** формата за тренировка от програмата взима упражненията от деня и последната записана тежест за всяко; нищо не се записва преди Save.
+- **BR-FIT-3 Прогрес:** за упражнение (без значение главни/малки букви) и дата: най-голяма тежест и обем = Σ(серии × повторения × тежест).
+- **BR-BODY-1:** един запис на ден, който се презаписва изцяло; за бъдещ ден → 400. Сън без въведена стойност не влиза в средната.
 
 ### Хранене
-- **BR-MEAL-1:** макросите за ден = Σ(макроси на рецептата × `servings`) за записите с рецепта. Свободният текст няма макроси.
+- **BR-MEAL-1:** макросите за ден = Σ(макроси на порция × `servings`), отделно за планираното и изяденото. Непопълнен макрос се брои като 0.
 - **BR-MEAL-2:** „Copy previous week“ копира записите от предходната седмица в текущата, без да изтрива съществуващите; отметката `eaten` не се копира.
 - **BR-MEAL-3 Shopping list:** съставките на всички рецепти от седмицата, като еднаквите редове (след trim, case-insensitive) се обединяват с брояч „×2“. Без разбор на количества.
+- **BR-MEAL-4:** изтриването на рецепта оставя името и макросите в планираните хранения.
 
 ### Финанси
 - **BR-FIN-1:** `amount > 0`. Знакът се определя от `type`.
@@ -668,10 +689,14 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 
 ### Предизвикателства
 - **BR-CH-1:** денят е „завършен“, ако всички правила са отметнати за него.
-- **BR-CH-2 Статус** (изчислява се при четене): `ABANDONED`, ако `abandoned_at` е попълнено; `FAILED`, ако `strict` и има минал ден в периода (< днес), който не е завършен; `COMPLETED`, ако днес > последния ден и (не е strict или всички дни са завършени); `UPCOMING`, ако днес < `start_date`; иначе `ACTIVE`.
+- **BR-CH-2 Статус** (изчислява се при четене): `ABANDONED`, ако `abandoned_at` е попълнено; `FAILED`, ако `strict` и има незавършен ден в периода преди вчера (вчера още може да се довърши); `COMPLETED`, ако днес > последния ден и (не е strict или всички дни са завършени); `UPCOMING`, ако днес < `start_date`; иначе `ACTIVE`.
 - **BR-CH-3:** при FAILED и ABANDONED отметките са само за четене.
 - **BR-CH-4:** „Restart“ създава ново предизвикателство със същите име, правила и настройки и `start_date = днес`. Старото остава в историята.
-- **BR-CH-5:** правилата могат да се редактират само докато предизвикателството е UPCOMING или в първия си ден.
+- **BR-CH-5:** правилата не се редактират след създаването; предизвикателството се спира и се започва ново.
+- **BR-CH-6:** правило, вързано с навик, е едно и също с отметката на навика за деня: отмятането на едното отмята и другото.
+
+### Неделен преглед
+- **BR-REV-1:** един преглед на седмица (по настройката за начало); не може за бъдеща седмица. Три празни текста изтриват записа.
 
 ### Чеклисти
 - **BR-CL-1:** „Reset“ задава `done = false` на всички елементи в чеклиста с една транзакция.
@@ -708,7 +733,7 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 | GET | `/me/export` | JSON с всички данни на потребителя (attachment) |
 
 ### Dashboard
-| GET | `/dashboard?date=` | `{ date, overdue[], today[], thisWeek[], thisMonth[], habits[{habit, done, currentStreak, weekCount?}], habitProgress{done,total}, thought, monthDots[{date, categoryColors[]}], activeChallenge? }` |
+| GET | `/dashboard?date=` | `{ date, overdue[], today[], thisWeek[], thisMonth[], habits[{habit, done, currentStreak, weekCount?}], habitProgress{done,total}, thought, monthDots[{date, categoryColors[]}], body?, workedOut, challenges[] }` |
 |---|---|---|
 
 ### Категории
@@ -781,7 +806,7 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 | PUT | `/vision/sections/order` | |
 | POST | `/vision/sections/{id}/items` | |
 | PUT/DELETE | `/vision/items/{id}` | |
-| POST | `/import` | `{ goals, visionSections }` → брой добавени и пропуснати; съществуващите заглавия се пропускат |
+| POST | `/import` | `{ goals, visionSections, workoutPlans, stretches, recipes, nutritionTargets }` → брой добавени и пропуснати; съществуващите заглавия се пропускат |
 
 ### Книги
 | GET/POST | `/books` | `?status=&page=` |
@@ -790,27 +815,32 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 | POST | `/books/{id}/start` / `/finish` | BR-BOOK-2 |
 | GET | `/books/stats?year=` | `{ finishedCount, averageRating }` |
 
-### Фитнес
-| GET/POST | `/exercises` | `?type=&area=&q=` |
+### Тяло и неделен преглед
+| GET | `/body?from=&to=` | попълнените дни |
 |---|---|---|
-| GET/PATCH/DELETE | `/exercises/{id}` | BR-FIT-1 |
-| GET | `/exercises/{id}/progress` | `[{ date, maxWeight, volume }]` |
-| GET/POST | `/workouts` | `?from=&to=&page=` |
-| GET/PUT/DELETE | `/workouts/{id}` | PUT заменя целия набор серии |
-| GET | `/workouts/last?title=` | за „Copy last workout“ (BR-FIT-2) |
-| GET/PUT | `/settings/stretching-intro` | `{ markdown }` |
+| PUT | `/body/{date}` | `{ waterMl, sleepHours, stretchMinutes }` (BR-BODY-1) |
+| GET/PUT | `/weekly-reviews/{date}` | коя да е дата от седмицата; GET връща и `previousFocus`, `summary` |
+
+### Фитнес
+| GET/POST | `/workout-plans` | |
+|---|---|---|
+| PUT/DELETE | `/workout-plans/{id}` | BR-FIT-1 |
+| GET/POST | `/workouts` | `?from=&to=` |
+| PUT/DELETE | `/workouts/{id}` | PUT заменя и упражненията |
+| GET | `/workouts/progress` | по упражнения (BR-FIT-3) |
+| GET/POST | `/stretches` | |
+| PUT/DELETE | `/stretches/{id}` | |
 
 ### Хранене
-| GET/POST | `/recipes` | `?mealType=&difficulty=&q=&page=` |
+| GET/POST | `/recipes` | |
 |---|---|---|
-| GET/PATCH/DELETE | `/recipes/{id}` | |
-| GET | `/meal-plan?weekStart=` | записи + дневни суми макроси + цели |
+| PUT/DELETE | `/recipes/{id}` | BR-MEAL-4 |
+| GET/DELETE | `/meal-plan?weekStart=` | записи, дневни суми и цели; DELETE изчиства седмицата |
 | POST | `/meal-plan/entries` | |
-| PATCH/DELETE | `/meal-plan/entries/{id}` | |
+| PUT/DELETE | `/meal-plan/entries/{id}` | |
 | POST | `/meal-plan/copy-previous-week?weekStart=` | BR-MEAL-2 |
-| DELETE | `/meal-plan?weekStart=` | изчиства седмицата |
 | GET | `/meal-plan/shopping-list?weekStart=` | `[{ text, count }]` |
-| GET/PUT | `/nutrition-targets` | |
+| PUT | `/nutrition-targets` | |
 
 ### Финанси
 | GET/POST | `/transactions` | `?from=&to=&type=&categoryId=&tripId=&q=&page=` |
@@ -840,11 +870,10 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 | GET/PUT/DELETE | `/outfits/{id}` | |
 
 ### Предизвикателства, чеклисти
-| GET/POST | `/challenges` | `?status=` (с изчислен `status`, `dayNumber`, `completedDays`) |
+| GET/POST | `/challenges` | с изчислен `status`, `dayNumber`, `completedDays` |
 |---|---|---|
-| GET | `/challenges/templates` | вградени шаблони |
-| GET/PATCH/DELETE | `/challenges/{id}` | BR-CH-5 |
-| PUT/DELETE | `/challenges/{id}/rules/{ruleId}/checks/{date}` | BR-CH-1..3 |
+| DELETE | `/challenges/{id}` | |
+| PUT/DELETE | `/challenges/{id}/rules/{ruleId}/checks/{date}` | BR-CH-1..3, BR-CH-6; 409 `challenge.closed` |
 | POST | `/challenges/{id}/abandon` / `/restart` | |
 | GET/POST | `/checklists` | |
 | GET/PUT/DELETE | `/checklists/{id}` | PUT заменя секциите и елементите |
@@ -920,13 +949,13 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 - AC-BOOK-1: „Finish“ на книга задава днешна дата и позволява оценка 4.5; оценка 4.3 връща 400.
 
 **P2/P3**
-- AC-FIT-1: „Copy last workout“ за „Glutes day“ попълва формата с упражненията и сериите от последната такава тренировка с днешна дата; нищо не се записва преди Save.
-- AC-FIT-2: Опит за изтриване на упражнение, използвано в тренировка, показва съобщение и не го изтрива (409).
+- AC-FIT-1: „Запиши я“ за ден от програмата попълва формата с упражненията и последните тежести с днешна дата; нищо не се записва преди Save.
+- AC-FIT-2: Записана тренировка отмята навика „Тренировка“; изтриването ѝ маха само автоматичната отметка.
 - AC-MEAL-1: Седмица с рецепта 400 kcal × 1.5 порции в понеделник показва 600 kcal за понеделник.
 - AC-FIN-1: При приходи 2000 € и разходи 1250,40 € за месеца картите показват баланс 749,60 € (BG формат), а топ 10 е сортиран по сума низходящо.
 - AC-FIN-2: Транзакция тип EXPENSE с категория от тип INCOME връща 400.
 - AC-PRJ-1: Проект с 4 задачи, от които 1 DONE, показва 25 %.
-- AC-CH-1: Strict предизвикателство, започнало преди 3 дни, с непълен вчерашен ден е FAILED, отметките му са заключени, а „Restart“ създава ново, започващо днес.
+- AC-CH-1: Strict предизвикателство, започнало преди 3 дни, с непълен ден преди вчера е FAILED, отметките му са заключени, а „Restart“ създава ново, започващо днес.
 - AC-CL-1: „Reset“ на „1 week reset“ премахва всички отметки.
 - AC-PWA-1: На iPhone (Safari) приложението се инсталира от „Add to Home Screen“, отваря се без адресна лента и показва app shell без мрежа.
 

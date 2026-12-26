@@ -5,10 +5,13 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
+import { BodyCard } from '@/features/body/BodyCard'
+import { ChallengeToday } from '@/features/challenges/ChallengeToday'
 import { HabitChecklist } from '@/features/habits/HabitChecklist'
 import { YearCard } from '@/features/habits/YearCard'
 import { MoodPicker } from '@/features/mood/MoodPicker'
 import { ReflectionPrompt } from '@/features/reflections/ReflectionPrompt'
+import { ReviewPrompt } from '@/features/review/ReviewPrompt'
 import { ThoughtCard } from '@/features/thoughts/ThoughtCard'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
@@ -55,6 +58,7 @@ function DashboardContent({ me }: { me: Me }) {
         )}
       </header>
 
+      {has('review') && <ReviewPrompt today={today} weekStart={me.weekStart} />}
       {has('reflections') && <ReflectionPrompt today={today} />}
       <ErrorNote error={error} />
       {isPending && (
@@ -67,6 +71,12 @@ function DashboardContent({ me }: { me: Me }) {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="contents lg:block lg:space-y-5">
             {has('tasks') && <TodayTasks data={data} />}
+            {has('challenges') &&
+              data.challenges.map((challenge) => (
+                <div key={challenge.id} className="order-3">
+                  <ChallengeToday challenge={challenge} today={today} />
+                </div>
+              ))}
             {has('thoughts') && (
               <div className="order-3">
                 <ThoughtCard date={today} thought={data.thought} />
@@ -86,6 +96,11 @@ function DashboardContent({ me }: { me: Me }) {
               >
                 <HabitChecklist habits={data.habits} date={today} />
               </Card>
+            )}
+            {has('fitness') && (
+              <div className="order-3">
+                <BodyCard date={today} day={data.body} workedOut={data.workedOut} />
+              </div>
             )}
             {has('mood') && (
               <Card

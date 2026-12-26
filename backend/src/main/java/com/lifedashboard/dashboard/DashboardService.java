@@ -1,9 +1,13 @@
 package com.lifedashboard.dashboard;
 
 
+import com.lifedashboard.body.BodyService;
 import com.lifedashboard.category.CategoryKind;
 import com.lifedashboard.category.CategoryResponse;
 import com.lifedashboard.category.CategoryService;
+import com.lifedashboard.challenge.ChallengeService;
+import com.lifedashboard.challenge.ChallengeStatus;
+import com.lifedashboard.fitness.WorkoutService;
 import com.lifedashboard.habit.HabitFrequency;
 import com.lifedashboard.habit.HabitService;
 import com.lifedashboard.habit.HabitTodayResponse;
@@ -37,15 +41,21 @@ class DashboardService {
     private final HabitService habits;
     private final ThoughtService thoughts;
     private final MoodService moods;
+    private final BodyService body;
+    private final WorkoutService workouts;
+    private final ChallengeService challenges;
     private final CategoryService categories;
     private final UserCalendars calendars;
 
     DashboardService(TaskService tasks, HabitService habits, ThoughtService thoughts, MoodService moods,
-            CategoryService categories, UserCalendars calendars) {
+            BodyService body, WorkoutService workouts, ChallengeService challenges, CategoryService categories, UserCalendars calendars) {
         this.tasks = tasks;
         this.habits = habits;
         this.thoughts = thoughts;
         this.moods = moods;
+        this.body = body;
+        this.workouts = workouts;
+        this.challenges = challenges;
         this.categories = categories;
         this.calendars = calendars;
     }
@@ -68,6 +78,9 @@ class DashboardService {
                 progressOf(todaysHabits),
                 thoughts.find(userId, date).map(ThoughtResponse::text).orElse(null),
                 moods.find(userId, date).orElse(null),
+                body.find(userId, date).orElse(null),
+                !workouts.range(userId, date, date).isEmpty(),
+                challenges.list(userId).stream().filter(c -> c.status() == ChallengeStatus.ACTIVE).toList(),
                 monthDots(userId, planned, month));
     }
 

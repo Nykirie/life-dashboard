@@ -4,14 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import LoginPage from '@/features/auth/LoginPage'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
+import BodyPage from '@/features/body/BodyPage'
+import ChallengesPage from '@/features/challenges/ChallengesPage'
 import DashboardPage from '@/features/dashboard/DashboardPage'
+import FitnessPage from '@/features/fitness/FitnessPage'
+import StretchingPage from '@/features/fitness/StretchingPage'
 import GoalsPage from '@/features/goals/GoalsPage'
 import HabitDetailPage from '@/features/habits/HabitDetailPage'
 import HabitsManagePage from '@/features/habits/HabitsManagePage'
 import HabitsPage from '@/features/habits/HabitsPage'
+import MealsPage from '@/features/meals/MealsPage'
 import MoodPage from '@/features/mood/MoodPage'
 import ReflectionPage from '@/features/reflections/ReflectionPage'
 import ReflectionsPage from '@/features/reflections/ReflectionsPage'
+import ReviewPage from '@/features/review/ReviewPage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import TasksPage from '@/features/tasks/TasksPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
@@ -41,6 +47,12 @@ const pages = [
   { path: '/goals', module: 'goals', element: <GoalsPage /> },
   { path: '/vision', module: 'vision', element: <VisionPage /> },
   { path: '/mood', module: 'mood', element: <MoodPage /> },
+  { path: '/review', module: 'review', element: <ReviewPage /> },
+  { path: '/body', module: 'fitness', element: <BodyPage /> },
+  { path: '/fitness', module: 'fitness', element: <FitnessPage /> },
+  { path: '/fitness/stretching', module: 'fitness', element: <StretchingPage /> },
+  { path: '/meals', module: 'meals', element: <MealsPage /> },
+  { path: '/challenges', module: 'challenges', element: <ChallengesPage /> },
   { path: '/reflections', module: 'reflections', element: <ReflectionsPage /> },
   { path: '/reflections/:month', module: 'reflections', element: <ReflectionPage /> },
 ]

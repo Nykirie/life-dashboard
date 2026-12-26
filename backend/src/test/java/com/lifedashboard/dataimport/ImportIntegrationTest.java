@@ -47,4 +47,22 @@ class ImportIntegrationTest extends ApiTestSupport {
 
         call(GET, "/api/v1/goals", session, null).andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void run_addsTheBodyAndFoodData_once() throws Exception {
+        Cookie session = newSession();
+        String data = """
+                {"workoutPlans":[{"name":"Day 1","exercises":[{"name":"Squat","sets":4,"reps":12}]}],
+                 "stretches":[{"name":"Cobra","areas":["CORE"]}],"recipes":[{"name":"Soup"}],
+                 "nutritionTargets":{"calories":1700}}""";
+
+        call(POST, URL, session, data).andExpect(status().isOk())
+                .andExpect(jsonPath("$.workoutPlans").value(1)).andExpect(jsonPath("$.stretches").value(1))
+                .andExpect(jsonPath("$.recipes").value(1)).andExpect(jsonPath("$.nutritionTargets").value(true))
+                .andExpect(jsonPath("$.skipped").value(0));
+        call(POST, URL, session, data).andExpect(jsonPath("$.nutritionTargets").value(false))
+                .andExpect(jsonPath("$.skipped").value(4));
+
+        call(GET, "/api/v1/workout-plans", session, null).andExpect(jsonPath("$[*].name", contains("Day 1")));
+    }
 }

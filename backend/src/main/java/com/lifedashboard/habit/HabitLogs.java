@@ -45,14 +45,23 @@ class HabitLogs {
     }
 
     /** Idempotent: marking a day that is already done changes nothing. */
-    void add(UUID userId, UUID habitId, LocalDate date) {
-        jdbc.sql("INSERT INTO habit_logs (id, user_id, habit_id, log_date, created_at, updated_at) "
-                        + "VALUES (:id, :userId, :habitId, :date, :now, :now) ON CONFLICT (habit_id, log_date) DO NOTHING")
+    void add(UUID userId, UUID habitId, LocalDate date, boolean automatic) {
+        jdbc.sql("INSERT INTO habit_logs (id, user_id, habit_id, log_date, automatic, created_at, updated_at) "
+                        + "VALUES (:id, :userId, :habitId, :date, :automatic, :now, :now) ON CONFLICT (habit_id, log_date) DO NOTHING")
                 .param("id", UUID.randomUUID())
                 .param("userId", userId)
                 .param("habitId", habitId)
                 .param("date", date)
+                .param("automatic", automatic)
                 .param("now", Timestamp.from(Instant.now(clock)))
+                .update();
+    }
+
+    /** Leaves a day that was ticked by hand. */
+    void removeAutomatic(UUID habitId, LocalDate date) {
+        jdbc.sql("DELETE FROM habit_logs WHERE habit_id = :habitId AND log_date = :date AND automatic")
+                .param("habitId", habitId)
+                .param("date", date)
                 .update();
     }
 

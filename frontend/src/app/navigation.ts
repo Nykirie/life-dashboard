@@ -1,10 +1,12 @@
 import {
   BookOpen,
+  CalendarCheck,
   CalendarDays,
   CalendarHeart,
   CheckCheck,
   FileText,
   FolderKanban,
+  HeartPulse,
   Home,
   ListChecks,
   NotebookPen,
@@ -44,12 +46,14 @@ export const navGroups: NavGroup[] = [
       { id: 'planner', to: '/tasks?view=week', icon: CalendarDays, module: 'tasks' },
       { id: 'habits', to: '/habits', icon: CheckCheck, module: 'habits' },
       { id: 'mood', to: '/mood', icon: Smile, module: 'mood' },
+      { id: 'review', to: '/review', icon: CalendarCheck, module: 'review' },
       { id: 'reflections', to: '/reflections', icon: NotebookPen, module: 'reflections' },
     ],
   },
   {
     id: 'fitness',
     items: [
+      { id: 'body', to: '/body', icon: HeartPulse, module: 'fitness' },
       { id: 'fitnessPlanner', to: '/fitness', icon: Dumbbell, module: 'fitness' },
       { id: 'stretching', to: '/fitness/stretching', icon: Activity, module: 'fitness' },
     ],
@@ -93,6 +97,13 @@ export const navGroups: NavGroup[] = [
 ]
 
 export const routePath = (item: NavItem) => item.to.split('?')[0]
+
+/** The page an address belongs to; the longest match wins, since "/fitness/stretching" is its own page. */
+export const navItemOf = (pathname: string): NavItem | undefined =>
+  navGroups
+    .flatMap((g) => g.items)
+    .filter((i) => `${pathname}/`.startsWith(`${routePath(i)}/`))
+    .toSorted((a, b) => routePath(b).length - routePath(a).length)[0]
 
 export function visibleGroups(enabledModules: string[]): NavGroup[] {
   return navGroups

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { routePath, visibleGroups, navGroups } from './navigation'
+import { navItemOf, routePath, visibleGroups, navGroups } from './navigation'
 
 describe('visibleGroups', () => {
   it('hides items of modules that are not enabled and drops empty groups', () => {
@@ -9,10 +9,10 @@ describe('visibleGroups', () => {
     expect(groups[0].items.map((i) => i.id)).toEqual(['planner', 'habits'])
   })
 
-  it('shows both fitness items when the fitness module is enabled', () => {
+  it('shows every fitness item when the fitness module is enabled', () => {
     const items = visibleGroups(['fitness']).flatMap((g) => g.items.map((i) => i.id))
 
-    expect(items).toEqual(['fitnessPlanner', 'stretching'])
+    expect(items).toEqual(['body', 'fitnessPlanner', 'stretching'])
   })
 
   it('returns nothing when no module is enabled', () => {
@@ -25,5 +25,14 @@ describe('routePath', () => {
     const planner = navGroups[0].items.find((i) => i.id === 'planner')!
 
     expect(routePath(planner)).toBe('/tasks')
+  })
+})
+
+describe('navItemOf', () => {
+  it('finds the page of an address, also of the pages below it', () => {
+    expect(navItemOf('/fitness/stretching')?.id).toBe('stretching')
+    expect(navItemOf('/fitness')?.id).toBe('fitnessPlanner')
+    expect(navItemOf('/habits/manage')?.id).toBe('habits')
+    expect(navItemOf('/settings')).toBeUndefined()
   })
 })
