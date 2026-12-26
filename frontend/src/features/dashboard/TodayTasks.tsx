@@ -82,7 +82,7 @@ export function TodayTasks({ data }: { data: Dashboard }) {
     <Card
       title={t('tasks.title')}
       icon={ListTodo}
-      className="flex flex-col xl:grow-[999]"
+      className="flex grow flex-col"
       action={
         <Link to="/week" className="text-sm text-muted hover:underline">
           {t('dashboard.openWeek')}
@@ -106,17 +106,7 @@ export function TodayTasks({ data }: { data: Dashboard }) {
         </Button>
       </form>
       <ErrorNote error={create.error ?? update.error ?? moveToToday.error} />
-      <FitList
-        className="mt-3"
-        more={(count) => (
-          <>
-            <span>{t('dashboard.more', { count })}</span>
-            <Link to="/week" className="underline">
-              {t('dashboard.moreTasks')}
-            </Link>
-          </>
-        )}
-      >
+      <FitList className="mt-3" more={(count) => t('dashboard.more', { count })}>
         <div className="space-y-3">
           {(data.today.length > 0 || !hasOther) && (
             <section data-fit-group aria-label={t('tasks.today')}>

@@ -21,7 +21,7 @@ export function WorkoutRow({ today, end }: { today: string; end?: ReactNode }) {
   const next = plans.data && workouts.data && nextPlan(plans.data, workouts.data)
 
   return (
-    <BodyRow center icon={<Dumbbell size={22} className="text-accent" aria-hidden />} end={end}>
+    <BodyRow icon={<Dumbbell size={22} className="text-accent" aria-hidden />} end={end}>
       <BodyLine
         label={t('body.workout')}
         text={

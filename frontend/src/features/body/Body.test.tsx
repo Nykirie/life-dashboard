@@ -34,19 +34,19 @@ afterEach(() => vi.restoreAllMocks())
 describe('the body in My day', () => {
   it('adds up quick taps and keeps the other values', async () => {
     renderWithProviders(<DashboardPage />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Other amount' }))
-    const add = screen.getByRole('button', { name: 'Add 250 ml of water' })
+    await userEvent.selectOptions(await screen.findByLabelText('Bottle size'), '890 ml')
+    const add = screen.getByRole('button', { name: 'Add 1 bottle of water' })
 
     await userEvent.click(add)
     await userEvent.click(add)
     await userEvent.selectOptions(screen.getByLabelText('How long did you sleep?'), '7.5')
 
     await waitFor(() =>
-      expect(stored).toEqual({ date: today, waterMl: 500, sleepHours: 7.5, stretchMinutes: 0 }),
+      expect(stored).toEqual({ date: today, waterMl: 1780, sleepHours: 7.5, stretchMinutes: 0 }),
     )
-    expect(screen.getByText('0.5 of 2 l')).toBeInTheDocument()
+    expect(screen.getByText('1.78 of 2 l')).toBeInTheDocument()
     expect(screen.getByText('7.5 of 8 h')).toBeInTheDocument()
-    expect(document.querySelector('[data-share="0.25"]')).toBeInTheDocument()
+    expect(document.querySelector('[data-share="0.89"]')).toBeInTheDocument()
   })
 
   it('adds a whole bottle of the chosen size and remembers the size', async () => {
@@ -54,19 +54,17 @@ describe('the body in My day', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add 1 bottle of water' }))
     await waitFor(() => expect(stored?.waterMl).toBe(1180))
 
-    await userEvent.click(screen.getByRole('button', { name: 'Other amount' }))
-    await userEvent.selectOptions(screen.getByLabelText('Bottle size'), '1.4 l')
+    await userEvent.selectOptions(screen.getByLabelText('Bottle size'), '1400 ml')
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 bottle of water' }))
     await waitFor(() => expect(stored?.waterMl).toBe(2580))
     const less = screen.getByRole('button', { name: 'Remove 1 bottle of water' })
-    expect(less).toHaveTextContent('−1 bottle')
+    expect(less).toHaveTextContent('−1')
     await userEvent.click(less)
     await waitFor(() => expect(stored?.waterMl).toBe(1180))
 
     unmount()
     renderWithProviders(<DashboardPage />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Other amount' }))
-    expect(screen.getByLabelText('Bottle size')).toHaveValue('1400')
+    expect(await screen.findByLabelText('Bottle size')).toHaveValue('1400')
   })
 
   it('goes back to what is saved when saving fails', async () => {

@@ -1,11 +1,11 @@
-import { Utensils } from 'lucide-react'
+import { ArrowRight, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { AmountBar } from '@/components/charts/AmountBar'
 import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { PILL, Pill } from '@/components/ui/Pill'
+import { Pill } from '@/components/ui/Pill'
 import { formatNumber } from '@/lib/numbers'
 import { MealForm } from './MealForm'
 import { MEAL_TYPES, withEaten } from './api'
@@ -96,10 +96,14 @@ export function MealsToday({ date }: { date: string }) {
             })}
           </ul>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Pill onClick={() => setForm({})}>+ {t('meals.addMeal')}</Pill>
-          <Link to="/meals/shopping" className={PILL}>
+          <Link
+            to="/meals/shopping"
+            className="flex items-center gap-1 text-sm text-accent underline underline-offset-2 hover:text-accent-strong"
+          >
             {t('meals.shopping')}
+            <ArrowRight size={14} aria-hidden />
           </Link>
         </div>
         <ErrorNote error={error ?? recipes.error ?? saveMeal.error} />

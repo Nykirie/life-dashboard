@@ -65,17 +65,7 @@ export function GoalsCard() {
     >
       <ErrorNote error={error} />
       {active?.length === 0 && <p className="text-sm text-muted">{t('goals.empty')}</p>}
-      <FitList
-        fill
-        more={(count) => (
-          <>
-            <span>{t('dashboard.more', { count })}</span>
-            <Link to="/goals" className="underline">
-              {t('goals.openForMore')}
-            </Link>
-          </>
-        )}
-      >
+      <FitList more={(count) => t('dashboard.more', { count })}>
         <ul
           className={`flex grow flex-col gap-3 ${active && active.length > 3 ? 'justify-between' : ''}`}
         >

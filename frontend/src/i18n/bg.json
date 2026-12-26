@@ -191,7 +191,6 @@
     "addTaskButton": "Добави задача",
     "openWeek": "Към седмицата",
     "more": "Още {{count}}",
-    "moreTasks": "Виж всички в седмицата",
     "openHabits": "Към навиците",
     "myDay": "Моят ден",
     "openBoard": "Отвори vision board"
@@ -504,7 +503,6 @@
     "allStepsDone": "Всички стъпки са готови.",
     "noSteps": "Още няма стъпки.",
     "open": "Към целите",
-    "openForMore": "Виж всички в целите",
     "step": {
       "add": "Добави стъпка",
       "addTo": "Добави стъпка в „{{name}}“",
@@ -611,8 +609,6 @@
     "water": "Вода",
     "liters": "{{done}} от {{goal}} л",
     "ml": "мл",
-    "moreWater": "Добави {{ml}} мл вода",
-    "lessWater": "Махни {{ml}} мл вода",
     "sleep": "Сън",
     "hours": "{{hours}} ч",
     "notEntered": "Не е въведен",
@@ -635,14 +631,11 @@
     "sleepHours": "Сън, ч",
     "stretchMinutes": "Разтягане, мин",
     "yes": "Да",
-    "bottle": "+1 бутилка",
-    "bottleLess": "−1 бутилка",
+    "bottle": "Бутилка",
     "moreBottle": "Добави 1 бутилка вода",
     "lessBottle": "Махни 1 бутилка вода",
     "bottleSize": "Размер на бутилката",
-    "bottleLiters": "{{liters}} л",
-    "hoursOf": "{{done}} от {{goal}} ч",
-    "otherAmount": "Друго количество"
+    "hoursOf": "{{done}} от {{goal}} ч"
   },
   "fitness": {
     "next": "Следваща по програмата",

@@ -42,15 +42,15 @@ export function HabitName({ item: { habit, weekCount, currentStreak } }: { item:
   const { t } = useTranslation()
   return (
     <>
-      <span className="min-w-0 flex-1 truncate">{habitLabel(t, habit)}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{habitLabel(t, habit)}</span>
       {weekCount !== null && (
-        <span className="text-xs text-muted">
+        <span className="text-xs text-sage">
           {t('habits.weekCount', { done: weekCount, target: habit.weeklyTarget })}
         </span>
       )}
       {currentStreak > 0 && (
         <span
-          className="flex items-center gap-0.5 text-sm tabular-nums text-muted"
+          className="flex items-center gap-0.5 text-sm tabular-nums text-sage"
           title={t('habits.currentStreak')}
         >
           <Flame size={15} aria-hidden />

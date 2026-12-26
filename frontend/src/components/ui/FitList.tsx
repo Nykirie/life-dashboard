@@ -10,8 +10,6 @@ interface Props {
   children: ReactNode
   /** The line at the bottom when some of the items do not fit. */
   more: (hidden: number) => ReactNode
-  /** Spreads the content over the whole height instead of keeping the card low. */
-  fill?: boolean
   className?: string
 }
 
@@ -19,7 +17,7 @@ interface Props {
  * A list in a `Card` that takes the height the cards beside it leave and hides the items that do
  * not fit. Items are marked with `data-fit`; a `data-fit-group` goes away with its last item.
  */
-export function FitList({ children, more, fill, className = '' }: Props) {
+export function FitList({ children, more, className = '' }: Props) {
   const list = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const [hidden, setHidden] = useState(0)
@@ -29,10 +27,6 @@ export function FitList({ children, more, fill, className = '' }: Props) {
     const inner = content.current
     if (!box || !inner) return
     box.style.minHeight = `${Math.min(inner.offsetHeight, MIN_HEIGHT)}px`
-    const card = box.closest('section')
-    if (card && !fill) {
-      card.style.maxHeight = `${Math.ceil(card.offsetHeight - box.offsetHeight + inner.offsetHeight)}px`
-    }
     const { top, height } = box.getBoundingClientRect()
     const overflows = inner.offsetHeight > height + 1
     const bottom = overflows ? top + height - MORE_HEIGHT : Infinity
@@ -54,7 +48,7 @@ export function FitList({ children, more, fill, className = '' }: Props) {
       show(group, visible)
     }
     setHidden(count)
-  }, [fill])
+  }, [])
 
   // The children may have changed.
   useLayoutEffect(fit)
@@ -72,11 +66,11 @@ export function FitList({ children, more, fill, className = '' }: Props) {
       ref={list}
       className={`relative -mx-1 flex flex-col overflow-hidden px-1 xl:h-0 xl:grow ${className}`}
     >
-      <div ref={content} className={`shrink-0 ${fill ? 'flex grow flex-col' : 'flow-root'}`}>
+      <div ref={content} className="flex shrink-0 grow flex-col">
         {children}
       </div>
       {hidden > 0 && (
-        <div className="absolute inset-x-1 bottom-0 flex h-7 items-end justify-between gap-3 bg-white text-sm text-muted">
+        <div className="absolute inset-x-1 bottom-0 flex h-7 items-end bg-white text-sm text-muted">
           {more(hidden)}
         </div>
       )}
