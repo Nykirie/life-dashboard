@@ -720,6 +720,8 @@
     "food": "Food",
     "open": "Open menu",
     "kcal": "kcal",
+    "kcalLeft": "kcal left",
+    "kcalOver": "kcal over",
     "g": "g",
     "ofTarget": "{{done}} of {{target}} {{unit}}",
     "proteinShort": "{{value}} g protein",

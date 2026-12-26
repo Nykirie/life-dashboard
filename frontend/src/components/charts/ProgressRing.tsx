@@ -1,15 +1,19 @@
+import type { ReactNode } from 'react'
+
 interface ProgressRingProps {
   done: number
   total: number
   label: string
   size?: number
+  /** Shown in the middle in place of the percentage. */
+  children?: ReactNode
 }
 
-export function ProgressRing({ done, total, label, size = 72 }: ProgressRingProps) {
+export function ProgressRing({ done, total, label, size = 72, children }: ProgressRingProps) {
   const stroke = 7
   const radius = (size - stroke) / 2
   const length = 2 * Math.PI * radius
-  const part = total === 0 ? 0 : done / total
+  const part = total === 0 ? 0 : Math.min(1, done / total)
   return (
     <div
       role="img"
@@ -40,8 +44,8 @@ export function ProgressRing({ done, total, label, size = 72 }: ProgressRingProp
           />
         )}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold">
-        {Math.round(part * 100)}%
+      <span className="absolute inset-0 flex flex-col items-center justify-center text-sm font-semibold">
+        {children ?? `${Math.round(part * 100)}%`}
       </span>
     </div>
   )

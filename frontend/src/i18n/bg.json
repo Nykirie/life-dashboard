@@ -720,6 +720,8 @@
     "food": "Храна",
     "open": "Към менюто",
     "kcal": "ккал",
+    "kcalLeft": "ккал остават",
+    "kcalOver": "ккал над целта",
     "g": "г",
     "ofTarget": "{{done}} от {{target}} {{unit}}",
     "proteinShort": "{{value}} г протеин",
