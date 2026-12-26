@@ -38,3 +38,6 @@
 | 2026-12-26 | "→ Task" and "→ Habit" open the prefilled form; there are no `to-task`/`to-habit` endpoints | Cancelling must not leave a record behind |
 | 2026-12-26 | An image is uploaded when its form is saved, and there is no `DELETE /files/{id}` | Files disappear with the last record that uses them (BR-FILE-4). If saving fails after the upload, the unused file stays on disk |
 | 2026-12-26 | Notion data comes in through a general JSON import that skips titles already there; photos are added by hand | No Notion key in the app, no personal data in git, and loading twice is safe |
+| 2026-12-26 | Mood and energy are two ratings from 1 to 5 without a note | One tap a day is easy to keep; words belong in the daily thought |
+| 2026-12-26 | "Tasks done" in a month counts tasks by the day they were finished, in the user's time zone | It answers what was done that month, not what was planned |
+| 2026-12-26 | The Mac reminder is a small window from `launchd`, set up by the script and not in Settings | The app runs in Docker and cannot reach macOS; a window needs no permission and its button opens the app |

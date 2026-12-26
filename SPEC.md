@@ -296,8 +296,14 @@ life-dashboard/
 
 ### 3.8 Месечна рефлексия — `/reflections` (P1)
 Списък по месеци. Детайл `/reflections/2026-12`:
-- Три текстови полета (Markdown): **Highlights**, **Challenges**, **Reflection**. Автоматичен запис 1 s след последната промяна (debounce), с индикатор „Saved“.
-- Блок само за четене: % изпълнение на всеки навик за месеца, брой изпълнени задачи, цели, завършени през месеца.
+- Три текстови полета: **Highlights**, **Challenges**, **Reflection**. Автоматичен запис 1 s след последната промяна (debounce), с индикатор „Saved“.
+- Блок само за четене: % изпълнение на всеки навик за месеца, брой изпълнени задачи, цели, завършени през месеца, средно настроение и енергия.
+
+### 3.8.1 Настроение и енергия — `/mood`
+- На dashboard-а: две скали с по пет икони (настроение и енергия, 1–5). Едно докосване записва; второ върху същото изчиства оценката.
+- `/mood`: избор на ден (и минал) със същите две скали, годишен heatmap и средна стойност за всяка скала, ◀ ▶ за годината.
+- Около края на месеца (последните 3 дни и първите 5 от следващия) dashboard-ът кани към рефлексията, докато тя не е написана.
+- Напомняне на Mac: `scripts/life-dashboard.sh remind on 21:00` показва всяка вечер прозорец с бутон, който отваря приложението.
 
 ### 3.9 Book tracker — `/books` (P1)
 - Табове: **Reading | Want to read | Finished | All**.
@@ -470,6 +476,9 @@ UNIQUE (`habit_id`, `log_date`). **Наличието на ред означав
 #### daily_thoughts
 `user_id`, `thought_date DATE`, `text VARCHAR(1000)`. UNIQUE (`user_id`, `thought_date`).
 
+#### mood_entries
+`user_id`, `entry_date DATE`, `mood INT NULL` (1–5), `energy INT NULL` (1–5), поне едното попълнено. UNIQUE (`user_id`, `entry_date`).
+
 #### monthly_reflections (P1)
 `user_id`, `month DATE` (винаги 1-во число), `highlights TEXT`, `challenges TEXT`, `reflection TEXT`. UNIQUE (`user_id`, `month`).
 
@@ -620,7 +629,8 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 
 ### Мисли и рефлексии
 - **BR-THT-1:** най-много една мисъл на ден. `PUT /thoughts/{date}` е upsert. Празен текст изтрива записа.
-- **BR-REF-1:** рефлексията за месец се създава при първия запис (upsert по `month`). Може да е за минал или текущ месец, но не за бъдещ.
+- **BR-REF-1:** рефлексията за месец се създава при първия запис (upsert по `month`). Може да е за минал или текущ месец, но не за бъдещ. Три празни текста изтриват записа.
+- **BR-MOOD-1:** най-много един запис на ден, не за бъдещ ден. `PUT /moods/{date}` е upsert; без нито една оценка записът се изтрива.
 
 ### Цели и Vision
 - **BR-GOAL-1:** `completed_at` не може да е в бъдещето. Reopen го изчиства.
@@ -749,8 +759,10 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 | PUT | `/thoughts/{date}` | `{ text }` (BR-THT-1) |
 | DELETE | `/thoughts/{date}` | |
 | GET | `/reflections` | списък по месеци |
-| GET | `/reflections/{month}` | `{ month, highlights, challenges, reflection, summary{ habitRates[], tasksDone, goalsCompleted[] } }` |
-| PUT | `/reflections/{month}` | upsert |
+| GET | `/reflections/{month}` | `{ month, text{ highlights, challenges, reflection }, summary{ habitRates[], tasksDone, goalsCompleted[], averageMood, averageEnergy } }` |
+| PUT | `/reflections/{month}` | upsert → 204 |
+| GET | `/moods?year=` | оценените дни от годината |
+| PUT | `/moods/{date}` | `{ mood, energy }`, upsert; 204, ако записът е изтрит |
 
 ### Файлове
 | POST | `/files` | multipart `file` → `{ id, originalName, contentType, sizeBytes, url }` |
