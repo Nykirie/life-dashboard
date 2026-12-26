@@ -1,14 +1,21 @@
 version: 2
+
+# One pull request a month with every library update, instead of one per library.
+multi-ecosystem-groups:
+  dependencies:
+    schedule: { interval: monthly }
+    commit-message: { prefix: "chore(deps)" }
+
 updates:
   - package-ecosystem: maven
     directory: /backend
-    schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
+    patterns: ["*"]
+    multi-ecosystem-group: dependencies
   - package-ecosystem: npm
     directory: /frontend
-    schedule: { interval: weekly }
-    commit-message: { prefix: "chore(deps)" }
+    patterns: ["*"]
+    multi-ecosystem-group: dependencies
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
-    commit-message: { prefix: "ci(deps)" }
+    patterns: ["*"]
+    multi-ecosystem-group: dependencies
