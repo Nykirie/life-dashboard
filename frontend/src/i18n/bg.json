@@ -584,7 +584,6 @@
     },
     "recent": "Последните 7 дни",
     "monthTitle": "Как мина месецът",
-    "yearTitle": "{{year}} по месеци",
     "monthSummary": "{{scale}}: {{days}} дни с оценка, средно {{value}} от 5",
     "monthOf": "{{month}}: настроение {{mood}}, енергия {{energy}}",
     "fewDays": "Оцени още няколко дни и ще се появи линия.",

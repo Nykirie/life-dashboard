@@ -9,7 +9,7 @@ import { average, formatAverage } from './average'
 import { ICONS } from './icons'
 
 const WIDTH = 460
-const HEIGHT = 188
+const HEIGHT = 226
 const PAD = { top: 14, right: 14, bottom: 28, left: 40 }
 const BASE = HEIGHT - PAD.bottom
 
@@ -67,7 +67,7 @@ function ScaleLine({ scale, length, entries }: Props & { scale: Scale }) {
           <Highest x={4} y={y(5) - 9} size={18} strokeWidth={1.75} />
           <Lowest x={4} y={y(1) - 9} size={18} strokeWidth={1.75} />
         </g>
-        <g className="fill-muted text-[12px]">
+        <g className="fill-muted text-[15px]">
           {[1, 8, 15, 22, length].map((day) => (
             <text key={day} x={x(day)} y={HEIGHT - 6} textAnchor="middle">
               {day}

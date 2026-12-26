@@ -34,12 +34,16 @@ function MoodContent({ me }: { me: Me }) {
   const goToMonth = (month: string) => pick(endOfMonth(month))
   const rate = (day: string) => {
     pick(day)
-    picker.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    picker.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
   }
 
   return (
     <div className="space-y-5">
-      <div ref={picker} className="grid scroll-mt-28 gap-5 lg:grid-cols-2">
+      <ErrorNote error={error} />
+      <div
+        ref={picker}
+        className="grid scroll-mt-28 gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11.5rem]"
+      >
         <Card title={t('mood.howWasIt')} icon={Smile}>
           <div className="space-y-4">
             <Field label={t('mood.day')}>
@@ -67,13 +71,9 @@ function MoodContent({ me }: { me: Me }) {
           </div>
         </Card>
         <RecentDays today={today} date={date} onPick={pick} />
-      </div>
-
-      <ErrorNote error={error} />
-      {isPending && <div className="h-40 animate-pulse rounded-xl bg-soft" />}
-      {data && (
-        <>
-          <div className="grid gap-5 lg:grid-cols-2">
+        {isPending && <div className="h-40 animate-pulse rounded-2xl bg-soft lg:col-span-2" />}
+        {data && (
+          <>
             <MoodCalendar
               today={today}
               date={date}
@@ -83,16 +83,16 @@ function MoodContent({ me }: { me: Me }) {
               onMonth={(direction) => goToMonth(shiftDate('month', monthStartOf(date), direction))}
             />
             <MoodMonthChart length={Number(endOfMonth(date).slice(8))} entries={inMonth} />
-          </div>
-          <MoodYear
-            today={today}
-            date={date}
-            entries={data}
-            onMonth={goToMonth}
-            onYear={(target) => goToMonth(`${target}-12-01`)}
-          />
-        </>
-      )}
+            <MoodYear
+              today={today}
+              date={date}
+              entries={data}
+              onMonth={goToMonth}
+              onYear={(target) => goToMonth(`${target}-12-01`)}
+            />
+          </>
+        )}
+      </div>
     </div>
   )
 }

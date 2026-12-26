@@ -1,4 +1,4 @@
-import { CalendarRange, ChevronLeft, ChevronRight, Zap } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import { IconButton } from '@/components/ui/IconButton'
@@ -18,7 +18,7 @@ interface Props {
   onYear: (year: number) => void
 }
 
-/** Twelve months, each with the face of its average mood. */
+/** Twelve months, each with the face of its average mood: a column at the side, or a grid on a narrower screen. */
 export function MoodYear({ today, date, entries, onMonth, onYear }: Props) {
   const { t, i18n } = useTranslation()
   const locale = useDateLocale()
@@ -27,8 +27,8 @@ export function MoodYear({ today, date, entries, onMonth, onYear }: Props) {
 
   return (
     <Card
-      title={t('mood.yearTitle', { year })}
-      icon={CalendarRange}
+      title={String(year)}
+      className="flex flex-col lg:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-span-2 xl:row-start-1"
       action={
         <div className="flex">
           <IconButton
@@ -46,14 +46,14 @@ export function MoodYear({ today, date, entries, onMonth, onYear }: Props) {
         </div>
       }
     >
-      <p className="mb-3 text-sm text-muted">
+      <p className="mb-3 text-sm text-muted xl:text-xs">
         {t('mood.yearSummary', {
           days: entries.length,
           mood: number(average(entries, 'mood')),
           energy: number(average(entries, 'energy')),
         })}
       </p>
-      <ol className="grid grid-cols-4 gap-1 sm:grid-cols-6 xl:grid-cols-12">
+      <ol className="grid flex-1 grid-cols-4 gap-1 sm:grid-cols-6 xl:-mx-2 xl:grid-cols-1 xl:gap-0.5">
         {Array.from({ length: 12 }, (_, i) => {
           const month = `${year}-${String(i + 1).padStart(2, '0')}`
           const rated = entries.filter((e) => e.date.startsWith(month))
@@ -71,9 +71,9 @@ export function MoodYear({ today, date, entries, onMonth, onYear }: Props) {
                 })}
                 aria-pressed={date.startsWith(month)}
                 onClick={() => onMonth(`${month}-01`)}
-                className={`flex h-full w-full flex-col items-center gap-1 rounded-xl py-2 text-xs focus-visible:outline-2 focus-visible:outline-accent ${date.startsWith(month) ? 'bg-sage-soft' : 'enabled:hover:bg-soft'}`}
+                className={`flex h-full w-full flex-col items-center gap-1 rounded-xl py-2 text-xs xl:flex-row xl:gap-2 xl:px-2 xl:py-1 focus-visible:outline-2 focus-visible:outline-accent ${date.startsWith(month) ? 'bg-sage-soft' : 'enabled:hover:bg-soft'}`}
               >
-                <span className="text-muted first-letter:uppercase">
+                <span className="text-muted first-letter:uppercase xl:w-7 xl:text-left">
                   {formatDay(`${month}-01`, 'LLL', locale)}
                 </span>
                 <RatingDisc

@@ -584,7 +584,6 @@
     },
     "recent": "The last 7 days",
     "monthTitle": "How the month went",
-    "yearTitle": "{{year}} month by month",
     "monthSummary": "{{scale}}: {{days}} rated days, average {{value}} of 5",
     "monthOf": "{{month}}: mood {{mood}}, energy {{energy}}",
     "fewDays": "Rate a few more days and a line will appear.",
