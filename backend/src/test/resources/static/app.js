@@ -1,0 +1,1 @@
+// asset used by SpaConfigTest

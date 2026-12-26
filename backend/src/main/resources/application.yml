@@ -33,8 +33,6 @@ management:
         include: health
 
 app:
-  registration:
-    enabled: ${APP_REGISTRATION_ENABLED:false}
   storage-path: ${APP_STORAGE_PATH:./storage}
   modules-enabled: ${APP_MODULES_ENABLED:tasks,habits,thoughts}
   initial-user:

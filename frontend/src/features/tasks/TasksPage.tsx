@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Field'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { errorMessage } from '@/lib/errors'
+import { useToday } from '@/lib/useToday'
 import { DayView } from './DayView'
 import { InboxView } from './InboxView'
 import { MonthView } from './MonthView'
@@ -20,7 +21,6 @@ import {
   monthStartOf,
   periodLabel,
   shiftDate,
-  todayIn,
   viewRange,
   weekDays,
   weekStartOf,
@@ -47,7 +47,7 @@ function TasksContent({ me }: { me: Me }) {
 
   const requested = params.get('view') as View | null
   const view: View = requested && VIEWS.includes(requested) ? requested : 'day'
-  const today = todayIn(me.timeZone)
+  const today = useToday(me.timeZone)
   const requestedDate = params.get('date')
   const date = isIsoDate(requestedDate) ? requestedDate : today
   const ws = me.weekStart

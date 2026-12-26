@@ -22,3 +22,14 @@
 | 2026-12-09 | Task filters (status, categories) are applied in the browser on the loaded range; the API filters stay available | One cached query per period keeps tab and filter switches instant; ranges are small |
 | 2026-12-09 | The day view loads its week and month too, to show the WEEK/MONTH tasks of the period (SPEC 3.2 "This week / This month") | WEEK and MONTH tasks are stored on the first day of their period, which can be outside the day's own range |
 | 2026-12-09 | Week view uses 7 columns from the `xl` breakpoint; narrower screens use 2 columns / a list | Seven columns do not fit next to the sidebar below ~1280px |
+| 2026-12-26 | New accounts start with 5 habits instead of 13; `POST /habits/starters` adds them to an account that has none | Owner decision: five are easier to keep than thirteen |
+| 2026-12-26 | Notion import, Mac reminders, Apple Calendar sync and an AI assistant are back in scope; hosting is not | Owner decision for the 2027 plan; SPEC 7 updated |
+| 2026-12-26 | Added `GET /habits/year` and the year heatmap on the home and habits pages | Owner asked for the year at a glance |
+| 2026-12-26 | `GET /habits/month` nests the habit and leaves out `plannedDates` | The client derives planned days from `startDate` and `archivedAt`; one habit shape everywhere |
+| 2026-12-26 | The percentage of a weekly habit counts every whole week the period touches | A target of "3 a week" has no meaning for part of a week |
+| 2026-12-26 | Checking an archived habit returns 409 `habit.archived` | SPEC BR-HAB-2 forbids it but names no status |
+| 2026-12-26 | The app image is built by a multi-stage Dockerfile, not by the frontend-maven-plugin | Backend builds and tests stay fast and need no Node |
+| 2026-12-26 | Only `/api/**` and `/actuator/**` need a login; the page files are public | The login page is part of the same single-page app; it holds no personal data |
+| 2026-12-26 | The daily app uses port 8090 and only listens on this computer | 8080 is used for development |
+| 2026-12-26 | Habits are reordered with arrow buttons, and percent by month is a bar chart | Arrows also work with a keyboard; bars match the other percentages |
+| 2026-12-26 | Registration is removed completely, not only switched off | Owner decision: the app has exactly one user; the account comes from `APP_INITIAL_USER_*` on the first start |

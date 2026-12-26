@@ -1,7 +1,5 @@
 package com.lifedashboard.auth;
 
-import com.lifedashboard.common.error.ApiException;
-import com.lifedashboard.config.AppProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -13,7 +11,6 @@ import org.springframework.security.core.context.SecurityContextHolderStrategy;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,16 +25,9 @@ class AuthController {
     private final SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
 
     private final AuthService authService;
-    private final AppProperties properties;
 
-    AuthController(AuthService authService, AppProperties properties) {
+    AuthController(AuthService authService) {
         this.authService = authService;
-        this.properties = properties;
-    }
-
-    @GetMapping("/config")
-    AuthConfigResponse config() {
-        return new AuthConfigResponse(properties.registration().enabled());
     }
 
     @PostMapping("/login")
@@ -45,17 +35,6 @@ class AuthController {
             HttpServletResponse response) {
         startSession(authService.login(body.email(), body.password()), request, response);
         return ResponseEntity.noContent().build();
-    }
-
-    /** BR-AUTH-3: behaves as if the endpoint does not exist while registration is disabled. */
-    @PostMapping("/register")
-    ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request,
-            HttpServletResponse response) {
-        if (!properties.registration().enabled()) {
-            throw ApiException.notFound();
-        }
-        startSession(authService.register(body.email(), body.displayName(), body.password()), request, response);
-        return ResponseEntity.status(201).build();
     }
 
     @PostMapping("/logout")

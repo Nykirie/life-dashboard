@@ -17,18 +17,10 @@ import org.springframework.http.MediaType;
 class AuthIntegrationTest extends ApiTestSupport {
 
     @Test
-    void config_whenRegistrationDisabled_reportsFalse() throws Exception {
-        mockMvc.perform(get("/api/v1/auth/config"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.registrationEnabled").value(false));
-    }
-
-    @Test
-    void register_whenDisabled_returns404() throws Exception {
-        mockMvc.perform(post("/api/v1/auth/register").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"a@example.com\",\"displayName\":\"A\",\"password\":\"long-enough-pass\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("resource.notFound"));
+    void register_doesNotExist() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register").with(csrf()).cookie(newSession())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

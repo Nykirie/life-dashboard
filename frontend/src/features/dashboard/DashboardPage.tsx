@@ -1,8 +1,20 @@
-import { format } from 'date-fns'
-import { bg, enUS } from 'date-fns/locale'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { ProgressRing } from '@/components/charts/ProgressRing'
+import { Card } from '@/components/ui/Card'
+import { ErrorNote } from '@/components/ui/ErrorNote'
+import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
+import { HabitChecklist } from '@/features/habits/HabitChecklist'
+import { YearCard } from '@/features/habits/YearCard'
+import { ThoughtCard } from '@/features/thoughts/ThoughtCard'
+import { formatDay } from '@/features/tasks/dates'
+import { useDateLocale } from '@/lib/useDateLocale'
+import { useHour, useToday } from '@/lib/useToday'
+import { MiniCalendar } from './MiniCalendar'
+import { TodayTasks } from './TodayTasks'
+import { useDashboard } from './hooks'
+import type { Dashboard } from './types'
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'dashboard.greeting.morning'
@@ -10,16 +22,82 @@ function greetingKey(hour: number) {
   return 'dashboard.greeting.evening'
 }
 
-/** Placeholder until the real dashboard (SPEC 3.2) is built in stage 4. */
-export default function DashboardPage() {
-  const { t, i18n } = useTranslation()
-  const { data: me } = useMe()
-  const [now] = useState(() => new Date())
-  const date = format(now, 'EEEE, d MMMM', { locale: i18n.language === 'bg' ? bg : enUS })
+/** Today's tasks and daily habits together: how much of the day is done. */
+function dayScore(data: Dashboard) {
+  return {
+    done: data.habitProgress.done + data.today.filter((x) => x.status === 'DONE').length,
+    total: data.habitProgress.total + data.today.length,
+  }
+}
+
+function DashboardContent({ me }: { me: Me }) {
+  const { t } = useTranslation()
+  const locale = useDateLocale()
+  const today = useToday(me.timeZone)
+  const hour = useHour()
+  const { data, isPending, error } = useDashboard(today)
+  const has = (module: string) => me.enabledModules.includes(module)
+  const score = data ? dayScore(data) : null
 
   return (
-    <p className="text-lg">
-      {t(greetingKey(now.getHours()), { name: me?.displayName })} — {date}
-    </p>
+    <div className="mx-auto max-w-6xl space-y-5">
+      <header className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-display text-2xl md:text-3xl">
+            {t(greetingKey(hour), { name: me.displayName })}
+          </p>
+          <p className="mt-1 text-brown-600">{formatDay(today, 'EEEE, d MMMM yyyy', locale)}</p>
+        </div>
+        {score && score.total > 0 && (
+          <ProgressRing {...score} label={t('dashboard.dayScore', { ...score })} />
+        )}
+      </header>
+
+      <ErrorNote error={error} />
+      {isPending && (
+        <div className="grid gap-5 lg:grid-cols-2" aria-label={t('common.loading')} role="status">
+          <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />
+          <div className="h-64 animate-pulse rounded-2xl bg-sand-100" />
+        </div>
+      )}
+      {data && (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="contents lg:block lg:space-y-5">
+            {has('tasks') && <TodayTasks data={data} />}
+            {has('thoughts') && (
+              <div className="order-3">
+                <ThoughtCard date={today} thought={data.thought} />
+              </div>
+            )}
+          </div>
+          <div className="contents lg:block lg:space-y-5">
+            {has('habits') && (
+              <Card
+                title={t('dashboard.habits')}
+                className="order-2"
+                action={
+                  <Link to="/habits" className="text-sm text-brown-600 hover:underline">
+                    {t('dashboard.openHabits')}
+                  </Link>
+                }
+              >
+                <HabitChecklist habits={data.habits} date={today} />
+              </Card>
+            )}
+            {has('tasks') && (
+              <div className="order-4">
+                <MiniCalendar today={today} weekStart={me.weekStart} dots={data.monthDots} />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {has('habits') && <YearCard today={today} weekStart={me.weekStart} />}
+    </div>
   )
+}
+
+export default function DashboardPage() {
+  const { data: me } = useMe()
+  return me ? <DashboardContent me={me} /> : null
 }

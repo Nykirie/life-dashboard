@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-daily-thoughts
+      author: life-dashboard
+      changes:
+        - createTable:
+            tableName: daily_thoughts
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_daily_thoughts_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: thought_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: text, type: VARCHAR(1000), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: daily_thoughts
+            columnNames: user_id, thought_date
+            constraintName: daily_thoughts_user_date_key

@@ -16,13 +16,10 @@
     "email": "Email",
     "password": "Password",
     "confirmPassword": "Repeat password",
-    "displayName": "Display name",
-    "createAccount": "Create account",
-    "backToLogin": "Back to log in"
+    "displayName": "Display name"
   },
   "validation": {
     "required": "This field is required",
-    "email": "Enter a valid email address",
     "passwordMin": "Password must be at least 10 characters",
     "passwordMax": "Password must be at most 72 characters",
     "passwordMismatch": "Passwords do not match",
@@ -32,7 +29,6 @@
     "unexpected": "Something went wrong. Please try again.",
     "INVALID_CREDENTIALS": "Invalid email or password",
     "TOO_MANY_ATTEMPTS": "Too many failed attempts. Try again in 15 minutes.",
-    "EMAIL_TAKEN": "This email is already registered",
     "CURRENT_PASSWORD_INVALID": "Current password is wrong",
     "TIME_ZONE_INVALID": "Unknown time zone",
     "VALIDATION_FAILED": "Please check the highlighted fields",
@@ -70,13 +66,31 @@
         "incomplete": "Reload the page and try again"
       }
     },
-    "BAD_REQUEST": "The request could not be understood"
+    "BAD_REQUEST": "The request could not be understood",
+    "date": {
+      "future": {
+        "notAllowed": "You can't check a future day"
+      }
+    },
+    "habit": {
+      "archived": "This habit is archived. Restore it first.",
+      "weeklyTarget": {
+        "required": "Choose how many times a week"
+      },
+      "order": {
+        "incomplete": "Reload the page and try again"
+      },
+      "log": {
+        "beforeStart": "This day is before the habit started"
+      }
+    }
   },
   "layout": {
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "mainNavigation": "Main navigation",
-    "language": "Language"
+    "language": "Language",
+    "quickAdd": "Quick add"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -114,7 +128,16 @@
       "morning": "Good morning, {{name}}",
       "afternoon": "Good afternoon, {{name}}",
       "evening": "Good evening, {{name}}"
-    }
+    },
+    "dayScore": "Today: {{done}} of {{total}} done",
+    "todayTasks": "Today",
+    "noTasks": "Nothing planned yet. What matters most today?",
+    "addTask": "Add a task for today…",
+    "addTaskButton": "Add task",
+    "openWeek": "Open week",
+    "openMonth": "Open month",
+    "habits": "Habits today",
+    "openHabits": "Open habit tracker"
   },
   "settings": {
     "profile": "Profile",
@@ -252,5 +275,102 @@
       "deleteTitle": "Delete task?",
       "deleteBody": "“{{title}}” will be deleted permanently."
     }
+  },
+  "charts": {
+    "less": "Less",
+    "more": "More"
+  },
+  "habits": {
+    "empty": "No habits yet. Start small: five are enough.",
+    "addStarters": "Add 5 starter habits",
+    "createOwn": "Or create your own",
+    "emptyMonth": "No habits were active this month.",
+    "today": "Today",
+    "habit": "Habit",
+    "currentStreak": "Current streak",
+    "longestStreak": "Longest streak",
+    "weekCount": "{{done}}/{{target}} this week",
+    "timesPerWeek_one": "{{count}} time a week",
+    "timesPerWeek_other": "{{count}} times a week",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "manage": "Manage habits",
+    "monthGrid": "Day by day",
+    "monthlySummary": "Monthly summary",
+    "weeklySummary": "Weekly summary",
+    "overall": "All habits",
+    "back": "Back to habits",
+    "new": "New habit",
+    "active": "Active habits",
+    "archived": "Archived",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "edit": "Edit {{name}}",
+    "archive": "Archive {{name}}",
+    "restore": "Restore {{name}}",
+    "delete": "Delete {{name}}",
+    "editAction": "Edit",
+    "archiveAction": "Archive",
+    "restoreAction": "Restore",
+    "deleteTitle": "Delete habit and its history?",
+    "deleteBody": "“{{name}}” and every day you checked will be deleted permanently. To keep the history, leave it archived.",
+    "lastDays": "Last {{count}} days",
+    "last12Months": "Last 12 months",
+    "byMonth": "Percent by month",
+    "done": "done",
+    "notDone": "not done",
+    "frequency": {
+      "DAILY": "Every day",
+      "WEEKLY_TARGET": "Some days a week"
+    },
+    "system": {
+      "WORKOUT": "Workout",
+      "STRETCH": "Stretch",
+      "READ": "Read",
+      "WATER": "Drink 2 l of water",
+      "SLEEP": "Sleep 8 hours"
+    },
+    "year": {
+      "title": "{{year}} in habits",
+      "previous": "Previous year",
+      "next": "Next year",
+      "day": "{{done}} of {{planned}} done",
+      "totalDone": "habits done",
+      "activeDays": "active days",
+      "perfectDays": "perfect days",
+      "summary": "{{year}}: {{active}} active days, {{perfect}} perfect days"
+    },
+    "form": {
+      "new": "New habit",
+      "edit": "Edit habit",
+      "name": "Name",
+      "icon": "Icon (emoji)",
+      "useIcon": "Use {{icon}}",
+      "color": "Color",
+      "frequency": "How often",
+      "weeklyTarget": "Times a week",
+      "startDate": "Start date"
+    },
+    "heatmapSummary_one": "Done on {{count}} day in the last 12 months",
+    "heatmapSummary_other": "Done on {{count}} days in the last 12 months",
+    "streakShort": "Streak",
+    "bestShort": "Best"
+  },
+  "thoughts": {
+    "title": "Daily thoughts",
+    "today": "Positive thought",
+    "all": "All thoughts",
+    "label": "Thought",
+    "placeholder": "Write today's thought…",
+    "edit": "Edit thought",
+    "search": "Search thoughts",
+    "empty": "No thoughts yet. Write the first one on the home screen.",
+    "noResults": "Nothing found.",
+    "delete": "Delete the thought of {{date}}",
+    "deleteTitle": "Delete thought?",
+    "deleteBody": "It will be deleted permanently.",
+    "newer": "Newer",
+    "older": "Older",
+    "page": "{{page}} of {{pages}}"
   }
 }

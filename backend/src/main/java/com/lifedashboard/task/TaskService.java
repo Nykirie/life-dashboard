@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
-class TaskService {
+public class TaskService {
 
     /** Guards against unbounded range queries; a month view needs at most ~42 days. */
     private static final long MAX_RANGE_DAYS = 400;
@@ -41,7 +41,7 @@ class TaskService {
         this.clock = clock;
     }
 
-    List<TaskResponse> range(UUID userId, LocalDate from, LocalDate to, List<Horizon> horizons,
+    public List<TaskResponse> range(UUID userId, LocalDate from, LocalDate to, List<Horizon> horizons,
             List<TaskStatus> statuses, List<UUID> categoryIds) {
         if (to.isBefore(from) || ChronoUnit.DAYS.between(from, to) > MAX_RANGE_DAYS) {
             throw ApiException.badRequest("task.range.invalid", "Invalid date range");
@@ -55,7 +55,7 @@ class TaskService {
                 .map(TaskResponse::of).toList();
     }
 
-    List<TaskResponse> overdue(UUID userId, LocalDate date) {
+    public List<TaskResponse> overdue(UUID userId, LocalDate date) {
         LocalDate today = date != null ? date : today(users.get(userId));
         return repository.findOverdue(userId, today, today.minusDays(7), today.minusMonths(1)).stream()
                 .map(TaskResponse::of).toList();

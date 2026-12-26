@@ -25,13 +25,10 @@ public class UserService {
         this.properties = properties;
     }
 
-    /** BR-AUTH-1: password policy is enforced by the request DTOs; this creates the user and its initial data. */
+    /** Creates the only account (BR-AUTH-2, BR-AUTH-3) and its initial data; no endpoint leads here. */
     @Transactional
     public UUID create(String email, String displayName, String rawPassword) {
         String normalized = email.strip().toLowerCase();
-        if (users.existsByEmail(normalized)) {
-            throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "Email is already registered");
-        }
         User user = users.saveAndFlush(new User(normalized, passwordEncoder.encode(rawPassword), displayName));
         onboarding.onboard(user.getId());
         return user.getId();

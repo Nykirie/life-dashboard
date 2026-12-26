@@ -1,0 +1,61 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-habits
+      author: life-dashboard
+      changes:
+        - createTable:
+            tableName: habits
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_habits_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: system_key, type: VARCHAR(40) }
+              - column: { name: name, type: VARCHAR(80) }
+              - column: { name: icon, type: VARCHAR(16), constraints: { nullable: false } }
+              - column: { name: color, type: VARCHAR(7), constraints: { nullable: false } }
+              - column: { name: frequency, type: VARCHAR(13), constraints: { nullable: false } }
+              - column: { name: weekly_target, type: INT }
+              - column: { name: start_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: archived_at, type: DATE }
+              - column: { name: sort_order, type: INT, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - createTable:
+            tableName: habit_logs
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_habit_logs_user
+                    references: users(id)
+                    deleteCascade: true
+              - column:
+                  name: habit_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_habit_logs_habit
+                    references: habits(id)
+                    deleteCascade: true
+              - column: { name: log_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - sql:
+            sql: |
+              ALTER TABLE habits ADD CONSTRAINT habits_name_check CHECK (name IS NOT NULL OR system_key IS NOT NULL);
+              ALTER TABLE habits ADD CONSTRAINT habits_frequency_check CHECK (frequency IN ('DAILY', 'WEEKLY_TARGET'));
+              ALTER TABLE habits ADD CONSTRAINT habits_weekly_target_check CHECK (
+                (frequency = 'DAILY' AND weekly_target IS NULL)
+                OR (frequency = 'WEEKLY_TARGET' AND weekly_target IS NOT NULL AND weekly_target BETWEEN 1 AND 7));
+              ALTER TABLE habit_logs ADD CONSTRAINT habit_logs_habit_date_key UNIQUE (habit_id, log_date);
+              CREATE INDEX idx_habits_user_order ON habits (user_id, sort_order);
+              CREATE INDEX idx_habit_logs_user_date ON habit_logs (user_id, log_date);

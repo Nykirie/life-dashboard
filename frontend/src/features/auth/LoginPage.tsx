@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
@@ -22,7 +22,6 @@ export default function LoginPage() {
   const location = useLocation()
   const queryClient = useQueryClient()
   const { data: me } = useMe()
-  const { data: config } = useQuery({ queryKey: ['auth-config'], queryFn: authApi.config })
   const from = (location.state as { from?: string } | null)?.from ?? '/'
 
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema) })
@@ -68,13 +67,6 @@ export default function LoginPage() {
           {t('auth.login')}
         </Button>
       </form>
-      {config?.registrationEnabled && (
-        <p className="text-sm">
-          <Link to="/register" className="underline">
-            {t('auth.createAccount')}
-          </Link>
-        </p>
-      )}
     </main>
   )
 }

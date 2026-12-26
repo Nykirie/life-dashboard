@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -9,8 +9,7 @@ import LoginPage from './LoginPage'
 
 afterEach(() => vi.restoreAllMocks())
 
-function setup(registrationEnabled = false) {
-  vi.spyOn(authApi, 'config').mockResolvedValue({ registrationEnabled })
+function setup() {
   return renderWithProviders(
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -57,21 +56,5 @@ describe('LoginPage', () => {
     expect(await screen.findByText('home page')).toBeInTheDocument()
     expect(login).toHaveBeenCalledWith('me@example.com', 'secret-password')
     expect(get).toHaveBeenCalled()
-  })
-
-  it('shows the create-account link only when registration is enabled', async () => {
-    vi.spyOn(meApi, 'get').mockResolvedValue(null)
-    setup(true)
-
-    expect(await screen.findByRole('link', { name: 'Create account' })).toBeInTheDocument()
-  })
-
-  it('hides the create-account link when registration is disabled', async () => {
-    vi.spyOn(meApi, 'get').mockResolvedValue(null)
-    const config = vi.spyOn(authApi, 'config').mockResolvedValue({ registrationEnabled: false })
-    setup(false)
-
-    await waitFor(() => expect(config).toHaveBeenCalled())
-    expect(screen.queryByRole('link', { name: 'Create account' })).not.toBeInTheDocument()
   })
 })

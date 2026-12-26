@@ -36,12 +36,12 @@
 
 - Във v1 приложението се ползва от един човек (собственичката).
 - Архитектурата е **готова за много потребители**: всеки запис има `user_id`, всяка заявка се филтрира по текущия потребител.
-- Регистрацията е изключена по подразбиране (`app.registration.enabled=false`). Първият потребител се създава автоматично при стартиране от env променливи (виж BR-AUTH-2). Ако по-късно флагът се включи, приложението става многопотребителско без промени в схемата.
+- **Няма регистрация.** Единственият акаунт се създава автоматично при първото стартиране от env променливи (виж BR-AUTH-2).
 - Роля `ADMIN` **не** се прави във v1.
 
 ### 1.3 Среда на работа
 
-- **Етап 1:** локално на Mac (`docker compose up`), достъп през браузър на `http://localhost:8080`.
+- **Етап 1:** локално на Mac (`scripts/life-dashboard.sh start`), достъп през браузър на `http://localhost:8090`. По желание се отваря само при вход в Mac-а и всяка сутрин.
 - **По-късно:** хостнато + PWA, за да се инсталира на iPhone от Safari („Add to Home Screen“). Затова още от началото: responsive дизайн (mobile-first), вход с парола, конфигурация изцяло през env променливи.
 
 ---
@@ -118,8 +118,8 @@ life-dashboard/
 ### 1.7 Изпълнение
 
 - **Dev:** `docker compose up db`; backend с `./mvnw spring-boot:run` (порт 8080); frontend с `npm run dev` (порт 5173, proxy `/api` към 8080).
-- **„Prod“ локално и по-късно хостнато:** един Docker image. Maven build-ва frontend-а (frontend-maven-plugin) и копира `dist/` в `static/` на Spring Boot. Spring сервира SPA-то и API-то на порт 8080; всички пътища без `/api` и без файлово разширение се пренасочват към `index.html`.
-- Конфигурация само през env: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_INITIAL_USER_EMAIL`, `APP_INITIAL_USER_PASSWORD`, `APP_REGISTRATION_ENABLED`, `APP_STORAGE_PATH`, `APP_MODULES_ENABLED`.
+- **„Prod“ локално и по-късно хостнато:** един Docker image. Dockerfile-ът build-ва frontend-а с Node и копира `dist/` в `static/` на Spring Boot. Spring сервира SPA-то и API-то на порт 8080 в контейнера (8090 на Mac-а); всички пътища без `/api` и без файлово разширение се пренасочват към `index.html`.
+- Конфигурация само през env: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_INITIAL_USER_EMAIL`, `APP_INITIAL_USER_PASSWORD`, `APP_STORAGE_PATH`, `APP_MODULES_ENABLED`.
 
 ---
 
@@ -207,11 +207,11 @@ life-dashboard/
 ### 3.1 Login — `/login`
 
 - Полета: Email, Password. Бутон **Log in** → при успех към `/` (или към страницата, от която е пренасочен потребителят); при неуспех съобщение „Невалиден email или парола“.
-- Линк **Create account** се вижда само ако `registrationEnabled=true` (от `GET /api/v1/auth/config`) и води към `/register` (форма: имейл, име, парола, повторна парола → създава акаунт и влиза).
+- Няма линк или страница за регистрация.
 
 ### 3.2 Dashboard — `/`
 
-Три колони на desktop (≈ 20 / 55 / 25 %), една колона на мобилно (ред: Today → Habits → Thought → Calendar).
+Две колони на desktop (≈ 60 / 40 %) и годишен heatmap под тях, една колона на мобилно (ред: Today → Habits → Thought → Calendar).
 
 - **Поздрав и дата:** „Добро утро, Стела — сряда, 9 декември“.
 - **Today (задачи):**
@@ -222,6 +222,8 @@ life-dashboard/
 - **Habits today:** списък с активните навици, планирани за днес. Чекбокс за всеки, текущата серия (🔥 12) и progress ring „X от Y“ за деня. Линк **Open habit tracker** → `/habits`.
 - **Daily positive thought:** текстът за днес или поле „Write today's thought…“ + **Save**. Бутон молив → редакция. Линк **All thoughts** → `/thoughts`.
 - **Month at a glance:** мини-календар на текущия месец; точки в цвета на категорията за дни със задачи. Клик по ден → `/tasks?view=day&date=YYYY-MM-DD`.
+- **{година} в навици:** heatmap с по един квадрат на ден (по-тъмен = повече изпълнени навици), избор на година и числата „изпълнени навика“, „активни дни“, „перфектни дни“. Същата карта е и на `/habits`.
+- До поздрава: progress ring за деня = изпълнени задачи за днес + DAILY навици.
 - *(P3)* Активно предизвикателство: „75 days challenge — ден 23/75“ + чекбоксове за днес.
 
 Данните идват от един endpoint: `GET /api/v1/dashboard?date=`.
@@ -271,11 +273,11 @@ life-dashboard/
 - Клик по името на навик → `/habits/:id`.
 
 #### `/habits/manage`
-Списък с навиците (drag за подреждане). За всеки: икона/емоджи, цвят, име, честота, **Edit**, **Archive**. Секция **Archived** с бутон **Restore**. Бутон **+ New habit** → форма: Name, Icon (емоджи), Color, Frequency (Every day / N times per week + N), Start date (по подразбиране днес).
-Предварително попълнени при създаване на потребител (може да се изтрият): Slept 8 hours, Run, 10k steps, Stretch, Morning skincare, Breakfast, Lunch, Dinner, Workout, Night skincare, Drink 2l of water, Read, No smoking.
+Списък с навиците (стрелки нагоре/надолу за подреждане). За всеки: икона/емоджи, цвят, име, честота, **Edit**, **Archive**. Секция **Archived** с бутон **Restore**. Бутон **+ New habit** → форма: Name, Icon (емоджи), Color, Frequency (Every day / N times per week + N), Start date (по подразбиране днес).
+Предварително попълнени при създаване на потребител (може да се изтрият): Workout, Stretch, Read, Drink 2 l of water, Sleep 8 hours. Потребител без навици може да ги добави с един бутон (`POST /habits/starters`).
 
 #### `/habits/:id`
-Голям heatmap за последните 12 месеца (като GitHub contributions), текуща и най-дълга серия, % за 7/30/365 дни, линейна графика с % по месеци. Бутони **Edit**, **Archive**.
+Голям heatmap за последните 12 месеца (като GitHub contributions), текуща и най-дълга серия, % за 7/30/365 дни, бар графика с % по месеци. Бутони **Edit**, **Archive**.
 
 ### 3.5 Мисли за деня — `/thoughts`
 Списък в обратен хронологичен ред (дата + текст), с пагинация и търсене. Клик → inline редакция. **Delete** с потвърждение.
@@ -585,7 +587,7 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 ### Auth
 - **BR-AUTH-1:** паролата е поне 10 символа. Хешира се с BCrypt.
 - **BR-AUTH-2:** при стартиране, ако таблицата `users` е празна и са зададени `APP_INITIAL_USER_EMAIL`/`APP_INITIAL_USER_PASSWORD`, се създава потребител и се пускат началните данни (4.4).
-- **BR-AUTH-3:** `POST /auth/register` връща 404, когато `app.registration.enabled=false`.
+- **BR-AUTH-3:** няма регистрация: никой endpoint не създава акаунт.
 - **BR-AUTH-4:** сесията се пази в PostgreSQL (Spring Session JDBC), за да оцелява при рестарт. Бисквитката е HttpOnly, SameSite=Lax, Secure извън dev. Сесията изтича след 30 дни неактивност.
 - **BR-AUTH-5:** CSRF защита с `CookieCsrfTokenRepository` (frontend-ът чете `XSRF-TOKEN` и го праща в хедър `X-XSRF-TOKEN`).
 - **BR-AUTH-6:** след 5 неуспешни опита за вход за 15 минути от един имейл → 429 за 15 минути.
@@ -683,15 +685,13 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 - Base path: `/api/v1`. JSON. Датите са ISO-8601 (`2026-12-09`), месецът е `YYYY-MM`.
 - Списъците, които могат да растат неограничено, са пагинирани: `?page=0&size=50` → `{ content, page, size, totalElements }`.
 - Отговори: 200 / 201 (+ `Location`) / 204 / 400 / 401 / 404 / 409 / 429.
-- Всички endpoints, освен `auth/login`, `auth/register` и `auth/config`, изискват сесия.
+- Всички endpoints, освен `auth/login`, изискват сесия.
 
 ### Auth и потребител
 | Метод | Път | Описание |
 |---|---|---|
-| GET | `/auth/config` | `{ registrationEnabled }` |
 | POST | `/auth/login` | `{ email, password }` → 204 + сесия |
 | POST | `/auth/logout` | 204 |
-| POST | `/auth/register` | `{ email, displayName, password }` → 201 (BR-AUTH-3) |
 | GET | `/me` | профил + настройки + `enabledModules` |
 | PATCH | `/me` | `{ displayName?, locale?, timeZone?, weekStart?, currency? }` |
 | POST | `/me/password` | `{ currentPassword, newPassword }` → 204 |
@@ -731,13 +731,15 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 |---|---|---|
 | GET | `/habits?includeArchived=` | |
 | POST | `/habits` | |
+| POST | `/habits/starters` | добавя петте начални навика, само ако няма никакви |
 | PATCH | `/habits/{id}` | |
 | POST | `/habits/{id}/archive` / `/restore` | |
 | DELETE | `/habits/{id}` | BR-HAB-8 |
 | PUT | `/habits/order` | `{ ids[] }` |
 | PUT | `/habits/{id}/logs/{date}` | отметка (идемпотентно) → 204 |
 | DELETE | `/habits/{id}/logs/{date}` | премахва отметка → 204 |
-| GET | `/habits/month?month=YYYY-MM` | `{ habits[{ id, name, icon, color, frequency, doneDates[], plannedDates[] or weekCounts[], currentStreak, longestStreak, monthRate }], weeks[{ start, end, rates{habitId: %} }], overallRate }` |
+| GET | `/habits/month?month=YYYY-MM` | `{ month, habits[{ habit, doneDates[], currentStreak, longestStreak, monthRate }], weeks[{ start, end, rates{habitId: %} }], overallRate }` |
+| GET | `/habits/year?year=` | `{ year, days[{ date, done, planned }], totalDone, perfectDays, activeDays }` |
 | GET | `/habits/{id}/stats` | `{ currentStreak, longestStreak, rate7, rate30, rate365, monthlyRates[{month, rate}], heatmap[{date, done}] (365 дни) }` |
 
 ### Мисли и рефлексии
@@ -845,12 +847,9 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 Агентът **не** прави следното, дори да изглежда полезно:
 
 - Нативни мобилни приложения (iOS/Android); само PWA.
-- Импорт от Notion или друг източник (може да се добави по-късно като отделен модул).
 - Споделяне на данни между потребители, колаборация, публични профили.
 - Роли освен `USER`, администраторски панел.
-- Push или имейл известия и напомняния (възможно след PWA етапа).
-- Синхронизация с Google/Apple календар.
-- AI функции (напр. AI блокът от Notion), генериране на мисли за деня.
+- Push или имейл известия.
 - Свързване с банки, автоматично импортиране на транзакции, бюджети и прогнози, конвертиране между валути.
 - Офлайн режим с промени и разрешаване на конфликти (PWA кешира само app shell).
 - Тъмна тема.
@@ -858,6 +857,8 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 - Социален вход (Google/Apple), 2FA, възстановяване на парола по имейл (при един потребител паролата се сменя през env и рестарт).
 - Разбор на количествата в съставките, калориен калкулатор по продукти, база данни с храни.
 - Kubernetes, мониторинг (Dynatrace/Splunk) и CI/CD деплой. Достатъчни са Dockerfile, docker-compose и GitHub Actions за build и тестове.
+
+**Добавени обратно в обхвата (решение от 2026-12-26, план за 2027):** импорт от Notion, напомняния на Mac, синхронизация с Apple Calendar и AI асистент с отделно разрешение за всяка област (всички изключени в началото). Приложението остава само на лаптопа. Ред: начален екран и навици → цели и vision с импорт от Notion → мисли, настроение, рефлексия и напомняния → тренировки, стречинг, хранене и 75 days challenge → финанси → Apple Calendar и AI асистент.
 
 ---
 
@@ -877,9 +878,9 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 ### 8.2 Специфични критерии (Given / When / Then)
 
 **Auth**
-- AC-AUTH-1: При празна база и зададени `APP_INITIAL_USER_*`, след старт мога да вляза с тях и виждам началните категории и 13-те навика.
+- AC-AUTH-1: При празна база и зададени `APP_INITIAL_USER_*`, след старт мога да вляза с тях и виждам началните категории и 5-те навика.
 - AC-AUTH-2: Без сесия всяко `/api/v1/**` (без auth endpoints) връща 401, а frontend-ът пренасочва към `/login` и след вход ме връща на исканата страница.
-- AC-AUTH-3: При `APP_REGISTRATION_ENABLED=false` линкът за регистрация не се вижда и `POST /auth/register` връща 404.
+- AC-AUTH-3: Няма линк или страница за регистрация и `POST /auth/register` не съществува.
 - AC-AUTH-4: Сесията оцелява при рестарт на backend-а.
 
 **Dashboard и задачи**
@@ -954,7 +955,7 @@ files 0..1─* goals, vision_sections, books, exercises, recipes, wardrobe_items
 16. `daily_thoughts` + API; `/thoughts` страница.
 17. `GET /dashboard` (един агрегиран отговор) + екранът Dashboard (3.2).
 18. Playwright e2e: вход → задача за днес → отметка → отметка на навик → мисъл → проверка на dashboard-а и на `/habits`.
-19. Dockerfile (multi-stage: Node build → Maven build → JRE 21 образ) и пълен `docker compose up`; README „Как да стартирам“.
+19. Dockerfile (multi-stage: Node build → Maven build → JRE 25 образ) и пълен `docker compose up`; README „Как да стартирам“.
 
 **Етап 5 — P1**
 20. Модул `files` (BR-FILE-1..4).
