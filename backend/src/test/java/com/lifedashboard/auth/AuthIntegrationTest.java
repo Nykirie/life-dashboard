@@ -9,13 +9,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lifedashboard.ApiTestSupport;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 
-@AutoConfigureMockMvc
-class AuthIntegrationTest extends AuthTestSupport {
+class AuthIntegrationTest extends ApiTestSupport {
 
     @Test
     void config_whenRegistrationDisabled_reportsFalse() throws Exception {

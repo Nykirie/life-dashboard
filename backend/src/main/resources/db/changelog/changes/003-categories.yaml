@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-categories
+      author: life-dashboard
+      changes:
+        - createTable:
+            tableName: categories
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_categories_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: kind, type: VARCHAR(10), constraints: { nullable: false } }
+              - column: { name: system_key, type: VARCHAR(40) }
+              - column: { name: name, type: VARCHAR(60) }
+              - column: { name: color, type: VARCHAR(7), constraints: { nullable: false } }
+              - column: { name: is_event, type: BOOLEAN, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: sort_order, type: INT, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - sql:
+            sql: |
+              ALTER TABLE categories ADD CONSTRAINT categories_kind_check CHECK (kind IN ('TASK', 'INCOME', 'EXPENSE'));
+              ALTER TABLE categories ADD CONSTRAINT categories_name_check CHECK (system_key IS NOT NULL OR name IS NOT NULL);
+              ALTER TABLE categories ADD CONSTRAINT categories_color_check CHECK (color ~ '^#[0-9a-fA-F]{6}$');
+              CREATE UNIQUE INDEX uq_categories_user_kind_system_key ON categories (user_id, kind, system_key) WHERE system_key IS NOT NULL;
+              CREATE INDEX idx_categories_user_kind ON categories (user_id, kind, sort_order);
