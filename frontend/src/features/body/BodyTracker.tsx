@@ -140,7 +140,7 @@ export function SleepRow({ day, end, short }: RowProps) {
   const select = (
     <Select
       aria-label={t('body.chooseSleep')}
-      className={short ? '!w-24 !py-1' : '!w-auto !py-1.5'}
+      className={`${short && day.sleepHours !== null ? '!w-24' : '!w-auto'} ${short ? '!py-1' : '!py-1.5'}`}
       value={day.sleepHours ?? ''}
       onChange={(e) =>
         save.mutate({ ...day, sleepHours: e.target.value ? Number(e.target.value) : null })

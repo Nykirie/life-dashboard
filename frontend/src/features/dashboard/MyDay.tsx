@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { SleepRow, StretchRow, WaterRow } from '@/features/body/BodyTracker'
 import { emptyDay } from '@/features/body/api'
-import { ChallengeToday } from '@/features/challenges/ChallengeToday'
 import { WorkoutRow } from '@/features/fitness/WorkoutRow'
 import { HabitCheck, HabitName } from '@/features/habits/HabitCheck'
 import { HabitStarterPrompt } from '@/features/habits/HabitChecklist'
@@ -21,7 +20,7 @@ interface Props {
   has: (module: string) => boolean
 }
 
-/** Everything to tick today in one list: the body, the other habits and the challenge. */
+/** Everything to tick today in one list: the body and the other habits. */
 export function MyDay({ data, has }: Props) {
   const { t } = useTranslation()
   const toggle = useToggleHabit()
@@ -87,15 +86,6 @@ export function MyDay({ data, has }: Props) {
         ))}
       </div>
       <ErrorNote error={toggle.error} />
-      {has('challenges') &&
-        data.challenges.map((challenge) => (
-          <ChallengeToday
-            key={challenge.id}
-            challenge={challenge}
-            today={date}
-            listedKeys={habits.flatMap((h) => h.habit.systemKey ?? [])}
-          />
-        ))}
     </Card>
   )
 }

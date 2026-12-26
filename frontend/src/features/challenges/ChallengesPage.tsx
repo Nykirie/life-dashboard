@@ -1,57 +1,80 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { useToday } from '@/lib/useToday'
 import { ChallengeCard } from './ChallengeCard'
+import { ChallengeForm } from './ChallengeForm'
+import type { Challenge } from './api'
 import { useChallengeMutations, useChallenges } from './hooks'
 
 function ChallengesContent({ me }: { me: Me }) {
   const { t } = useTranslation()
   const today = useToday(me.timeZone)
   const { data, isPending, error } = useChallenges()
-  const challenge = data?.[0]
-  const { restart, abandon, remove } = useChallengeMutations()
-  const [asking, setAsking] = useState<'abandon' | 'delete' | 'restart' | null>(null)
-  const busy = restart.isPending || abandon.isPending || remove.isPending
+  const challenges = data ?? []
+  const { restart, remove } = useChallengeMutations()
+  const [asking, setAsking] = useState<{
+    action: 'delete' | 'restart'
+    challenge: Challenge
+  } | null>(null)
+  const [form, setForm] = useState<{ challenge?: Challenge } | null>(null)
+  const busy = restart.isPending || remove.isPending
 
   const confirm = () => {
-    if (!asking || !challenge) return
-    const run = { abandon, restart, delete: remove }[asking]
-    run.mutate(challenge.id, { onSettled: () => setAsking(null) })
+    if (!asking) return
+    const run = asking.action === 'delete' ? remove : restart
+    run.mutate(asking.challenge.id, { onSettled: () => setAsking(null) })
   }
+  const add = (
+    <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>
+      <Plus size={16} aria-hidden /> {t('challenges.new')}
+    </Button>
+  )
 
   return (
     <div className="space-y-5">
-      <ErrorNote error={error ?? restart.error ?? abandon.error ?? remove.error} />
+      <ErrorNote error={error ?? restart.error ?? remove.error} />
       {isPending && <p>{t('common.loading')}</p>}
-      {!isPending && !error && !challenge && (
-        <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
-          {t('challenges.empty')}{' '}
-          <Link to="/settings/preferences" className="underline">
-            {t('nav.settings')}
-          </Link>
-        </p>
+      {!isPending && !error && challenges.length === 0 && (
+        <div className="space-y-4 rounded-2xl border border-dashed border-line bg-white p-8 text-center text-sm">
+          <p>{t('challenges.empty')}</p>
+          {add}
+        </div>
       )}
-      {challenge && (
+      {challenges.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-lg font-medium">
+            {t('challenges.running', {
+              count: challenges.filter((c) => c.status === 'ACTIVE').length,
+            })}
+          </p>
+          {add}
+        </div>
+      )}
+      {challenges.map((challenge) => (
         <ChallengeCard
           key={challenge.id}
           challenge={challenge}
           today={today}
           busy={busy}
-          onRestart={() => setAsking('restart')}
-          onAbandon={() => setAsking('abandon')}
-          onDelete={() => setAsking('delete')}
+          onEdit={() => setForm({ challenge })}
+          onRestart={() => setAsking({ action: 'restart', challenge })}
+          onDelete={() => setAsking({ action: 'delete', challenge })}
         />
+      ))}
+      {form && (
+        <ChallengeForm challenge={form.challenge} today={today} onClose={() => setForm(null)} />
       )}
-      {asking && challenge && (
+      {asking && (
         <ConfirmDialog
-          title={t(`challenges.${asking}Title`)}
-          message={t(`challenges.${asking}Body`, { name: challenge.name })}
-          confirmLabel={t(asking === 'delete' ? 'common.delete' : `challenges.${asking}`)}
+          title={t(`challenges.${asking.action}Title`)}
+          message={t(`challenges.${asking.action}Body`, { name: asking.challenge.name })}
+          confirmLabel={t(asking.action === 'delete' ? 'common.delete' : 'challenges.restart')}
           busy={busy}
           onCancel={() => setAsking(null)}
           onConfirm={confirm}

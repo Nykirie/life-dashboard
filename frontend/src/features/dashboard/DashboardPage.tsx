@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
+import { ChallengesCard } from '@/features/challenges/ChallengesCard'
 import { MoneyCard } from '@/features/finance/MoneyCard'
 import { GoalsCard } from '@/features/goals/GoalsCard'
 import { WeekStrip } from '@/features/habits/WeekStrip'
@@ -116,7 +117,26 @@ function DashboardContent({ me }: { me: Me }) {
               </div>
             )}
           </div>
-          {has('goals') && <GoalsCard />}
+          <div className="grid gap-5 xl:grid-cols-3">
+            {has('challenges') && (
+              <div className={`grid min-w-0 ${data.challenges.length > 1 ? 'xl:col-span-3' : ''}`}>
+                <ChallengesCard
+                  challenges={data.challenges}
+                  today={today}
+                  listedKeys={
+                    has('habits') ? data.habits.flatMap((h) => h.habit.systemKey ?? []) : []
+                  }
+                />
+              </div>
+            )}
+            {has('goals') && (
+              <div
+                className={`grid min-w-0 ${has('challenges') && data.challenges.length < 2 ? 'xl:col-span-2' : 'xl:col-span-3'}`}
+              >
+                <GoalsCard />
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

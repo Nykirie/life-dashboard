@@ -8,18 +8,18 @@ import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { RuleChecklist } from './RuleChecklist'
 import type { Challenge } from './api'
-import { dayToSave, firstOpenDay, isComplete, shiftDay } from './days'
+import { dayToSave, firstOpenDay, isComplete, rulesOn, shiftDay } from './days'
 
 interface Props {
   challenge: Challenge
   today: string
   busy: boolean
   onRestart: () => void
-  onAbandon: () => void
+  onEdit: () => void
   onDelete: () => void
 }
 
-export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, onDelete }: Props) {
+export function ChallengeCard({ challenge, today, busy, onRestart, onEdit, onDelete }: Props) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const { status, startDate, lastDay, durationDays, completedDays, dayNumber } = challenge
@@ -66,21 +66,17 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, on
             })}
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" disabled={busy} onClick={onEdit}>
+              {t('challenges.change')}
+            </Button>
             {status !== 'UPCOMING' && !active && (
               <Button variant="secondary" disabled={busy} onClick={onRestart}>
                 {t('challenges.restart')}
               </Button>
             )}
-            {(active || status === 'UPCOMING') && (
-              <Button variant="secondary" disabled={busy} onClick={onAbandon}>
-                {t('challenges.abandon')}
-              </Button>
-            )}
-            {!active && (
-              <Button variant="secondary" disabled={busy} onClick={onDelete}>
-                {t('common.delete')}
-              </Button>
-            )}
+            <Button variant="secondary" disabled={busy} onClick={onDelete}>
+              {t('common.delete')}
+            </Button>
           </div>
         </div>
         {active && (
@@ -106,7 +102,7 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, on
                   onClick={() => setChosen(shiftDay(date, 1))}
                 />
               </div>
-              <RuleChecklist challenge={challenge} date={date} />
+              <RuleChecklist challenge={challenge} rules={rulesOn(challenge, date)} date={date} />
             </div>
           </div>
         )}

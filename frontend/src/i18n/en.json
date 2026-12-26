@@ -208,9 +208,8 @@
     "newPassword": "New password",
     "pages": {
       "title": "What to show",
-      "challengesHint": "Starts on the day you turn it on. Then it is in the menu and in My day. Turning it off stops it, and next time it starts from day 1.",
-      "boardHint": "Your picture is on top of the home screen and has its own page in the menu.",
-      "running": "{{name}}: from {{start}} to {{end}}"
+      "challengesHint": "Your own challenges: how many days and with what rules. They get a page in the menu and a card on the home screen. Turning it off only hides them.",
+      "boardHint": "Your picture is on top of the home screen and has its own page in the menu."
     }
   },
   "notFound": {
@@ -784,15 +783,12 @@
     "nothing": "{{name}}: nothing planned"
   },
   "challenges": {
-    "own": "Your own challenge",
-    "empty": "No challenge yet. You can start one in",
-    "new": "New challenge",
+    "empty": "No challenge yet. Choose the days and your own rules.",
     "status": {
       "UPCOMING": "Upcoming",
       "ACTIVE": "Running",
       "COMPLETED": "Completed",
-      "FAILED": "Interrupted",
-      "ABANDONED": "Stopped"
+      "FAILED": "Interrupted"
     },
     "day": "Day {{day}} of {{total}}",
     "completed": "{{done}} of {{total}} full days",
@@ -800,12 +796,8 @@
     "habit": "habit",
     "saveYesterday": "Yesterday is not finished. You can still tick it today.",
     "restart": "Start again from today",
-    "abandon": "Stop",
-    "abandonTitle": "Stop the challenge?",
-    "abandonBody": "“{{name}}” will stop. If you start again, it is from day 1 and these days are deleted.",
     "restartTitle": "Start again?",
     "restartBody": "“{{name}}” starts from day 1 today. The days so far are deleted permanently.",
-    "replaces": "It takes the place of “{{name}}”, which is deleted with its days.",
     "deleteTitle": "Delete the challenge?",
     "deleteBody": "“{{name}}” and all its days will be deleted permanently.",
     "name": "Name",
@@ -820,15 +812,15 @@
     "noHabit": "Tick it here",
     "withHabit": "Together with the habit “{{habit}}”",
     "strict": "Strict: one missed day ends the challenge. A day can still be ticked on the next day.",
-    "template": {
-      "name": "75 days challenge",
-      "workout": "Workout",
-      "read": "Read",
-      "water": "Drink 2 l of water",
-      "food": "Eat well",
-      "positive": "No negativity"
-    },
-    "countedAbove": "The rest of the rules count from the list above."
+    "countedAbove": "The other rules are ticked in My day.",
+    "new": "New challenge",
+    "edit": "Edit challenge",
+    "change": "Edit",
+    "editHint": "A new rule counts from today. A removed one is deleted with its days.",
+    "open": "Open challenges",
+    "noneRunning": "No challenge is running now.",
+    "running_one": "{{count}} running",
+    "running_other": "{{count}} running"
   },
   "review": {
     "prompt": "The week is ending. Take ten minutes to look back and plan the next one.",

@@ -5,25 +5,9 @@ import { ApiError } from '@/lib/apiClient'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import { meApi } from '@/features/auth/api'
 import { challengesApi } from '@/features/challenges/api'
-import type { Challenge } from '@/features/challenges/api'
-import { todayIn } from '@/features/tasks/dates'
 import { AccountPage, PreferencesPage } from './SettingsPage'
 
 afterEach(() => vi.restoreAllMocks())
-
-const running: Challenge = {
-  id: 'c1',
-  name: '75 days challenge',
-  description: null,
-  startDate: '2026-12-26',
-  lastDay: '2027-03-10',
-  durationDays: 75,
-  strict: true,
-  status: 'ACTIVE',
-  dayNumber: 1,
-  completedDays: 0,
-  rules: [],
-}
 
 async function setup() {
   vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
@@ -78,58 +62,24 @@ describe('SettingsPage', () => {
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ weekStart: 'SUNDAY' }))
   })
 
-  it('starts the 75 days today when the challenge is switched on', async () => {
+  it('switches the challenges on without starting one', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
-    vi.spyOn(challengesApi, 'list').mockResolvedValue([])
-    const create = vi.spyOn(challengesApi, 'create').mockResolvedValue(running)
+    const create = vi.spyOn(challengesApi, 'create')
     const update = vi
       .spyOn(meApi, 'update')
       .mockResolvedValue({ ...sampleMe, showChallenges: true })
     renderWithProviders(<PreferencesPage />)
 
-    const toggle = await screen.findByRole('switch', { name: '75 days challenge' })
-    await waitFor(() => expect(toggle).toBeEnabled())
-    expect(toggle).not.toBeChecked()
+    const toggle = await screen.findByRole('switch', { name: 'Challenges' })
     await userEvent.click(toggle)
 
     await waitFor(() => expect(toggle).toBeChecked())
-    expect(create).toHaveBeenCalledWith({
-      name: '75 days challenge',
-      description: null,
-      startDate: todayIn(sampleMe.timeZone),
-      durationDays: 75,
-      strict: true,
-      rules: [
-        { text: 'Workout', habitKey: 'WORKOUT' },
-        { text: 'Read', habitKey: 'READ' },
-        { text: 'Drink 2 l of water', habitKey: 'WATER' },
-        { text: 'Eat well', habitKey: null },
-        { text: 'No negativity', habitKey: null },
-      ],
-    })
-    expect(update).toHaveBeenCalledWith({ showChallenges: true })
-  })
-
-  it('stops the running challenge only after asking when it is switched off', async () => {
-    vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, showChallenges: true })
-    vi.spyOn(challengesApi, 'list').mockResolvedValue([running])
-    const abandon = vi.spyOn(challengesApi, 'abandon').mockResolvedValue(running)
-    const update = vi.spyOn(meApi, 'update').mockResolvedValue(sampleMe)
-    renderWithProviders(<PreferencesPage />)
-
-    const toggle = await screen.findByRole('switch', { name: '75 days challenge' })
-    await waitFor(() => expect(toggle).toBeEnabled())
-    await userEvent.click(toggle)
-    expect(abandon).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Stop' }))
-
-    await waitFor(() => expect(update).toHaveBeenCalledWith({ showChallenges: false }))
-    expect(abandon).toHaveBeenCalledWith('c1')
+    expect(update.mock.calls[0][0]).toEqual({ showChallenges: true })
+    expect(create).not.toHaveBeenCalled()
   })
 
   it('switches the vision board on', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
-    vi.spyOn(challengesApi, 'list').mockResolvedValue([])
     const update = vi
       .spyOn(meApi, 'update')
       .mockResolvedValue({ ...sampleMe, showVisionBoard: true })

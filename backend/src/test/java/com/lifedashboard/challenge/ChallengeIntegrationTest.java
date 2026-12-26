@@ -79,35 +79,44 @@ class ChallengeIntegrationTest extends ApiTestSupport {
     }
 
     @Test
-    void aNewChallenge_replacesTheOneBefore_butNotThoseOfOthers() throws Exception {
+    void several_canRunTogether() throws Exception {
         Cookie session = newSession();
-        Cookie other = newSession();
-        create(other, TODAY, 10, false);
-        String old = create(session, TODAY, 75, true);
-        call(PUT, check(old, 1, TODAY), session, null).andExpect(status().isNoContent());
-        String challenge = create(session, TODAY, 30, false);
+        create(session, TODAY, 75, true);
+        String second = create(session, TODAY, 30, false);
+        call(GET, "/api/v1/dashboard", session, null).andExpect(jsonPath("$.challenges[*].durationDays", contains(75, 30)));
 
-        call(GET, URL, session, null).andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].id").value(JsonPath.<String>read(challenge, "$.id")))
-                .andExpect(jsonPath("$[0].rules[1].doneDates", hasSize(0)));
-        call(PUT, check(old, 1, TODAY), session, null).andExpect(status().isNotFound());
-        call(GET, URL, other, null).andExpect(jsonPath("$[0].durationDays").value(10));
-
-        call(DELETE, URL + "/" + JsonPath.read(challenge, "$.id"), session, null).andExpect(status().isNoContent());
-        call(GET, URL, session, null).andExpect(jsonPath("$", hasSize(0)));
+        String url = URL + "/" + JsonPath.read(second, "$.id");
+        call(DELETE, url, newSession(), null).andExpect(status().isNotFound());
+        call(DELETE, url, session, null).andExpect(status().isNoContent());
+        call(GET, URL, session, null).andExpect(jsonPath("$[*].durationDays", contains(75)));
     }
 
     @Test
-    void abandoning_endsIt_andOthersCannotTouchIt() throws Exception {
+    void aChange_keepsTheDaysOfTheRulesThatStay_andANewRuleCountsFromToday() throws Exception {
         Cookie session = newSession();
-        String challenge = create(session, TODAY.minusDays(5), 30, false);
+        LocalDate start = TODAY.minusDays(1);
+        String challenge = call(POST, URL, session, """
+                {"name":"Calm","startDate":"%s","durationDays":10,"strict":true,
+                 "rules":[{"text":"No phone"},{"text":"Walk"}]}""".formatted(start))
+                .andReturn().getResponse().getContentAsString();
+        call(PUT, check(challenge, 0, start), session, null).andExpect(status().isNoContent());
         String url = URL + "/" + JsonPath.read(challenge, "$.id");
-        call(PUT, check(challenge, 1, TODAY.minusDays(5)), session, null).andExpect(status().isNoContent());
-        call(PUT, check(challenge, 1, TODAY), newSession(), null).andExpect(status().isNotFound());
-        call(POST, url + "/abandon", newSession(), null).andExpect(status().isNotFound());
+        String body = """
+                {"name":"Calmer","startDate":"%s","durationDays":21,"strict":true,
+                 "rules":[{"text":"Tea"},{"id":"%s","text":"No phone at night"}]}"""
+                .formatted(start, JsonPath.<String>read(challenge, "$.rules[0].id"));
 
-        call(POST, url + "/abandon", session, null).andExpect(jsonPath("$.status").value("ABANDONED"));
-        call(PUT, check(challenge, 1, TODAY), session, null).andExpect(status().isConflict());
-        call(GET, "/api/v1/dashboard", session, null).andExpect(jsonPath("$.challenges", hasSize(0)));
+        call(PUT, url, newSession(), body).andExpect(status().isNotFound());
+        call(PUT, url, session, body).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Calmer"))
+                .andExpect(jsonPath("$.durationDays").value(21))
+                .andExpect(jsonPath("$.rules[*].text", contains("Tea", "No phone at night")))
+                .andExpect(jsonPath("$.rules[0].countsFrom").value(TODAY.toString()))
+                .andExpect(jsonPath("$.rules[1].doneDates", contains(start.toString())))
+                .andExpect(jsonPath("$.completedDays").value(1));
+        // The rule "Walk" is gone.
+        call(PUT, check(challenge, 1, TODAY), session, null).andExpect(status().isNotFound());
+        call(PUT, url, session, """
+                {"name":"Calm","startDate":"%s","durationDays":10,"strict":true,"rules":[{"id":"%s","text":"Walk"}]}"""
+                .formatted(start, JsonPath.<String>read(challenge, "$.rules[1].id"))).andExpect(status().isNotFound());
     }
 }

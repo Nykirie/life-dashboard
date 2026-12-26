@@ -31,9 +31,6 @@ class Challenge extends BaseEntity {
     @Column(nullable = false)
     private boolean strict;
 
-    @Column(name = "abandoned_at")
-    private LocalDate abandonedAt;
-
     protected Challenge() {
     }
 
@@ -59,9 +56,6 @@ class Challenge extends BaseEntity {
      * BR-CH-2. Yesterday can still be ticked, so a strict challenge fails only when an earlier day is missing.
      */
     ChallengeStatus statusOn(LocalDate today, Set<LocalDate> completeDays) {
-        if (abandonedAt != null) {
-            return ChallengeStatus.ABANDONED;
-        }
         if (today.isBefore(startDate)) {
             return ChallengeStatus.UPCOMING;
         }
@@ -87,8 +81,12 @@ class Challenge extends BaseEntity {
         return (int) Math.clamp(ChronoUnit.DAYS.between(startDate, today) + 1, 0, durationDays);
     }
 
-    void abandonOn(LocalDate day) {
-        this.abandonedAt = day;
+    void update(String newName, String newDescription, LocalDate newStart, int newDuration, boolean newStrict) {
+        this.name = newName;
+        this.description = newDescription;
+        this.startDate = newStart;
+        this.durationDays = newDuration;
+        this.strict = newStrict;
     }
 
     String getName() {

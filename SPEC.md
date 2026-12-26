@@ -24,7 +24,7 @@
 - задачи за деня, седмицата и месеца (agenda);
 - проследяване на навици (habit tracker) със серии (streaks) и месечна статистика;
 - цели, vision board и месечна рефлексия;
-- модули за фитнес, хранене, книги, финанси, пътувания, учене, проекти, гардероб, дом и предизвикателства (напр. „75 days challenge“).
+- модули за фитнес, хранене, книги, финанси, пътувания, учене, проекти, гардероб, дом и предизвикателства.
 
 Основната разлика спрямо Notion: навиците, категориите и правилата са **данни (редове)**, а не колони. Статистиките (streaks, проценти, месечни отчети) се **изчисляват**, вместо да се поддържат ръчно в отделни таблици.
 
@@ -176,7 +176,7 @@ life-dashboard/
 | F-41 | Events: списък с предстоящи събития (задачи от категории с флаг „събитие“) | task |
 | F-42 | Stylist: гардероб (дрехи със снимки, тип, цвят, сезон, wishlist) и комбинации (outfits) | wardrobe |
 | F-43 | House: задачи с категория House + повтарящи се домакински задачи | task |
-| F-44 | Предизвикателства (75 days challenge): правила, дневни отметки, строг режим | challenge |
+| F-44 | Предизвикателства: свои дни и правила, дневни отметки, строг режим | challenge |
 | F-45 | Чеклисти-шаблони (напр. „1 week reset“) с бутон за нулиране | checklist |
 | F-46 | PWA: manifest, икони, инсталиране на iPhone, офлайн app shell | frontend |
 
@@ -221,11 +221,12 @@ life-dashboard/
   - **Today**: сортирани по час, после по `sortOrder`; поле **Add a task for today…** (Enter = създаване);
   - **This week / This month**: задачите с хоризонт WEEK и MONTH за текущия период;
   - мини-календар на месеца; клик по ден → `/week?date=YYYY-MM-DD`.
-- **My day:** един списък за отмятане: вода (−1/+1 бутилка, останалото е зад **Other amount**), сън, тренировка (следващата от плана, **Log it** отваря формата), разтягане, после другите навици. Отдолу активното предизвикателство: „ден 23 от 75“ и само правилата, които още ги няма в списъка; напомня, ако вчера не е довършено.
+- **My day:** един списък за отмятане: вода (−1/+1 бутилка, останалото е зад **Other amount**), сън, тренировка (следващата от плана, **Log it** отваря формата), разтягане, после другите навици.
 - **Food today:** калории за деня, храненията с отметка „изядено“, **+ Add a meal**, **Shopping list**.
 - **How was the day?:** настроение, енергия и позитивна мисъл в една карта.
 - **Money today** (3.13): под My day, в същата колона.
-- **Goals:** на цялата ширина отдолу, до шест активни цели с напредък и следваща стъпка, която се отмята на място.
+- **Challenges** (ако са включени): отделна карта с активните предизвикателства, „ден 23 от 75“ и само правилата, които още ги няма в My day; напомня, ако вчера не е довършено. Едно предизвикателство стои до Goals, повече заемат цял ред.
+- **Goals:** отдолу, до шест активни цели с напредък и следваща стъпка, която се отмята на място.
 - В последния ден на седмицата и на следващия: покана за неделния преглед, докато не е написан. В началото на месеца: покана за рефлексията.
 
 Задачите, навиците, тялото и предизвикателствата идват от `GET /api/v1/dashboard?date=`; храната, парите и целите — от своите модули.
@@ -368,9 +369,10 @@ life-dashboard/
 Задачи с категория House (същият списъков компонент) + списък с повтарящите се шаблони с категория House. Бутон **+ New house task**.
 
 ### 3.20 Challenges — `/challenges` (P3)
-- Една карта с последното предизвикателство (BR-CH-4): статус, „Ден N от D“, пълни дни, квадрат за всеки ден и правилата за избрания ден с отметки. Строго: само днес и вчера; иначе всеки минал ден.
-- Включва се от Settings → Preferences: ключът **75 days challenge** започва предизвикателство от днес с готови правила (Workout, Read, Drink 2 l of water, Eat well, No negativity), строг режим; докато е изключен, страницата я няма в менюто. Изключването го спира; ново включване започва от ден 1. **Your own challenge** (на същото място) е празна форма: Name, Description, Start date, Days, Strict, Rules; правило може да се върже с начален навик.
-- **Stop** прекратява, **Restart** започва отначало от днес (с потвърждение), **Delete** изтрива (с потвърждение).
+Страницата я има, ако е включена в Settings → Preferences; изключването само я скрива.
+- Няколко предизвикателства едновременно, всяко със своя карта: статус, „Ден N от D“, пълни дни, квадрат за всеки ден (по 25 на ред) и правилата за избрания ден с отметки. Строго: само днес и вчера; иначе всеки минал ден.
+- **+ New challenge** и **Edit** отварят същата форма: Name, Description, Start date, Days, Rules, Strict; правило може да се върже с начален навик.
+- **Start again from today** (за приключило) и **Delete** питат преди това; история не се пази.
 
 ### 3.21 Checklists — `/checklists` (P3)
 - Списък с чеклисти. Шаблон **1 week reset** със стъпки: *Step 1 Reset your space and plan your week* (clean your space, take a break from your phone, pick your meals for the week, write your grocery list, plan your workouts and priorities); *Step 2 Eat healthy + move your body*; *Step 3 Reward yourself*.
@@ -379,7 +381,7 @@ life-dashboard/
 ### 3.22 Settings — `/settings`
 Четири страници с меню вляво: Account (`/settings`), Preferences, Categories и Import.
 - **Profile:** display name, email (само за четене), смяна на парола (текуща + нова + повторение).
-- **Preferences:** Language (English/Български), Time zone (по подразбиране `Europe/Sofia`), Week starts on (Monday/Sunday), Currency (по подразбиране EUR). Карта **What to show** с ключове за 75 days challenge (3.20) и Vision board (3.7).
+- **Preferences:** Language (English/Български), Time zone (по подразбиране `Europe/Sofia`), Week starts on (Monday/Sunday), Currency (по подразбиране EUR). Карта **What to show** с ключове за Challenges (3.20) и Vision board (3.7).
 - **Task categories:** списък (име, цвят, isEvent), добавяне/редакция/изтриване/подреждане.
 - **Data:** **Export all data (JSON)** — изтегля всички данни на потребителя.
 
@@ -557,8 +559,8 @@ UNIQUE (`habit_id`, `log_date`). **Наличието на ред означав
 - `outfit_items`: `outfit_id FK CASCADE`, `item_id FK wardrobe_items CASCADE`; PK двете.
 
 #### challenges / challenge_rules / challenge_checks (P3)
-- `challenges`: `user_id`, `name`, `description`, `start_date`, `duration_days INT` (1–365), `strict BOOLEAN`, `abandoned_at DATE NULL`. Статусът се изчислява (BR-CH-*).
-- `challenge_rules`: `challenge_id FK CASCADE`, `text VARCHAR(150)`, `sort_order`, `habit_key NULL` (BR-CH-6).
+- `challenges`: `user_id`, `name`, `description`, `start_date`, `duration_days INT` (1–365), `strict BOOLEAN`. Статусът се изчислява (BR-CH-*).
+- `challenge_rules`: `challenge_id FK CASCADE`, `text VARCHAR(150)`, `sort_order`, `habit_key NULL` (BR-CH-6), `counts_from DATE NULL` (BR-CH-1).
 - `challenge_checks`: `rule_id FK CASCADE`, `check_date DATE`; UNIQUE (`rule_id`, `check_date`).
 
 #### checklists / checklist_sections / checklist_items (P3)
@@ -598,7 +600,7 @@ files 0..1─* goals, books, recipes, wardrobe_items, document_files
 - Категории TASK с `system_key`: TRAVEL, GOING_OUT, TRAINING, DOCTOR, BEAUTY, ACTIVITY, FAMILY, HOUSE, EVENT (`is_event` = true за GOING_OUT, EVENT, FAMILY, TRAVEL).
 - Категории EXPENSE (от Notion): GROCERIES, FOOD_DELIVERY, BILLS, HOME, CAR, TAXI, MEDICINE, BEAUTY, CLOTHES, GADGETS, ACTIVITIES, BOOKS, GIFTS, TRAVEL, SUBSCRIPTIONS, OTHER. INCOME: SALARY, FREELANCE, OTHER.
 - Навиците от 3.4.
-- *(P3, ако модулът е включен)* шаблоните „75 days challenge“ (не се стартира автоматично; бутон **Use template**) и чеклист „1 week reset“.
+- *(P3, ако модулът е включен)* шаблон за чеклист „1 week reset“.
 
 Начални данни се създават от `UserOnboardingService` (не от Liquibase), за да важат и за бъдещи потребители.
 
@@ -696,11 +698,11 @@ files 0..1─* goals, books, recipes, wardrobe_items, document_files
 - **BR-TRV-2:** изразходвано = Σ EXPENSE транзакции с `trip_id` на пътуването. Над бюджета се показва в червено.
 
 ### Предизвикателства
-- **BR-CH-1:** денят е „завършен“, ако всички правила са отметнати за него.
-- **BR-CH-2 Статус** (изчислява се при четене): `ABANDONED`, ако `abandoned_at` е попълнено; `FAILED`, ако `strict` и има незавършен ден в периода преди вчера (вчера още може да се довърши); `COMPLETED`, ако днес > последния ден и (не е strict или всички дни са завършени); `UPCOMING`, ако днес < `start_date`; иначе `ACTIVE`.
-- **BR-CH-3:** при FAILED и ABANDONED отметките са само за четене.
-- **BR-CH-4:** има най-много едно предизвикателство и история не се пази. Ново (включване, „Your own challenge“ или „Restart“ със същите име, правила и настройки от днес) заменя предишното, което се изтрива заедно с дните му; формата и диалогът предупреждават.
-- **BR-CH-5:** правилата не се редактират след създаването; предизвикателството се спира и се започва ново.
+- **BR-CH-1:** денят е „завършен“, ако всички правила, които важат за него, са отметнати. Правило, добавено по-късно, важи от `counts_from`.
+- **BR-CH-2 Статус** (изчислява се при четене): `FAILED`, ако `strict` и има незавършен ден в периода преди вчера (вчера още може да се довърши); `COMPLETED`, ако днес > последния ден и (не е strict или всички дни са завършени); `UPCOMING`, ако днес < `start_date`; иначе `ACTIVE`.
+- **BR-CH-3:** при FAILED и COMPLETED отметките са само за четене.
+- **BR-CH-4:** „Restart“ създава предизвикателството отново със `start_date = днес` и изтрива старото с дните му.
+- **BR-CH-5:** предизвикателството може да се променя: останалите правила пазят дните си, ново правило важи от днес, махнатото се изтрива с дните му.
 - **BR-CH-6:** правило, вързано с навик, е едно и също с отметката на навика за деня: отмятането на едното отмята и другото.
 
 ### Неделен преглед
@@ -885,7 +887,8 @@ files 0..1─* goals, books, recipes, wardrobe_items, document_files
 |---|---|---|
 | DELETE | `/challenges/{id}` | |
 | PUT/DELETE | `/challenges/{id}/rules/{ruleId}/checks/{date}` | BR-CH-1..3, BR-CH-6; 409 `challenge.closed` |
-| POST | `/challenges/{id}/abandon` / `/restart` | |
+| PUT | `/challenges/{id}` | целият запис; правило с `id` остава (BR-CH-5) |
+| POST | `/challenges/{id}/restart` | BR-CH-4 |
 | GET/POST | `/checklists` | |
 | GET/PUT/DELETE | `/checklists/{id}` | PUT заменя секциите и елементите |
 | PATCH | `/checklists/items/{itemId}` | `{ done }` |

@@ -114,10 +114,10 @@ describe('DashboardPage', () => {
     expect(save).toHaveBeenCalledWith(today, 'Sun')
   })
 
-  it('lists the body and the habits once, with only the rest of the challenge below', async () => {
+  it('lists every habit once, with the new ones of the challenges in a card of their own', async () => {
     const read = habitToday()
     const water = habitToday({ id: 'h-water', systemKey: 'WATER' })
-    const rule = { doneDates: [] }
+    const rule = { countsFrom: null, doneDates: [] }
     vi.spyOn(fitnessApi, 'plans').mockResolvedValue([{ id: 'p', name: 'Legs', exercises: [] }])
     vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
     vi.spyOn(fitnessApi, 'progress').mockResolvedValue([])
@@ -150,9 +150,10 @@ describe('DashboardPage', () => {
 
     const day = within(await screen.findByRole('region', { name: 'My day' }))
     expect(day.getAllByRole('checkbox', { name: 'Drink 2 l of water' })).toHaveLength(1)
-    expect(day.getByRole('checkbox', { name: 'Eat well' })).toBeInTheDocument()
-    expect(day.getByRole('checkbox', { name: /Train/ })).toBeInTheDocument()
-    expect(day.queryByRole('checkbox', { name: /Water rule/ })).not.toBeInTheDocument()
+    const card = within(screen.getByRole('region', { name: 'Challenges' }))
+    expect(card.getByRole('checkbox', { name: 'Eat well' })).toBeInTheDocument()
+    expect(card.getByRole('checkbox', { name: /Train/ })).toBeInTheDocument()
+    expect(card.queryByRole('checkbox', { name: /Water rule/ })).not.toBeInTheDocument()
     expect(await day.findByText('Next: Legs')).toBeInTheDocument()
 
     await userEvent.click(day.getByRole('button', { name: 'Log it' }))
