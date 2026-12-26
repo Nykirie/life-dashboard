@@ -5,25 +5,43 @@ import type { Ratings } from './api'
 import { useSaveMood } from './hooks'
 import { ICONS } from './icons'
 
+interface Props {
+  date: string
+  value: Ratings | null
+  /** One row for each scale, with its name on the left. */
+  short?: boolean
+}
+
 /** One tap rates the day; tapping the same choice again clears it. */
-export function MoodPicker({ date, value }: { date: string; value: Ratings | null }) {
+export function MoodPicker({ date, value, short }: Props) {
   const { t } = useTranslation()
   const save = useSaveMood()
   const ratings: Ratings = { mood: value?.mood ?? null, energy: value?.energy ?? null }
 
   return (
-    <div className="space-y-4">
+    <div className={short ? 'space-y-2' : 'space-y-4'}>
       {SCALES.map((scale) => {
         const chosen = ratings[scale]
         return (
-          <div key={scale} role="group" aria-label={t(`mood.${scale}.name`)}>
-            <div className="mb-1.5 flex justify-between text-sm">
+          <div
+            key={scale}
+            role="group"
+            aria-label={t(`mood.${scale}.name`)}
+            className={short ? 'flex items-center gap-3' : ''}
+          >
+            <div
+              className={
+                short
+                  ? 'w-24 shrink-0 text-sm leading-tight'
+                  : 'mb-1.5 flex justify-between text-sm'
+              }
+            >
               <span className="font-medium">{t(`mood.${scale}.name`)}</span>
-              <span className="text-muted">
+              <span className={`text-muted ${short ? 'block text-xs' : ''}`}>
                 {chosen ? t(`mood.${scale}.${chosen}`) : t('mood.notRated')}
               </span>
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className={`grid grid-cols-5 ${short ? 'flex-1 gap-1.5' : 'gap-2'}`}>
               {RATINGS.map((rating) => {
                 const Icon = ICONS[scale][rating - 1]
                 const on = chosen === rating
@@ -43,13 +61,13 @@ export function MoodPicker({ date, value }: { date: string; value: Ratings | nul
                         [scale]: on ? null : rating,
                       })
                     }
-                    className={`flex justify-center rounded-xl border py-2.5 focus-visible:outline-2 focus-visible:outline-accent ${
+                    className={`flex justify-center rounded-xl border ${short ? 'py-1.5' : 'py-2.5'} focus-visible:outline-2 focus-visible:outline-accent ${
                       on
                         ? 'border-accent bg-accent text-white'
                         : 'border-line bg-white hover:bg-soft'
                     }`}
                   >
-                    <Icon size={22} aria-hidden />
+                    <Icon size={short ? 20 : 22} aria-hidden />
                   </button>
                 )
               })}

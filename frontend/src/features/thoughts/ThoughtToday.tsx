@@ -20,14 +20,15 @@ export function ThoughtToday({ date, thought }: { date: string; thought: string 
         </Link>
       </div>
       {thought && !editing ? (
-        <div className="relative flex min-h-24 flex-1 items-start gap-2 rounded-xl bg-sage-soft p-4 pb-9">
+        <div className="relative flex h-0 min-h-20 grow items-start gap-2 overflow-y-auto rounded-xl bg-sage-soft px-3 py-2 text-sm">
           <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{thought}</p>
           <IconButton icon={Pencil} label={t('thoughts.edit')} onClick={() => setEditing(true)} />
-          <Sprig className="absolute bottom-2 right-3 h-7 text-accent" />
+          <Sprig className="pointer-events-none absolute bottom-2 right-3 h-6 text-accent" />
         </div>
       ) : (
         <ThoughtEditor
           key={date}
+          short
           date={date}
           initial={thought ?? ''}
           onDone={editing ? () => setEditing(false) : undefined}

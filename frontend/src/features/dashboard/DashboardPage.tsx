@@ -101,8 +101,8 @@ function DashboardContent({ me }: { me: Me }) {
                       )
                     }
                   >
-                    <div className="flex flex-1 flex-col gap-4">
-                      {has('mood') && <MoodPicker date={today} value={data.mood} />}
+                    <div className="flex flex-1 flex-col gap-3">
+                      {has('mood') && <MoodPicker short date={today} value={data.mood} />}
                       {has('thoughts') && <ThoughtToday date={today} thought={data.thought} />}
                     </div>
                   </Card>
