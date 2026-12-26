@@ -1,5 +1,5 @@
 import { addDays, format, parseISO } from 'date-fns'
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Dumbbell, HeartPulse } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -13,18 +13,18 @@ import type { Workout } from '@/features/fitness/api'
 import { useWorkouts } from '@/features/fitness/hooks'
 import { FoodToday } from '@/features/meals/FoodToday'
 import { formatDay } from '@/features/tasks/dates'
-import { formatNumber } from '@/lib/numbers'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useToday } from '@/lib/useToday'
 import { BodyLine, BodyRow } from './BodyRow'
 import { SleepRow, StretchRow, WaterRow } from './BodyTracker'
+import { LastDays } from './LastDays'
 import { emptyDay } from './api'
 import { useBodyRange } from './hooks'
 
 const shift = (date: string, days: number) => format(addDays(parseISO(date), days), 'yyyy-MM-dd')
 
 function BodyContent({ me }: { me: Me }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const locale = useDateLocale()
   const today = useToday(me.timeZone)
   const readOnly = !me.editPastDays
@@ -34,7 +34,7 @@ function BodyContent({ me }: { me: Me }) {
   const body = useBodyRange(from, date)
   const workouts = useWorkouts(from, date)
   const byDate = new Map(body.data?.map((d) => [d.date, d]))
-  const days = Array.from({ length: 7 }, (_, i) => shift(date, -i))
+  const days = Array.from({ length: 7 }, (_, i) => shift(from, i))
   const ofDay = workouts.data?.filter((w) => w.date === date) ?? []
   const day = byDate.get(date) ?? emptyDay(date)
   const workoutText = ({ title, durationMinutes }: Workout) =>
@@ -97,52 +97,11 @@ function BodyContent({ me }: { me: Me }) {
           className="hidden rounded-2xl border border-line bg-white shadow-xs lg:block"
         />
         {me.enabledModules.includes('meals') && <FoodToday date={date} />}
-        <Card title={t('body.lastDays')} icon={CalendarDays}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
-              <thead className="text-xs text-muted">
-                <tr>
-                  {['day', 'waterLiters', 'sleepHours', 'stretchMinutes', 'workout'].map(
-                    (column) => (
-                      <th key={column} scope="col" className="px-2 pb-1 text-left font-medium">
-                        {t(`body.${column}`)}
-                      </th>
-                    ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {days.map((d) => {
-                  const entry = byDate.get(d)
-                  return (
-                    <tr key={d} className="border-t border-line">
-                      <th
-                        scope="row"
-                        className="whitespace-nowrap px-2 py-1.5 text-left font-normal"
-                      >
-                        {formatDay(d, 'EEE d MMM', locale)}
-                      </th>
-                      <td className="px-2">
-                        {entry?.waterMl ? formatNumber(entry.waterMl / 1000, i18n.language) : '—'}
-                      </td>
-                      <td className="px-2">
-                        {formatNumber(entry?.sleepHours ?? null, i18n.language)}
-                      </td>
-                      <td className="px-2">{entry?.stretchMinutes || '—'}</td>
-                      <td className="px-2">
-                        {workouts.data?.some((w) => w.date === d) ? (
-                          <Check size={16} aria-label={t('body.yes')} />
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <LastDays
+          days={days}
+          entries={byDate}
+          workoutDates={new Set(workouts.data?.map((w) => w.date))}
+        />
       </div>
     </div>
   )

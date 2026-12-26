@@ -89,6 +89,23 @@ describe('BodyPage', () => {
     expect(await within(card).findByText('No workout on this day.')).toBeInTheDocument()
     expect(within(card).getByRole('link', { name: 'Open workouts' })).toBeInTheDocument()
   })
+  it('fills a drop and a moon for each of the last seven days', async () => {
+    vi.spyOn(bodyApi, 'range').mockResolvedValue([
+      { date: today, waterMl: 1000, sleepHours: 8, stretchMinutes: 5 },
+    ])
+    renderWithProviders(<BodyPage />)
+
+    const card = await screen.findByRole('region', { name: 'Last 7 days' })
+    expect(within(card).getAllByRole('columnheader')).toHaveLength(7)
+    const water = within(card).getByRole('row', { name: /^Water/ })
+    await waitFor(() =>
+      expect(within(water).getAllByRole('cell')[6].querySelector('svg')).toHaveAttribute(
+        'data-share',
+        '0.5',
+      ),
+    )
+  })
+
   it('only shows the day when past days are locked', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue({
       ...sampleMe,

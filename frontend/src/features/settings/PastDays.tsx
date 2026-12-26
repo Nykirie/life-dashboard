@@ -12,13 +12,15 @@ export function PastDays({ me }: { me: Me }) {
   const save = useSaveMe()
   return (
     <Card title={t('settings.pastDays.title')} icon={CalendarClock}>
-      <SwitchRow
-        title={t('settings.pastDays.question')}
-        hint={t(me.editPastDays ? 'settings.pastDays.on' : 'settings.pastDays.off')}
-        on={me.editPastDays}
-        busy={save.isPending}
-        onChange={(on) => save.mutate({ editPastDays: on })}
-      />
+      <div>
+        <SwitchRow
+          title={t('settings.pastDays.question')}
+          hint={t(me.editPastDays ? 'settings.pastDays.on' : 'settings.pastDays.off')}
+          on={me.editPastDays}
+          busy={save.isPending}
+          onChange={(on) => save.mutate({ editPastDays: on })}
+        />
+      </div>
       <ErrorNote error={save.error} />
     </Card>
   )
