@@ -22,13 +22,14 @@ export function MoneyCard({ today, value }: { today: string; value: MoneyToday }
     <Card
       title={t('finance.today')}
       icon={Wallet}
+      className="flex grow flex-col"
       action={
         <Link to="/finance" className="text-sm text-muted hover:underline">
           {t('finance.open')}
         </Link>
       }
     >
-      <div className="space-y-4">
+      <div className="flex flex-1 flex-col justify-between gap-4">
         <CanSpendNote value={value.canSpend} />
         <QuickExpense today={today} />
         {value.dueBills.length > 0 && (

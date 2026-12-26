@@ -42,7 +42,7 @@ export function MyDay({ data, has }: Props) {
     <Card
       title={t('dashboard.myDay')}
       icon={HeartPulse}
-      className="flex flex-1 flex-col"
+      className="flex grow flex-col"
       action={
         has('habits') && (
           <Link to="/habits" className="shrink-0 text-sm text-muted hover:underline">

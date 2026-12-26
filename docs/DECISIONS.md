@@ -69,4 +69,4 @@
 | 2026-12-27 | Any number of challenges, each with its own days and rules; no ready-made one and no history | Asked for by the owner; it replaces the fixed 75 days |
 | 2026-12-27 | A rule added to a running challenge counts from that day | Otherwise a strict challenge would fail at once |
 | 2026-12-27 | The menu of an area scrolls away with the page | The owner did not want it to follow the scrolling |
-| 2026-12-27 | The small month calendar left the home screen, with `monthDots`; the goals stand under the tasks | The owner found it of no use; the weekly planner shows the same days |
+| 2026-12-27 | The small month calendar left the home screen, with `monthDots`; "How was the day?" stands under the tasks and the goals under the food | The owner found it of no use; the weekly planner shows the same days |

@@ -85,21 +85,9 @@ function DashboardContent({ me }: { me: Me }) {
       {data && (
         <>
           <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-            {(has('tasks') || has('goals')) && (
+            {(has('tasks') || has('mood') || has('thoughts')) && (
               <div className="flex min-w-0 flex-col gap-5">
                 {has('tasks') && <TodayTasks data={data} />}
-                {has('goals') && <GoalsCard />}
-              </div>
-            )}
-            {(has('habits') || has('fitness') || has('finance')) && (
-              <div className="flex min-w-0 flex-col gap-5">
-                {(has('habits') || has('fitness')) && <MyDay data={data} has={has} />}
-                {has('finance') && <MoneyCard today={today} value={data.money} />}
-              </div>
-            )}
-            {(has('meals') || has('mood') || has('thoughts')) && (
-              <div className="flex min-w-0 flex-col gap-5 lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-2">
-                {has('meals') && <MealsToday date={today} />}
                 {(has('mood') || has('thoughts')) && (
                   <Card
                     title={t('mood.howWasIt')}
@@ -119,6 +107,18 @@ function DashboardContent({ me }: { me: Me }) {
                     </div>
                   </Card>
                 )}
+              </div>
+            )}
+            {(has('habits') || has('fitness') || has('finance')) && (
+              <div className="flex min-w-0 flex-col gap-5">
+                {(has('habits') || has('fitness')) && <MyDay data={data} has={has} />}
+                {has('finance') && <MoneyCard today={today} value={data.money} />}
+              </div>
+            )}
+            {(has('meals') || has('goals')) && (
+              <div className="flex min-w-0 flex-col gap-5 lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-2">
+                {has('meals') && <MealsToday date={today} />}
+                {has('goals') && <GoalsCard />}
               </div>
             )}
           </div>
