@@ -19,7 +19,8 @@ import MoodPage from '@/features/mood/MoodPage'
 import ReflectionPage from '@/features/reflections/ReflectionPage'
 import ReflectionsPage from '@/features/reflections/ReflectionsPage'
 import ReviewPage from '@/features/review/ReviewPage'
-import SettingsPage from '@/features/settings/SettingsPage'
+import { ImportSettings } from '@/features/settings/ImportSettings'
+import { AccountPage, CategoriesPage, PreferencesPage } from '@/features/settings/SettingsPage'
 import TasksPage from '@/features/tasks/TasksPage'
 import WeekPage from '@/features/tasks/WeekPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
@@ -86,7 +87,10 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/settings" element={<AccountPage />} />
+              <Route path="/settings/preferences" element={<PreferencesPage />} />
+              <Route path="/settings/categories" element={<CategoriesPage />} />
+              <Route path="/settings/import" element={<ImportSettings />} />
               {pages.map(({ path, module, element }) => (
                 <Route
                   key={path}

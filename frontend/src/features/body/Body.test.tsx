@@ -39,6 +39,7 @@ describe('BodyCard', () => {
       expect(stored).toEqual({ date: today, waterMl: 500, sleepHours: 7.5, stretchMinutes: 0 }),
     )
     expect(screen.getByText('0.5 of 2 l')).toBeInTheDocument()
+    expect(document.querySelector('[data-share="0.25"]')).toBeInTheDocument()
   })
 
   it('adds a whole bottle of the chosen size and remembers the size', async () => {

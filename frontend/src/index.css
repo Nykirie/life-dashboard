@@ -34,6 +34,9 @@
 
   /* Avenir Next comes with macOS and has Cyrillic letters. */
   --font-sans: 'Avenir Next', 'Nunito Sans', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+
+  /* Only the name of the app, which is always in Latin letters. Comes with macOS too. */
+  --font-logo: 'Snell Roundhand', 'Savoye LET', 'Segoe Script', cursive;
 }
 
 /* Big headings and numbers are light rather than bold. */

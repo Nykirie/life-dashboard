@@ -137,7 +137,6 @@
   "layout": {
     "mainNavigation": "Main navigation",
     "language": "Language",
-    "quickAdd": "Quick add",
     "motto": "Small steps every day."
   },
   "nav": {
@@ -151,7 +150,8 @@
       "finances": "Finances",
       "learning": "Learning",
       "other": "Other",
-      "challenges": "Challenges"
+      "challenges": "Challenges",
+      "settings": "Settings"
     },
     "vision": "Vision of myself",
     "goals": "Goals",
@@ -175,7 +175,11 @@
     "body": "Body today",
     "review": "Weekly review",
     "visionBoard": "Vision board",
-    "tasks": "Tasks"
+    "tasks": "Tasks",
+    "account": "Account",
+    "preferences": "Preferences",
+    "categories": "Categories",
+    "import": "Import"
   },
   "dashboard": {
     "greeting": {
@@ -196,7 +200,7 @@
   },
   "settings": {
     "profile": "Profile",
-    "preferences": "Preferences",
+    "preferences": "Language and region",
     "language": "Language",
     "timeZone": "Time zone",
     "weekStart": "Week starts on",
@@ -529,7 +533,7 @@
     "intro": "The life you want, part by part."
   },
   "import": {
-    "title": "Import",
+    "title": "From a file",
     "hint": "Load goals, vision, training days, stretches, recipes and food targets from a JSON file. Anything with a name you already have is skipped.",
     "choose": "Choose file",
     "done": "Added: {{list}}.",

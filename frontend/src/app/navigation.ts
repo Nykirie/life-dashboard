@@ -26,6 +26,11 @@ import {
   Wallet,
   Activity,
   Dumbbell,
+  FileUp,
+  Settings,
+  SlidersHorizontal,
+  Tags,
+  UserRound,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -128,4 +133,20 @@ export function visibleGroups(enabledModules: string[]): NavGroup[] {
       items: group.items.filter((i) => enabledModules.includes(i.module)),
     }))
     .filter((group) => group.items.length > 0)
+}
+
+/** The parts of the settings, shown like the pages of an area. */
+export function settingsGroup(enabledModules: string[]): NavGroup {
+  const hasOne = (...modules: string[]) => modules.some((m) => enabledModules.includes(m))
+  const item = (id: string, to: string, icon: LucideIcon) => ({ id, to, icon, module: 'settings' })
+  return {
+    id: 'settings',
+    icon: Settings,
+    items: [
+      item('account', '/settings', UserRound),
+      item('preferences', '/settings/preferences', SlidersHorizontal),
+      ...(hasOne('tasks', 'finance') ? [item('categories', '/settings/categories', Tags)] : []),
+      ...(hasOne('goals', 'vision') ? [item('import', '/settings/import', FileUp)] : []),
+    ],
+  }
 }

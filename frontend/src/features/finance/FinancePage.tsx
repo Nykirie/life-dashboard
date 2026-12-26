@@ -71,7 +71,7 @@ function FinanceContent({ me }: { me: Me }) {
       {tab === 'savings' && <SavingsTab today={today} />}
       {tab === 'year' && <YearTab year={Number(month.slice(0, 4))} />}
       <p className="text-sm">
-        <Link to="/settings" className="text-muted hover:underline">
+        <Link to="/settings/categories" className="text-muted hover:underline">
           {t('finance.manageCategories')}
         </Link>
       </p>

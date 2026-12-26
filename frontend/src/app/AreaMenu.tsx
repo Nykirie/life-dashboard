@@ -23,7 +23,7 @@ export function AreaMenu({ group }: { group: NavGroup }) {
           <li key={item.id} className="shrink-0">
             <NavLink
               to={item.to}
-              end={item.to === '/fitness'}
+              end={item.to === '/fitness' || item.to === '/settings'}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
                   isActive ? 'bg-sage-dark' : 'hover:bg-sage-dark/50'

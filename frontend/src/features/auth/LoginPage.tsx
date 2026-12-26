@@ -37,7 +37,9 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto mt-16 w-full max-w-sm space-y-6 p-4">
-      <h1 className="text-2xl font-semibold">{t('app.name')}</h1>
+      <h1 className="text-center font-logo text-5xl font-bold leading-normal text-accent">
+        {t('app.name')}
+      </h1>
       <form onSubmit={handleSubmit((v) => login.mutate(v))} className="space-y-4" noValidate>
         <Field
           label={t('auth.email')}

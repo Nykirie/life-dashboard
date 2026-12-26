@@ -1,8 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { KeyRound, SlidersHorizontal, UserRound } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { meApi } from '@/features/auth/api'
@@ -10,7 +12,6 @@ import type { Me } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { errorMessage } from '@/lib/errors'
 import { CategoriesSettings } from './CategoriesSettings'
-import { ImportSettings } from './ImportSettings'
 
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'BGN', 'CHF']
 
@@ -35,15 +36,6 @@ const passwordSchema = z
     path: ['confirmPassword'],
     message: 'validation.passwordMismatch',
   })
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="max-w-lg space-y-4 rounded-2xl border border-line bg-white p-4 shadow-xs md:p-5">
-      <h2 className="border-b border-line pb-3 text-lg font-medium">{title}</h2>
-      {children}
-    </section>
-  )
-}
 
 function Status({ saved, error }: { saved: boolean; error: string | null }) {
   const { t } = useTranslation()
@@ -74,7 +66,7 @@ function ProfileForm({ me }: { me: Me }) {
   const nameError = formState.errors.displayName?.message
 
   return (
-    <Section title={t('settings.profile')}>
+    <Card title={t('settings.profile')} icon={UserRound}>
       <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4" noValidate>
         <Field label={t('auth.email')}>{(p) => <Input value={me.email} readOnly {...p} />}</Field>
         <Field label={t('auth.displayName')} error={nameError ? t(nameError) : undefined}>
@@ -85,7 +77,7 @@ function ProfileForm({ me }: { me: Me }) {
         </Button>
         <Status saved={save.isSuccess} error={save.isError ? errorMessage(t, save.error) : null} />
       </form>
-    </Section>
+    </Card>
   )
 }
 
@@ -111,54 +103,56 @@ function PreferencesForm({ me }: { me: Me }) {
   })
 
   return (
-    <Section title={t('settings.preferences')}>
-      <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4">
-        <Field label={t('settings.language')}>
-          {(p) => (
-            <Select {...p} {...register('locale')}>
-              <option value="en">English</option>
-              <option value="bg">Български</option>
-            </Select>
-          )}
-        </Field>
-        <Field label={t('settings.timeZone')}>
-          {(p) => (
-            <Select {...p} {...register('timeZone')}>
-              {(zones.includes(me.timeZone) ? zones : [me.timeZone, ...zones]).map((z) => (
-                <option key={z} value={z}>
-                  {z}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label={t('settings.weekStart')}>
-          {(p) => (
-            <Select {...p} {...register('weekStart')}>
-              <option value="MONDAY">{t('settings.monday')}</option>
-              <option value="SUNDAY">{t('settings.sunday')}</option>
-            </Select>
-          )}
-        </Field>
-        <Field label={t('settings.currency')}>
-          {(p) => (
-            <Select {...p} {...register('currency')}>
-              {(CURRENCIES.includes(me.currency) ? CURRENCIES : [me.currency, ...CURRENCIES]).map(
-                (c) => (
-                  <option key={c} value={c}>
-                    {c}
+    <Card title={t('settings.preferences')} icon={SlidersHorizontal}>
+      <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-5">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label={t('settings.language')}>
+            {(p) => (
+              <Select {...p} {...register('locale')}>
+                <option value="en">English</option>
+                <option value="bg">Български</option>
+              </Select>
+            )}
+          </Field>
+          <Field label={t('settings.timeZone')}>
+            {(p) => (
+              <Select {...p} {...register('timeZone')}>
+                {(zones.includes(me.timeZone) ? zones : [me.timeZone, ...zones]).map((z) => (
+                  <option key={z} value={z}>
+                    {z}
                   </option>
-                ),
-              )}
-            </Select>
-          )}
-        </Field>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label={t('settings.weekStart')}>
+            {(p) => (
+              <Select {...p} {...register('weekStart')}>
+                <option value="MONDAY">{t('settings.monday')}</option>
+                <option value="SUNDAY">{t('settings.sunday')}</option>
+              </Select>
+            )}
+          </Field>
+          <Field label={t('settings.currency')}>
+            {(p) => (
+              <Select {...p} {...register('currency')}>
+                {(CURRENCIES.includes(me.currency) ? CURRENCIES : [me.currency, ...CURRENCIES]).map(
+                  (c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ),
+                )}
+              </Select>
+            )}
+          </Field>
+        </div>
         <Button type="submit" disabled={save.isPending}>
           {t('common.save')}
         </Button>
         <Status saved={save.isSuccess} error={save.isError ? errorMessage(t, save.error) : null} />
       </form>
-    </Section>
+    </Card>
   )
 }
 
@@ -178,7 +172,7 @@ function PasswordForm() {
   }
 
   return (
-    <Section title={t('settings.changePassword')}>
+    <Card title={t('settings.changePassword')} icon={KeyRound}>
       <form onSubmit={handleSubmit((v) => change.mutate(v))} className="space-y-4" noValidate>
         <Field label={t('settings.currentPassword')} error={err('currentPassword')}>
           {(p) => (
@@ -218,26 +212,37 @@ function PasswordForm() {
           error={change.isError ? errorMessage(t, change.error) : null}
         />
       </form>
-    </Section>
+    </Card>
   )
 }
 
-export default function SettingsPage() {
+export function AccountPage() {
   const { data: me } = useMe()
   if (!me) return null
   return (
-    <div className="space-y-6">
+    <div className="grid gap-5 lg:grid-cols-2">
       <ProfileForm me={me} />
-      <PreferencesForm key={me.locale} me={me} />
-      {me.enabledModules.includes('tasks') && <CategoriesSettings />}
-      {me.enabledModules.includes('finance') && (
-        <>
-          <CategoriesSettings kind="EXPENSE" />
-          <CategoriesSettings kind="INCOME" />
-        </>
-      )}
       <PasswordForm />
-      {['goals', 'vision'].some((m) => me.enabledModules.includes(m)) && <ImportSettings />}
+    </div>
+  )
+}
+
+export function PreferencesPage() {
+  const { data: me } = useMe()
+  return me ? <PreferencesForm key={me.locale} me={me} /> : null
+}
+
+export function CategoriesPage() {
+  const { data: me } = useMe()
+  if (!me) return null
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      {/* The two short lists share a column beside the long one. */}
+      <div className="min-w-0 space-y-5">
+        {me.enabledModules.includes('tasks') && <CategoriesSettings />}
+        {me.enabledModules.includes('finance') && <CategoriesSettings kind="INCOME" />}
+      </div>
+      {me.enabledModules.includes('finance') && <CategoriesSettings kind="EXPENSE" />}
     </div>
   )
 }

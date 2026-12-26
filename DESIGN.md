@@ -20,6 +20,7 @@ colors:
   chart-out: "#b5673a"
 typography:
   all: "Avenir Next (part of macOS, has Cyrillic), Nunito Sans, Segoe UI, system sans"
+  logo: "Snell Roundhand bold (part of macOS), only for the name of the app"
   display: "regular weight, slightly tight" # big numbers and page headings
 radius:
   card: 16px
@@ -60,6 +61,7 @@ before making anything new.
 ## Charts
 
 - Progress uses the green scale, light to dark. Two series use `chart-in` and `chart-out` with a legend.
+- The water drop and the sleep moon fill from the bottom, as much as the goal is reached.
 - Text is never in a series colour. Every chart has a text alternative; bars have thin marks and rounded ends.
 - Colours chosen by the user (habits, categories) appear only as a dot, a tick or a small mark.
 

@@ -4,13 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/apiClient'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import { meApi } from '@/features/auth/api'
-import SettingsPage from './SettingsPage'
+import { AccountPage, PreferencesPage } from './SettingsPage'
 
 afterEach(() => vi.restoreAllMocks())
 
 async function setup() {
   vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
-  renderWithProviders(<SettingsPage />)
+  renderWithProviders(<AccountPage />)
   await screen.findByRole('heading', { name: 'Change password' })
 }
 
@@ -50,11 +50,12 @@ describe('SettingsPage', () => {
   })
 
   it('saves preferences', async () => {
-    await setup()
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    renderWithProviders(<PreferencesPage />)
     const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, weekStart: 'SUNDAY' })
 
-    await userEvent.selectOptions(screen.getByLabelText('Week starts on'), 'SUNDAY')
-    await userEvent.click(screen.getAllByRole('button', { name: 'Save' })[1])
+    await userEvent.selectOptions(await screen.findByLabelText('Week starts on'), 'SUNDAY')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findAllByText('Saved')).not.toHaveLength(0)
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ weekStart: 'SUNDAY' }))
@@ -62,8 +63,8 @@ describe('SettingsPage', () => {
 
   it('preselects the saved language', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, locale: 'bg' })
-    renderWithProviders(<SettingsPage />)
+    renderWithProviders(<PreferencesPage />)
 
-    expect(await screen.findByLabelText(/Language|Език/)).toHaveValue('bg')
+    expect(await screen.findByLabelText(/^(Language|Език)$/)).toHaveValue('bg')
   })
 })

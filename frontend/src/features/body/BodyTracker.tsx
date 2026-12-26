@@ -1,8 +1,8 @@
-import { Droplet, Moon, StretchHorizontal } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { StretchHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AmountBar } from '@/components/charts/AmountBar'
+import { FillIcon } from '@/components/charts/FillIcon'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Select } from '@/components/ui/Field'
 import { formatNumber } from '@/lib/numbers'
@@ -16,10 +16,10 @@ const MAX_STRETCH_MINUTES = 600
 /** From 0 to 14 hours, every half hour. */
 const SLEEP_CHOICES = Array.from({ length: 29 }, (_, i) => i / 2)
 
-function Row({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <div className="flex gap-3">
-      <Icon size={20} className="mt-0.5 shrink-0 text-muted" aria-hidden />
+      <span className="flex w-7 shrink-0 justify-center">{icon}</span>
       <div className="min-w-0 flex-1 space-y-2">{children}</div>
     </div>
   )
@@ -66,7 +66,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
 
   return (
     <div className="space-y-5">
-      <Row icon={Droplet}>
+      <Row icon={<FillIcon shape="drop" value={day.waterMl} target={WATER_GOAL_ML} />}>
         <AmountBar
           label={t('body.water')}
           text={t('body.liters', { done: liters(day.waterMl), goal: liters(WATER_GOAL_ML) })}
@@ -112,7 +112,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
           </Select>
         </div>
       </Row>
-      <Row icon={Moon}>
+      <Row icon={<FillIcon shape="moon" value={day.sleepHours ?? 0} target={SLEEP_GOAL_HOURS} />}>
         <AmountBar
           label={t('body.sleep')}
           text={
@@ -139,7 +139,7 @@ export function BodyTracker({ day }: { day: BodyDay }) {
           ))}
         </Select>
       </Row>
-      <Row icon={StretchHorizontal}>
+      <Row icon={<StretchHorizontal size={22} className="text-accent" aria-hidden />}>
         <AmountBar
           label={t('body.stretch')}
           text={t('body.minutes', { count: day.stretchMinutes })}

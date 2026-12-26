@@ -145,7 +145,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
   }
 
   return (
-    <section className="max-w-lg space-y-4 rounded-2xl border border-line bg-white p-4 shadow-xs md:p-5">
+    <section className="min-w-0 space-y-4 rounded-2xl border border-line bg-white p-4 shadow-xs md:p-5">
       <h2 className="border-b border-line pb-3 text-lg font-medium">
         {t(`categoriesSettings.title.${kind}`)}
       </h2>

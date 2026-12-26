@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { navItemOf, routePath, visibleGroups, navGroups } from './navigation'
+import { navItemOf, navGroups, routePath, settingsGroup, visibleGroups } from './navigation'
 
 describe('visibleGroups', () => {
   it('hides items of modules that are not enabled and drops empty groups', () => {
@@ -34,5 +34,13 @@ describe('navItemOf', () => {
     expect(navItemOf('/fitness')?.id).toBe('fitnessPlanner')
     expect(navItemOf('/habits/manage')?.id).toBe('habits')
     expect(navItemOf('/settings')).toBeUndefined()
+  })
+})
+
+describe('settingsGroup', () => {
+  it('hides the parts that belong to modules that are off', () => {
+    const ids = (modules: string[]) => settingsGroup(modules).items.map((i) => i.id)
+    expect(ids([])).toEqual(['account', 'preferences'])
+    expect(ids(['finance', 'goals'])).toEqual(['account', 'preferences', 'categories', 'import'])
   })
 })

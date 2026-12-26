@@ -35,7 +35,7 @@ export function ImportSettings() {
   ]
 
   return (
-    <Card title={t('import.title')} icon={FileUp} className="max-w-lg">
+    <Card title={t('import.title')} icon={FileUp}>
       <div className="space-y-3 text-sm">
         <p>{t('import.hint')}</p>
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-soft px-4 py-2 font-medium hover:bg-line has-focus-visible:outline-2 has-focus-visible:outline-accent">

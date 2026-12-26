@@ -8,8 +8,7 @@ import { authApi, meApi } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { AreaMenu } from './AreaMenu'
 import { Island } from './Island'
-import { QuickAdd } from './QuickAdd'
-import { navItemOf, visibleGroups } from './navigation'
+import { navItemOf, settingsGroup, visibleGroups } from './navigation'
 
 function LanguageSwitcher() {
   const { i18n, t } = useTranslation()
@@ -45,7 +44,7 @@ function LanguageSwitcher() {
 }
 
 export default function AppLayout() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { data: me } = useMe()
   const location = useLocation()
   const navigationType = useNavigationType()
@@ -68,12 +67,15 @@ export default function AppLayout() {
   const groups = visibleGroups(me?.enabledModules ?? [])
   const current = navItemOf(location.pathname)
   const area = groups.find((g) => g.items.some((i) => i.id === current?.id))
+  const settings = settingsGroup(me?.enabledModules ?? [])
+  const settingsItem = settings.items.find((i) => i.to === location.pathname)
+  const menu = settingsItem ? settings : area
   const currentId = location.pathname === '/' ? 'home' : area?.id
   const title =
     location.pathname === '/'
       ? t('nav.dashboard')
-      : location.pathname === '/settings'
-        ? t('nav.settings')
+      : settingsItem
+        ? t(`nav.${settingsItem.id}`)
         : location.pathname === '/thoughts'
           ? t('thoughts.title')
           : current
@@ -87,9 +89,13 @@ export default function AppLayout() {
         <Island groups={groups} currentId={currentId} title={title} />
       </div>
       <header className="mx-auto w-full max-w-7xl flex h-16 md:-mt-15.5 items-center justify-between gap-3 px-4 md:px-6">
-        <span className="truncate text-lg font-medium">{t('app.name')}</span>
+        {/* The island is wider in Bulgarian and leaves less room. */}
+        <span
+          className={`whitespace-nowrap font-logo text-2xl font-bold !leading-normal text-accent md:text-3xl ${i18n.language === 'bg' ? '' : 'xl:text-4xl'}`}
+        >
+          {t('app.name')}
+        </span>
         <div className="flex shrink-0 items-center gap-1.5">
-          {me?.enabledModules.includes('tasks') && <QuickAdd timeZone={me.timeZone} />}
           <LanguageSwitcher />
           <NavLink
             to="/settings"
@@ -113,7 +119,7 @@ export default function AppLayout() {
         </div>
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:px-6">
-        {area && area.items.length > 1 && <AreaMenu group={area} />}
+        {menu && menu.items.length > 1 && <AreaMenu group={menu} />}
         <main className="w-full min-w-0 flex-1">
           <h1 className={location.pathname === '/' ? 'sr-only' : 'mb-5 text-2xl font-medium'}>
             {title}
