@@ -74,9 +74,27 @@ class ChallengeIntegrationTest extends ApiTestSupport {
         call(POST, URL + "/" + id + "/restart", session, null).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.startDate").value(TODAY.toString())).andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.rules[*].text", contains("Workout", "Eat well")));
-        call(GET, URL, session, null).andExpect(jsonPath("$[*].status", contains("ACTIVE", "FAILED")));
-        call(DELETE, URL + "/" + id, session, null).andExpect(status().isNoContent());
-        call(GET, URL, session, null).andExpect(jsonPath("$", hasSize(1)));
+        call(GET, URL, session, null).andExpect(jsonPath("$[*].status", contains("ACTIVE")));
+        call(DELETE, URL + "/" + id, session, null).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aNewChallenge_replacesTheOneBefore_butNotThoseOfOthers() throws Exception {
+        Cookie session = newSession();
+        Cookie other = newSession();
+        create(other, TODAY, 10, false);
+        String old = create(session, TODAY, 75, true);
+        call(PUT, check(old, 1, TODAY), session, null).andExpect(status().isNoContent());
+        String challenge = create(session, TODAY, 30, false);
+
+        call(GET, URL, session, null).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(JsonPath.<String>read(challenge, "$.id")))
+                .andExpect(jsonPath("$[0].rules[1].doneDates", hasSize(0)));
+        call(PUT, check(old, 1, TODAY), session, null).andExpect(status().isNotFound());
+        call(GET, URL, other, null).andExpect(jsonPath("$[0].durationDays").value(10));
+
+        call(DELETE, URL + "/" + JsonPath.read(challenge, "$.id"), session, null).andExpect(status().isNoContent());
+        call(GET, URL, session, null).andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test

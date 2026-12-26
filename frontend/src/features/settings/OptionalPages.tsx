@@ -109,6 +109,7 @@ export function OptionalPages({ me }: { me: Me }) {
       {own && (
         <ChallengeForm
           today={today}
+          replaces={challenges.data?.[0]?.name}
           onCreated={() => save.mutate({ showChallenges: true })}
           onClose={() => setOwn(false)}
         />

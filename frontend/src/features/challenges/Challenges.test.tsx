@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
@@ -43,6 +43,20 @@ describe('ChallengesPage', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /Read/ }))
 
     expect(setKept).toHaveBeenCalledWith('c1', 'r1', yesterday, true)
+  })
+})
+
+describe('a finished challenge', () => {
+  it('starts again only after a warning that its days are deleted', async () => {
+    vi.spyOn(challengesApi, 'list').mockResolvedValue([challenge({ status: 'FAILED' })])
+    const restart = vi.spyOn(challengesApi, 'restart').mockResolvedValue(challenge())
+    renderWithProviders(<ChallengesPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Start again from today' }))
+    expect(restart).not.toHaveBeenCalled()
+    const dialog = within(screen.getByRole('alertdialog', { name: 'Start again?' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Start again from today' }))
+    expect(restart.mock.calls[0][0]).toBe('c1')
   })
 })
 

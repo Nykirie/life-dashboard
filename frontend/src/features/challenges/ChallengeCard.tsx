@@ -40,32 +40,51 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, on
         </span>
       }
     >
-      <div className="space-y-4">
-        {challenge.description && (
-          <p className="whitespace-pre-wrap break-words text-sm">{challenge.description}</p>
-        )}
-        <p className="text-sm text-muted">
-          {active && `${t('challenges.day', { day: dayNumber, total: durationDays })} · `}
-          {t('challenges.completed', { done: completedDays, total: durationDays })} ·{' '}
-          {day(startDate)} – {day(lastDay)}
-          {challenge.strict && ` · ${t('challenges.strictShort')}`}
-        </p>
-        <div className="flex flex-wrap gap-1" aria-hidden>
-          {Array.from({ length: durationDays }, (_, i) => {
-            const d = shiftDay(startDate, i)
-            const some = challenge.rules.some((r) => r.doneDates.includes(d))
-            const tone = isComplete(challenge, d) ? 'bg-heat-4' : some ? 'bg-heat-1' : 'bg-soft'
-            return (
-              <span
-                key={d}
-                title={day(d)}
-                className={`size-3.5 rounded ${tone} ${d === today ? 'outline-2 outline-accent' : ''}`}
-              />
-            )
-          })}
+      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+        <div className="space-y-4">
+          {challenge.description && (
+            <p className="whitespace-pre-wrap break-words text-sm">{challenge.description}</p>
+          )}
+          <p className="text-sm text-muted">
+            {active && `${t('challenges.day', { day: dayNumber, total: durationDays })} · `}
+            {t('challenges.completed', { done: completedDays, total: durationDays })} ·{' '}
+            {day(startDate)} – {day(lastDay)}
+            {challenge.strict && ` · ${t('challenges.strictShort')}`}
+          </p>
+          <div className="grid grid-cols-[repeat(25,minmax(0,1fr))] gap-1 sm:gap-1.5" aria-hidden>
+            {Array.from({ length: durationDays }, (_, i) => {
+              const d = shiftDay(startDate, i)
+              const some = challenge.rules.some((r) => r.doneDates.includes(d))
+              const tone = isComplete(challenge, d) ? 'bg-heat-4' : some ? 'bg-heat-1' : 'bg-soft'
+              return (
+                <span
+                  key={d}
+                  title={day(d)}
+                  className={`aspect-square rounded sm:rounded-md ${tone} ${d === today ? 'outline-2 outline-accent' : ''}`}
+                />
+              )
+            })}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {status !== 'UPCOMING' && !active && (
+              <Button variant="secondary" disabled={busy} onClick={onRestart}>
+                {t('challenges.restart')}
+              </Button>
+            )}
+            {(active || status === 'UPCOMING') && (
+              <Button variant="secondary" disabled={busy} onClick={onAbandon}>
+                {t('challenges.abandon')}
+              </Button>
+            )}
+            {!active && (
+              <Button variant="secondary" disabled={busy} onClick={onDelete}>
+                {t('common.delete')}
+              </Button>
+            )}
+          </div>
         </div>
         {active && (
-          <>
+          <div className="space-y-4">
             {dayToSave(challenge, today) && (
               <p className="rounded-xl bg-soft p-3 text-sm">{t('challenges.saveYesterday')}</p>
             )}
@@ -89,7 +108,7 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, on
               </div>
               <RuleChecklist challenge={challenge} date={date} />
             </div>
-          </>
+          </div>
         )}
         {status === 'UPCOMING' && (
           <ul className="list-inside list-disc text-sm">
@@ -98,23 +117,6 @@ export function ChallengeCard({ challenge, today, busy, onRestart, onAbandon, on
             ))}
           </ul>
         )}
-        <div className="flex flex-wrap gap-2">
-          {status !== 'UPCOMING' && !active && (
-            <Button variant="secondary" disabled={busy} onClick={onRestart}>
-              {t('challenges.restart')}
-            </Button>
-          )}
-          {(active || status === 'UPCOMING') && (
-            <Button variant="secondary" disabled={busy} onClick={onAbandon}>
-              {t('challenges.abandon')}
-            </Button>
-          )}
-          {!active && (
-            <Button variant="secondary" disabled={busy} onClick={onDelete}>
-              {t('common.delete')}
-            </Button>
-          )}
-        </div>
       </div>
     </Card>
   )

@@ -66,3 +66,4 @@
 | 2026-12-26 | The vision sections became goals and their items became steps; the old tables stay unused for now | Both pages answered the same question; the old tables are a way back if a copy went wrong |
 | 2026-12-26 | The page `/tasks` is gone; tasks without a date stand below the week | Replaces the decision above that kept day, month and inbox; day is on the home screen |
 | 2026-12-26 | The 75 days challenge and the vision board are switched on in Settings and hidden otherwise | Asked for by the owner; switching the challenge on starts it that day |
+| 2026-12-26 | There is one challenge at a time and no history; a new one deletes the one before it | Asked for by the owner |

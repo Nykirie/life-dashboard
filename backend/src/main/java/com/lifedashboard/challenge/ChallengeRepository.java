@@ -9,5 +9,7 @@ interface ChallengeRepository extends JpaRepository<Challenge, UUID> {
 
     Optional<Challenge> findByIdAndUserId(UUID id, UUID userId);
 
-    List<Challenge> findByUserIdOrderByStartDateDescCreatedAtDesc(UUID userId);
+    List<Challenge> findByUserId(UUID userId);
+
+    Optional<Challenge> findFirstByUserIdOrderByCreatedAtDesc(UUID userId);
 }

@@ -7,33 +7,28 @@ import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { useToday } from '@/lib/useToday'
 import { ChallengeCard } from './ChallengeCard'
-import { isOpen } from './api'
-import type { Challenge } from './api'
 import { useChallengeMutations, useChallenges } from './hooks'
 
 function ChallengesContent({ me }: { me: Me }) {
   const { t } = useTranslation()
   const today = useToday(me.timeZone)
-  const { data: challenges = [], isPending, error } = useChallenges()
+  const { data, isPending, error } = useChallenges()
+  const challenge = data?.[0]
   const { restart, abandon, remove } = useChallengeMutations()
-  const [asking, setAsking] = useState<{
-    action: 'abandon' | 'delete'
-    challenge: Challenge
-  } | null>(null)
-  const sorted = [...challenges.filter(isOpen), ...challenges.filter((c) => !isOpen(c))]
+  const [asking, setAsking] = useState<'abandon' | 'delete' | 'restart' | null>(null)
   const busy = restart.isPending || abandon.isPending || remove.isPending
 
   const confirm = () => {
-    if (!asking) return
-    const run = asking.action === 'delete' ? remove : abandon
-    run.mutate(asking.challenge.id, { onSettled: () => setAsking(null) })
+    if (!asking || !challenge) return
+    const run = { abandon, restart, delete: remove }[asking]
+    run.mutate(challenge.id, { onSettled: () => setAsking(null) })
   }
 
   return (
     <div className="space-y-5">
       <ErrorNote error={error ?? restart.error ?? abandon.error ?? remove.error} />
       {isPending && <p>{t('common.loading')}</p>}
-      {!isPending && !error && challenges.length === 0 && (
+      {!isPending && !error && !challenge && (
         <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
           {t('challenges.empty')}{' '}
           <Link to="/settings/preferences" className="underline">
@@ -41,24 +36,22 @@ function ChallengesContent({ me }: { me: Me }) {
           </Link>
         </p>
       )}
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        {sorted.map((challenge) => (
-          <ChallengeCard
-            key={challenge.id}
-            challenge={challenge}
-            today={today}
-            busy={busy}
-            onRestart={() => restart.mutate(challenge.id)}
-            onAbandon={() => setAsking({ action: 'abandon', challenge })}
-            onDelete={() => setAsking({ action: 'delete', challenge })}
-          />
-        ))}
-      </div>
-      {asking && (
+      {challenge && (
+        <ChallengeCard
+          key={challenge.id}
+          challenge={challenge}
+          today={today}
+          busy={busy}
+          onRestart={() => setAsking('restart')}
+          onAbandon={() => setAsking('abandon')}
+          onDelete={() => setAsking('delete')}
+        />
+      )}
+      {asking && challenge && (
         <ConfirmDialog
-          title={t(`challenges.${asking.action}Title`)}
-          message={t(`challenges.${asking.action}Body`, { name: asking.challenge.name })}
-          confirmLabel={t(asking.action === 'delete' ? 'common.delete' : 'challenges.abandon')}
+          title={t(`challenges.${asking}Title`)}
+          message={t(`challenges.${asking}Body`, { name: challenge.name })}
+          confirmLabel={t(asking === 'delete' ? 'common.delete' : `challenges.${asking}`)}
           busy={busy}
           onCancel={() => setAsking(null)}
           onConfirm={confirm}

@@ -17,11 +17,13 @@ const row = (text = '', habitKey = '') => ({ key: nextKey++, text, habitKey })
 
 interface Props {
   today: string
+  /** Name of the challenge that the new one takes the place of. */
+  replaces?: string
   onCreated: () => void
   onClose: () => void
 }
 
-export function ChallengeForm({ today, onCreated, onClose }: Props) {
+export function ChallengeForm({ today, replaces, onCreated, onClose }: Props) {
   const { t } = useTranslation()
   const { create } = useChallengeMutations()
   const [name, setName] = useState('')
@@ -56,6 +58,11 @@ export function ChallengeForm({ today, onCreated, onClose }: Props) {
   return (
     <Drawer title={t('challenges.new')} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
+        {replaces && (
+          <p className="rounded-xl bg-soft p-3 text-sm">
+            {t('challenges.replaces', { name: replaces })}
+          </p>
+        )}
         <Field label={t('challenges.name')}>
           {(p) => (
             <Input

@@ -34,13 +34,15 @@ public class ChallengeService {
         this.calendars = calendars;
     }
 
-    /** The latest start first. */
+    /** BR-CH-4: at most one, the last that was started. */
     public List<ChallengeResponse> list(UUID userId) {
-        return describe(userId, repository.findByUserIdOrderByStartDateDescCreatedAtDesc(userId));
+        return describe(userId, repository.findFirstByUserIdOrderByCreatedAtDesc(userId).stream().toList());
     }
 
+    /** BR-CH-4: takes the place of the one before it, which is deleted with its days. */
     @Transactional
     ChallengeResponse create(UUID userId, ChallengeRequest request) {
+        repository.deleteAll(repository.findByUserId(userId));
         String description = request.description() == null || request.description().isBlank()
                 ? null : request.description().strip();
         Challenge challenge = repository.save(new Challenge(userId, request.name().strip(), description,
@@ -52,12 +54,14 @@ public class ChallengeService {
         return describe(userId, challenge);
     }
 
-    /** BR-CH-4: a new challenge from today; the old one stays in the history. */
+    /** BR-CH-4: the same challenge from today; the old one is deleted with its days. */
     @Transactional
     ChallengeResponse restart(UUID userId, UUID id) {
         Challenge old = find(userId, id);
+        List<ChallengeRule> oldRules = rules.findByChallengeIdInOrderBySortOrder(List.of(id));
+        repository.deleteAll(repository.findByUserId(userId));
         Challenge challenge = repository.save(old.restartOn(calendars.of(userId).today()));
-        rules.findByChallengeIdInOrderBySortOrder(List.of(id)).forEach(rule -> rules.save(
+        oldRules.forEach(rule -> rules.save(
                 new ChallengeRule(challenge.getId(), rule.getText(), rule.getHabitKey(), rule.getSortOrder())));
         return describe(userId, challenge);
     }

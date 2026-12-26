@@ -208,7 +208,7 @@
     "newPassword": "New password",
     "pages": {
       "title": "What to show",
-      "challengesHint": "Starts on the day you turn it on. Then it is in the menu and in My day. Turning it off stops it, but keeps the days in the history.",
+      "challengesHint": "Starts on the day you turn it on. Then it is in the menu and in My day. Turning it off stops it, and next time it starts from day 1.",
       "boardHint": "Your picture is on top of the home screen and has its own page in the menu.",
       "running": "{{name}}: from {{start}} to {{end}}"
     }
@@ -802,7 +802,10 @@
     "restart": "Start again from today",
     "abandon": "Stop",
     "abandonTitle": "Stop the challenge?",
-    "abandonBody": "“{{name}}” will stop. Your days stay in the history.",
+    "abandonBody": "“{{name}}” will stop. If you start again, it is from day 1 and these days are deleted.",
+    "restartTitle": "Start again?",
+    "restartBody": "“{{name}}” starts from day 1 today. The days so far are deleted permanently.",
+    "replaces": "It takes the place of “{{name}}”, which is deleted with its days.",
     "deleteTitle": "Delete the challenge?",
     "deleteBody": "“{{name}}” and all its days will be deleted permanently.",
     "name": "Name",
