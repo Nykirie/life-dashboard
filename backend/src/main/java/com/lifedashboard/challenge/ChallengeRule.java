@@ -4,6 +4,7 @@ import com.lifedashboard.common.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -23,14 +24,33 @@ class ChallengeRule extends BaseEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    /** Empty when the rule is there from the first day. */
+    @Column(name = "counts_from")
+    private LocalDate countsFrom;
+
     protected ChallengeRule() {
     }
 
-    ChallengeRule(UUID challengeId, String text, String habitKey, int sortOrder) {
+    ChallengeRule(UUID challengeId, String text, String habitKey, int sortOrder, LocalDate countsFrom) {
         this.challengeId = challengeId;
         this.text = text;
         this.habitKey = habitKey;
         this.sortOrder = sortOrder;
+        this.countsFrom = countsFrom;
+    }
+
+    void update(String newText, String newHabitKey, int newSortOrder) {
+        this.text = newText;
+        this.habitKey = newHabitKey;
+        this.sortOrder = newSortOrder;
+    }
+
+    boolean countsOn(LocalDate day) {
+        return countsFrom == null || !day.isBefore(countsFrom);
+    }
+
+    LocalDate getCountsFrom() {
+        return countsFrom;
     }
 
     UUID getChallengeId() {

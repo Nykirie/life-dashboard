@@ -1,9 +1,10 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/apiClient'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import { meApi } from '@/features/auth/api'
+import { challengesApi } from '@/features/challenges/api'
 import { AccountPage, PreferencesPage } from './SettingsPage'
 
 afterEach(() => vi.restoreAllMocks())
@@ -59,6 +60,35 @@ describe('SettingsPage', () => {
 
     expect(await screen.findAllByText('Saved')).not.toHaveLength(0)
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ weekStart: 'SUNDAY' }))
+  })
+
+  it('switches the challenges on without starting one', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    const create = vi.spyOn(challengesApi, 'create')
+    const update = vi
+      .spyOn(meApi, 'update')
+      .mockResolvedValue({ ...sampleMe, showChallenges: true })
+    renderWithProviders(<PreferencesPage />)
+
+    const toggle = await screen.findByRole('switch', { name: 'Challenges' })
+    await userEvent.click(toggle)
+
+    await waitFor(() => expect(toggle).toBeChecked())
+    expect(update.mock.calls[0][0]).toEqual({ showChallenges: true })
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('switches the vision board on', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    const update = vi
+      .spyOn(meApi, 'update')
+      .mockResolvedValue({ ...sampleMe, showVisionBoard: true })
+    renderWithProviders(<PreferencesPage />)
+
+    await userEvent.click(await screen.findByRole('switch', { name: 'Vision board' }))
+
+    expect(update.mock.calls[0][0]).toEqual({ showVisionBoard: true })
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Vision board' })).toBeChecked())
   })
 
   it('preselects the saved language', async () => {

@@ -9,7 +9,8 @@ public record ChallengeResponse(UUID id, String name, String description, LocalD
         int durationDays, boolean strict, ChallengeStatus status, int dayNumber, long completedDays,
         List<Rule> rules) {
 
-    /** {@code doneDates} are within the days of the challenge, the oldest first. */
-    public record Rule(UUID id, String text, String habitKey, List<LocalDate> doneDates) {
+    /** {@code doneDates} are within the days of the challenge, the oldest first. {@code countsFrom} is set for a rule
+     * added later. */
+    public record Rule(UUID id, String text, String habitKey, LocalDate countsFrom, List<LocalDate> doneDates) {
     }
 }

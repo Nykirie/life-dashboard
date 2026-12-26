@@ -46,7 +46,7 @@ function MoodContent({ me }: { me: Me }) {
       >
         <Card title={t('mood.howWasIt')} icon={Smile}>
           <div className="space-y-4">
-            <Field label={t('mood.day')}>
+            <Field label={t('mood.day')} hint={t('mood.dayHint')}>
               {(p) => (
                 <Input
                   {...p}

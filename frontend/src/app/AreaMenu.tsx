@@ -5,7 +5,7 @@ import type { NavGroup, NavItem } from './navigation'
 
 /**
  * The pages of one area: a panel on the left, on a phone a row that scrolls sideways.
- * It sticks exactly where the layout puts it, so it never moves, and reaches the bottom of the screen.
+ * It belongs to the page: it is as tall as the page and scrolls away with it.
  */
 export function AreaMenu({ group }: { group: NavGroup }) {
   const { t } = useTranslation()
@@ -18,7 +18,7 @@ export function AreaMenu({ group }: { group: NavGroup }) {
   return (
     <nav
       aria-label={name}
-      className="min-w-0 shrink-0 rounded-2xl bg-sage p-2 text-white md:sticky md:top-28.5 md:flex md:h-[calc(100dvh-8.625rem)] md:w-60 md:flex-col md:self-start md:overflow-y-auto md:p-3"
+      className="min-w-0 shrink-0 rounded-2xl bg-sage p-2 text-white md:flex md:w-60 md:flex-col md:p-3"
     >
       <p className="hidden px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide md:block">
         {name}

@@ -24,7 +24,7 @@
 - задачи за деня, седмицата и месеца (agenda);
 - проследяване на навици (habit tracker) със серии (streaks) и месечна статистика;
 - цели, vision board и месечна рефлексия;
-- модули за фитнес, хранене, книги, финанси, пътувания, учене, проекти, гардероб, дом и предизвикателства (напр. „75 days challenge“).
+- модули за фитнес, хранене, книги, финанси, пътувания, учене, проекти, гардероб, дом и предизвикателства.
 
 Основната разлика спрямо Notion: навиците, категориите и правилата са **данни (редове)**, а не колони. Статистиките (streaks, проценти, месечни отчети) се **изчисляват**, вместо да се поддържат ръчно в отделни таблици.
 
@@ -133,9 +133,9 @@ life-dashboard/
 |---|---|---|
 | F-01 | Вход/изход, сесия, настройки (език, часова зона, начало на седмицата, валута) | auth, user |
 | F-02 | Layout с лява навигация, групирана като в Notion; модулите, които още не са готови, са скрити | app |
-| F-03 | Начален екран (Dashboard): задачи за днес, навици за днес, мисъл за деня, мини-календар на месеца | dashboard |
+| F-03 | Начален екран (Dashboard): задачи за днес, навици за днес, мисъл за деня | dashboard |
 | F-04 | Задачи: създаване, редакция, изтриване, статус, категория, хоризонт (ден/седмица/месец/без дата), оценена продължителност | task |
-| F-05 | Изгледи на задачите: Днес, Седмица (колони по дни = „Weekly planner“), Месец (календар = „Monthly agenda“), Inbox (без дата) | task |
+| F-05 | Задачите в седмицата (колони по дни = „Weekly planner“), с тези без дата отдолу | task |
 | F-06 | Категории на задачите с цвят, предварително попълнени (Travel, Going out, Training, Doctor appointment, Beauty, Activity, Family, House, Event) | category |
 | F-07 | Навици: създаване, редакция, подреждане, архивиране; честота „всеки ден“ или „N пъти седмично“ | habit |
 | F-08 | Отмятане на навик за ден (днес и минали дни) | habit |
@@ -149,7 +149,7 @@ life-dashboard/
 |---|---|---|
 | F-20 | Повтарящи се задачи (напр. „масаж на 2 седмици“, „козметик всеки месец“) | task |
 | F-21 | Цели (Goals) с тагове (Fun, Improvement, Chill, Good), дата на изпълнение и снимка | goal |
-| F-22 | Vision board („Vision of myself“): секции със снимка и списък с отметки | vision |
+| F-22 | Стъпки към целите (чеклист) и Vision board с една снимка | goal, vision |
 | F-23 | Месечна рефлексия: Highlights, Challenges, Reflection за всеки месец + обобщение на навиците | reflection |
 | F-24 | Book tracker: заглавие, автор, статус, начало/край, оценка 0–5 | book |
 | F-25 | Качване на снимки (общ файлов модул) | file |
@@ -176,7 +176,7 @@ life-dashboard/
 | F-41 | Events: списък с предстоящи събития (задачи от категории с флаг „събитие“) | task |
 | F-42 | Stylist: гардероб (дрехи със снимки, тип, цвят, сезон, wishlist) и комбинации (outfits) | wardrobe |
 | F-43 | House: задачи с категория House + повтарящи се домакински задачи | task |
-| F-44 | Предизвикателства (75 days challenge): правила, дневни отметки, строг режим | challenge |
+| F-44 | Предизвикателства: свои дни и правила, дневни отметки, строг режим | challenge |
 | F-45 | Чеклисти-шаблони (напр. „1 week reset“) с бутон за нулиране | checklist |
 | F-46 | PWA: manifest, икони, инсталиране на iPhone, офлайн app shell | frontend |
 
@@ -190,13 +190,12 @@ life-dashboard/
 
 - **Навигация:** групите са в заоблена лента най-горе („остров“), която при скролване се свива до текущата страница. Страниците на избраната група са в панел вляво (на мобилно: ред под лентата); група с една страница няма панел. Групите и редът са като в Notion:
   - *(горе)* Dashboard
-  - **Lifestyle:** Vision of myself, Vision board, Goals, Weekly planner, Tasks, Habit tracker, Mood and energy, Challenges, Checklists
-  - **Fitness:** Fitness planner, Stretching
-  - **Health:** Meal planner, Recipes, Shopping list, Book tracker
+  - **Lifestyle:** Goals, Weekly planner, Challenges и Vision board (последните две само ако са включени в Settings → Preferences), Checklists
+  - **Health:** Body today, Fitness planner, Stretching, Meal planner, Recipes, Shopping list, Book tracker
   - **Finances:** Month, Every month, Savings and debts, Year, Travel planner, Events
   - **Learning:** Document hub, Projects
   - **Other:** Stylist, House
-  - **Review:** Weekly review, Monthly reflection
+  - **Review:** Weekly review, Monthly reflection, Mood and energy, Positive thoughts, Habit tracker
   - *(горе вдясно)* Settings, Logout
 - Всеки елемент има икона (lucide-react) и води към маршрута си. Активният елемент е маркиран.
 - Елемент на модул, който не е в `APP_MODULES_ENABLED`, не се показва, а маршрутът му връща 404 страница. Така се пускат готовите модули постепенно.
@@ -213,52 +212,37 @@ life-dashboard/
 
 ### 3.2 Dashboard — `/`
 
-Три колони от 1280px, две от 1024px; една колона на мобилно (ред: Today → Habits → седмица → останалите → Calendar).
+Всичко, което се прави всеки ден, е тук, за да не се влиза във всяко меню. Три колони с еднаква височина от 1280px, две от 1024px, една на мобилно. Нищо не се показва два пъти.
 
-- **Банер:** снимката от таблото с визия; докато няма, рисуван пейзаж с линк за добавяне.
-- **Поздрав и дата:** „Добро утро, Стела — сряда, 9 декември“.
-- **Today (задачи):**
-  - Секция **Overdue** (ако има): задачи с хоризонт DAY и минала дата, неизпълнени. Всяка има бутон **Move to today**.
-  - Задачи за днес, сортирани по час (ако има), после по `sortOrder`. Чекбокс → DONE/TODO. Клик по заглавието → drawer с детайли (3.3.5).
-  - Под тях сгънат блок **This week / This month**: задачите с хоризонт WEEK и MONTH за текущия период.
-  - Поле **Add a task for today…** (Enter = създаване).
-- **Habits today:** списък с активните навици, планирани за днес. Чекбокс за всеки, текущата серия (🔥 12) и progress ring „X от Y“ за деня. Линк **Open habit tracker** → `/habits`.
-- **Daily positive thought:** текстът за днес или поле „Write today's thought…“ + **Save**. Бутон молив → редакция. Линк **All thoughts** → `/thoughts`.
-- **Month at a glance:** мини-календар на текущия месец; точки в цвета на категорията за дни със задачи. Клик по ден → `/tasks?view=day&date=YYYY-MM-DD`.
-- **{година} в навици** (само на `/habits`): heatmap с по един квадрат на ден (по-тъмен = повече изпълнени навици), избор на година и числата „изпълнени навика“, „активни дни“, „перфектни дни“.
-- **Тази седмица:** колко % от отметките за цялата седмица са направени (5 навика = 35 отметки, с предстоящите дни) и точка за всеки ден.
-- До поздрава: progress ring за деня = изпълнени задачи за днес + DAILY навици.
-- Активните предизвикателства: „ден 23 от 75“ + чекбоксове за днес; напомня, ако вчера не е довършено.
-- **Тяло днес:** вода, сън, разтягане и линк за запис на тренировка (3.9.1).
-- В последния ден на седмицата и на следващия: покана за неделния преглед, докато не е написан.
+- **Банер:** снимката от таблото с визия, ако таблото е включено; иначе рисуван пейзаж. Бутонът **Open vision board** е само при включено табло.
+- **Поздрав и дата:** „Добро утро, Стела — сряда, 9 декември“. До тях: отметките за седмицата („18 of 35 checks“, 5 навика = 35 отметки с предстоящите дни), пръстен за всеки ден и процент за днес = изпълнени задачи за днес + DAILY навици.
+- **Tasks:** една карта; най-горе е полето **Add a task for today…** (Enter = създаване). Във всяка група първи са задачите с по-висок приоритет (HIGH, MEDIUM, LOW, без приоритет), а изпълнените са последни. Групите:
+  - **Today**: при равен приоритет по час, после по `sortOrder`;
+  - **Overdue** (ако има): задачи с хоризонт DAY и минала дата, неизпълнени, с бутон **Move to today**;
+  - **This week / This month**: задачите с хоризонт WEEK и MONTH за текущия период.
+- **My day:** един списък за отмятане: вода (−1/+1 бутилка, останалото е зад **Other amount**), сън, тренировка (следващата от плана, **Log it** отваря формата), разтягане, после другите навици.
+- **Food today:** калории за деня, храненията с отметка „изядено“, **+ Add a meal**, **Shopping list**.
+- **How was the day?:** настроение, енергия и позитивна мисъл в една карта, под Tasks.
+- **Money today** (3.13): под My day, в същата колона.
+- **Challenges** (ако са включени): отделна карта с активните предизвикателства, „ден 23 от 75“ и само правилата, които още ги няма в My day; напомня, ако вчера не е довършено. Стои на цял ред под колоните.
+- **Goals:** под Food today, в същата колона, активните цели, с най-близкия срок отпред, с напредък и следваща стъпка, която се отмята на място.
+- **Tasks и Goals** от 1280px заемат височината, която оставят другите карти. Редовете, които не се побират, се скриват и долу пише „3 more · Open week to see more“ / „Open goals to see more“.
+- В последния ден на седмицата и на следващия: покана за неделния преглед, докато не е написан. В началото на месеца: покана за рефлексията.
 
-Данните идват от един endpoint: `GET /api/v1/dashboard?date=`.
+Задачите, навиците, тялото и предизвикателствата идват от `GET /api/v1/dashboard?date=`; храната, парите и целите — от своите модули.
 
-### 3.3 Задачи (Monthly agenda / Weekly planner)
+### 3.3 Weekly planner — `/week`
 
-Две страници: **Weekly planner** `/week?date=2026-12-07` само за седмицата и **Tasks** `/tasks` с табове **Day | Month | Inbox**, запазени в URL (`?view=month&date=2026-12-07`). Старите адреси `/tasks?view=week` водят към `/week`.
+Една страница за всички задачи: `/week?date=2026-12-07`. Старите адреси `/tasks?date=` водят тук.
 
-**Общо за всички изгледи:** навигация ◀ ▶ (предишен/следващ период), бутон **Today**, филтър по категория (multi-select), филтър по статус, бутон **+ New task** (отваря формата с попълнена дата и хоризонт според изгледа).
+**Горе:** навигация ◀ ▶ (предишна/следваща седмица), бутон **This week** (само когато е отворена друга седмица), филтър по категория (multi-select), филтър по статус, бутон **+ New task**.
 
-#### 3.3.1 Day
-Списък със задачите за деня (същото като блока Today на dashboard-а, вкл. Overdue, ако денят е днес).
-
-#### 3.3.2 Week — `/week`
 - 7 колони (понеделник–неделя, или от неделя според настройката), всяка с дата и задачите с хоризонт DAY за деня.
 - Над колоните лента **What matters this week**: задачите с хоризонт WEEK, ред за добавяне и колко от задачите на седмицата са готови.
-- Drag & drop на задача между колоните сменя `plannedDate`. Drag в лентата я прави WEEK.
-- **+** в долната част на колона → бърза задача за този ден.
+- Под колоните **Without a date**: задачите с хоризонт NONE, а под тях **This month** с тези с хоризонт MONTH.
+- Drag & drop на задача между колоните сменя `plannedDate`. Drag в лентата я прави WEEK, в **Without a date** маха датата.
+- **+** в колона → нова задача за този ден.
 - Мобилно: колоните са вертикален списък по дни.
-
-#### 3.3.3 Month
-- Календарна мрежа на месеца. Клетката на всеки ден показва до 3 задачи (цветна лента по категория) и „+N more“.
-- Над мрежата лента **This month** със задачите с хоризонт MONTH.
-- *(P3)* Пътуванията се показват като ленти през дните си.
-- Клик по празно място в клетка → нова задача за този ден. Клик по задача → drawer. „+N more“ → превключва към Day за този ден.
-- Под календара таблица („Table view“ като в Notion): Name, Date, Type, Status, Estimated duration; сортиране по колона.
-
-#### 3.3.4 Inbox
-Задачи без дата (хоризонт NONE). Всяка има бутон **Schedule** → избор на ден/седмица/месец.
 
 #### 3.3.5 Задача — drawer/форма
 Полета: Title (задължително), Notes (Markdown), Horizon (Day/Week/Month/None), Date (според хоризонта: дата / седмица / месец), Time (по избор, само за Day), Category, Status (Not started / In progress / Done), Priority (Low/Medium/High, по избор), Estimated duration (минути), Project (P2).
@@ -286,21 +270,21 @@ life-dashboard/
 Голям heatmap за последните 12 месеца (като GitHub contributions), текуща и най-дълга серия, % за 7/30/365 дни, бар графика с % по месеци. Бутони **Edit**, **Archive**.
 
 ### 3.5 Мисли за деня — `/thoughts`
-Списък в обратен хронологичен ред (дата + текст), с пагинация и търсене. Клик → inline редакция. **Delete** с потвърждение.
+В менюто Review като **Positive thoughts**. Стена с бележки, най-новите отпред, с пагинация и търсене:
+- най-горе **A thought to remember**: случайна от всички мисли с едри букви и бутон **Another one** (при две и повече);
+- плочка с месеца, после мислите му като бележки с деня; моливът отваря редакция на място, **Delete** е с потвърждение;
+- ако за днес още няма мисъл, първата бележка е поле за писане.
 
 ### 3.6 Goals — `/goals` (P1)
 - Карти/галерия на целите: снимка, заглавие, тагове, статус. Филтри: All / Active / Completed, по таг.
 - **+ New goal** → форма: Title, Description, Tags (Fun, Improvement, Chill, Good + свои), Target date, Image.
+- Всяка цел има **стъпки**: чеклист със сгъваеми подгрупи (по избор) и напредък. Бутони **+ Add step**, редакция и изтриване.
+- Стъпка може да се превърне в задача или навик: отваря се формата на съответния модул с попълнено заглавие; записът се създава при **Save**.
 - На картата: **Mark completed** (записва `completedAt` = днес) / **Reopen**, **Edit**, **Delete**.
 
-### 3.7 Vision of myself — `/vision` (P1)
-- Карти в две колони за секциите („Dress elegant“, „Have friends :)“, „Have my own project“, „Learn to cook“, „Be fit, flexible and healthy“, „Have a lot of different hobbies“…).
-- Всяка секция: снимка горе, заглавие, сгъваеми подгрупи (по избор) и чеклист.
-- Бутони: **+ Add section**, в секцията **+ Add item**, **Edit**, **Delete**, стрелки за подреждане. Чекбоксът на елемент го маркира като изпълнен.
-- Елемент от чеклиста може да се превърне в задача (**→ Task**) или навик (**→ Habit**). Отваря формата на съответния модул с попълнено заглавие; записът се създава при **Save**.
-
-### 3.7.1 Vision board — `/vision-board`
-Едно голямо изображение (качва се с **Add vision board**, сменя се с **Change image**). Същото е на началния екран.
+### 3.7 Vision board — `/vision-board`
+Страницата я има само ако е включена в Settings → Preferences (`users.show_vision_board`).
+Едно голямо изображение (качва се с **Add vision board**, сменя се с **Change image**). Същото е на началния екран. Някогашната страница „Vision of myself“ е част от целите: секциите са цели, желанията са стъпки.
 
 ### 3.8 Месечна рефлексия — `/reflections` (P1)
 Списък по месеци: текущият, написаните и току-що приключилият, докато е време за него (първите 5 дни). Други празни месеци не се показват. Детайл `/reflections/2026-12`:
@@ -309,7 +293,7 @@ life-dashboard/
 
 ### 3.8.1 Настроение и енергия — `/mood`
 - На dashboard-а: две скали с по пет икони (настроение и енергия, 1–5). Едно докосване записва; второ върху същото изчиства оценката.
-- `/mood`: избор на ден (и минал) със същите две скали, последните 7 дни, месечен календар с личице (или батерия) за всеки ден, линия на настроението и енергията през месеца и годината по месеци със средните стойности (колона вдясно на широк екран).
+- `/mood`: избор на ден (и минал) със същите две скали, тук с кратък въпрос до всяко заглавие и думи в двата края, последните 7 дни, месечен календар с личице (или батерия) за всеки ден, линия на настроението и енергията през месеца и годината по месеци със средните стойности (колона вдясно на широк екран).
 - Около края на месеца (последните 3 дни и първите 5 от следващия) dashboard-ът кани към рефлексията, докато тя не е написана.
 - Напомняне на Mac: `scripts/life-dashboard.sh remind on 21:00` показва всяка вечер прозорец с бутон, който отваря приложението.
 
@@ -388,9 +372,10 @@ life-dashboard/
 Задачи с категория House (същият списъков компонент) + списък с повтарящите се шаблони с категория House. Бутон **+ New house task**.
 
 ### 3.20 Challenges — `/challenges` (P3)
-- Карта за всяко предизвикателство: статус, „Ден N от D“, пълни дни, квадрат за всеки ден и правилата за избрания ден с отметки. Строго: само днес и вчера; иначе всеки минал ден.
-- **Start the 75 days** отваря формата с готови правила (Workout, Read, Drink 2 l of water, Eat well, No negativity), строг режим. **Own challenge** е празна форма: Name, Description, Start date, Days, Strict, Rules; правило може да се върже с начален навик.
-- **Stop** прекратява, **Restart** започва копие от днес, **Delete** изтрива (с потвърждение).
+Страницата я има, ако е включена в Settings → Preferences; изключването само я скрива.
+- Няколко предизвикателства едновременно, всяко със своя карта: статус, „Ден N от D“, пълни дни, квадрат за всеки ден (по 25 на ред) и правилата за избрания ден с отметки. Строго: само днес и вчера; иначе всеки минал ден.
+- **+ New challenge** и **Edit** отварят същата форма: Name, Description, Start date, Days, Rules, Strict; правило може да се върже с начален навик.
+- **Start again from today** (за приключило) и **Delete** питат преди това; история не се пази.
 
 ### 3.21 Checklists — `/checklists` (P3)
 - Списък с чеклисти. Шаблон **1 week reset** със стъпки: *Step 1 Reset your space and plan your week* (clean your space, take a break from your phone, pick your meals for the week, write your grocery list, plan your workouts and priorities); *Step 2 Eat healthy + move your body*; *Step 3 Reward yourself*.
@@ -399,7 +384,7 @@ life-dashboard/
 ### 3.22 Settings — `/settings`
 Четири страници с меню вляво: Account (`/settings`), Preferences, Categories и Import.
 - **Profile:** display name, email (само за четене), смяна на парола (текуща + нова + повторение).
-- **Preferences:** Language (English/Български), Time zone (по подразбиране `Europe/Sofia`), Week starts on (Monday/Sunday), Currency (по подразбиране EUR).
+- **Preferences:** Language (English/Български), Time zone (по подразбиране `Europe/Sofia`), Week starts on (Monday/Sunday), Currency (по подразбиране EUR). Карта **What to show** с ключове за Challenges (3.20) и Vision board (3.7).
 - **Task categories:** списък (име, цвят, isEvent), добавяне/редакция/изтриване/подреждане.
 - **Data:** **Export all data (JSON)** — изтегля всички данни на потребителя.
 
@@ -426,6 +411,7 @@ life-dashboard/
 | time_zone | VARCHAR(50) | IANA, default `Europe/Sofia` |
 | week_start | VARCHAR(10) | `MONDAY` \| `SUNDAY`, default `MONDAY` |
 | currency | CHAR(3) | default `EUR` |
+| show_challenges, show_vision_board | BOOLEAN | default `false`; скриват модула от менюто |
 
 #### categories
 | Колона | Тип | Бележки |
@@ -515,9 +501,9 @@ UNIQUE (`habit_id`, `log_date`). **Наличието на ред означав
 **goal_tags:** `goal_id FK CASCADE`, `tag VARCHAR(40)`; PK (`goal_id`, `tag`).
 Статусът се извежда: `completed_at IS NULL` → ACTIVE, иначе COMPLETED.
 
-#### vision_sections / vision_items (P1)
-- `vision_sections`: `user_id`, `title VARCHAR(200)`, `image_file_id`, `sort_order`.
-- `vision_items`: `section_id FK CASCADE`, `group_title VARCHAR(200) NULL` (подзаглавие/toggle), `text VARCHAR(300)`, `done BOOLEAN`, `sort_order`.
+#### goal_steps (P1)
+- `goal_steps`: `goal_id FK CASCADE`, `group_title VARCHAR(200) NULL` (подзаглавие/toggle), `text VARCHAR(300)`, `done BOOLEAN`, `sort_order`.
+- `vision_sections` и `vision_items` са старите таблици на „Vision of myself“. Данните им са копирани в `goals` и `goal_steps`; таблиците стоят само като резервно копие.
 - Настройки на ниво потребител са в таблица `user_settings` (`user_id PK`, `vision_board_image_file_id UUID NULL`, `stretching_intro TEXT NULL`); създава се заедно с потребителя.
 
 #### books (P1)
@@ -576,8 +562,8 @@ UNIQUE (`habit_id`, `log_date`). **Наличието на ред означав
 - `outfit_items`: `outfit_id FK CASCADE`, `item_id FK wardrobe_items CASCADE`; PK двете.
 
 #### challenges / challenge_rules / challenge_checks (P3)
-- `challenges`: `user_id`, `name`, `description`, `start_date`, `duration_days INT` (1–365), `strict BOOLEAN`, `abandoned_at DATE NULL`. Статусът се изчислява (BR-CH-*).
-- `challenge_rules`: `challenge_id FK CASCADE`, `text VARCHAR(150)`, `sort_order`, `habit_key NULL` (BR-CH-6).
+- `challenges`: `user_id`, `name`, `description`, `start_date`, `duration_days INT` (1–365), `strict BOOLEAN`. Статусът се изчислява (BR-CH-*).
+- `challenge_rules`: `challenge_id FK CASCADE`, `text VARCHAR(150)`, `sort_order`, `habit_key NULL` (BR-CH-6), `counts_from DATE NULL` (BR-CH-1).
 - `challenge_checks`: `rule_id FK CASCADE`, `check_date DATE`; UNIQUE (`rule_id`, `check_date`).
 
 #### checklists / checklist_sections / checklist_items (P3)
@@ -589,7 +575,7 @@ UNIQUE (`habit_id`, `log_date`). **Наличието на ред означав
 
 ```
 users 1─* categories, tasks, task_recurrences, habits, habit_logs, daily_thoughts,
-          monthly_reflections, files, goals, vision_sections, books, body_days, workout_plans, workouts,
+          monthly_reflections, files, goals, books, body_days, workout_plans, workouts,
           stretches, nutrition_targets, weekly_reviews,
           recipes, meal_plan_entries, transactions, projects, documents, trips,
           wardrobe_items, outfits, challenges, checklists
@@ -599,7 +585,7 @@ projects 1─* tasks
 task_recurrences 1─* tasks
 habits 1─* habit_logs
 goals 1─* goal_tags
-vision_sections 1─* vision_items
+goals 1─* goal_steps
 workout_plans 1─* workout_plan_exercises, workouts
 workouts 1─* workout_exercises
 stretches 1─* stretch_areas
@@ -609,7 +595,7 @@ trips 1─* trip_checklist_items, transactions
 outfits *─* wardrobe_items (outfit_items)
 challenges 1─* challenge_rules 1─* challenge_checks
 checklists 1─* checklist_sections 1─* checklist_items
-files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_files
+files 0..1─* goals, books, recipes, wardrobe_items, document_files
 ```
 
 ### 4.4 Начални данни (при създаване на потребител)
@@ -617,7 +603,7 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 - Категории TASK с `system_key`: TRAVEL, GOING_OUT, TRAINING, DOCTOR, BEAUTY, ACTIVITY, FAMILY, HOUSE, EVENT (`is_event` = true за GOING_OUT, EVENT, FAMILY, TRAVEL).
 - Категории EXPENSE (от Notion): GROCERIES, FOOD_DELIVERY, BILLS, HOME, CAR, TAXI, MEDICINE, BEAUTY, CLOTHES, GADGETS, ACTIVITIES, BOOKS, GIFTS, TRAVEL, SUBSCRIPTIONS, OTHER. INCOME: SALARY, FREELANCE, OTHER.
 - Навиците от 3.4.
-- *(P3, ако модулът е включен)* шаблоните „75 days challenge“ (не се стартира автоматично; бутон **Use template**) и чеклист „1 week reset“.
+- *(P3, ако модулът е включен)* шаблон за чеклист „1 week reset“.
 
 Начални данни се създават от `UserOnboardingService` (не от Liquibase), за да важат и за бъдещи потребители.
 
@@ -715,11 +701,11 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 - **BR-TRV-2:** изразходвано = Σ EXPENSE транзакции с `trip_id` на пътуването. Над бюджета се показва в червено.
 
 ### Предизвикателства
-- **BR-CH-1:** денят е „завършен“, ако всички правила са отметнати за него.
-- **BR-CH-2 Статус** (изчислява се при четене): `ABANDONED`, ако `abandoned_at` е попълнено; `FAILED`, ако `strict` и има незавършен ден в периода преди вчера (вчера още може да се довърши); `COMPLETED`, ако днес > последния ден и (не е strict или всички дни са завършени); `UPCOMING`, ако днес < `start_date`; иначе `ACTIVE`.
-- **BR-CH-3:** при FAILED и ABANDONED отметките са само за четене.
-- **BR-CH-4:** „Restart“ създава ново предизвикателство със същите име, правила и настройки и `start_date = днес`. Старото остава в историята.
-- **BR-CH-5:** правилата не се редактират след създаването; предизвикателството се спира и се започва ново.
+- **BR-CH-1:** денят е „завършен“, ако всички правила, които важат за него, са отметнати. Правило, добавено по-късно, важи от `counts_from`.
+- **BR-CH-2 Статус** (изчислява се при четене): `FAILED`, ако `strict` и има незавършен ден в периода преди вчера (вчера още може да се довърши); `COMPLETED`, ако днес > последния ден и (не е strict или всички дни са завършени); `UPCOMING`, ако днес < `start_date`; иначе `ACTIVE`.
+- **BR-CH-3:** при FAILED и COMPLETED отметките са само за четене.
+- **BR-CH-4:** „Restart“ създава предизвикателството отново със `start_date = днес` и изтрива старото с дните му.
+- **BR-CH-5:** предизвикателството може да се променя: останалите правила пазят дните си, ново правило важи от днес, махнатото се изтрива с дните му.
 - **BR-CH-6:** правило, вързано с навик, е едно и също с отметката на навика за деня: отмятането на едното отмята и другото.
 
 ### Неделен преглед
@@ -760,7 +746,7 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 | GET | `/me/export` | JSON с всички данни на потребителя (attachment) |
 
 ### Dashboard
-| GET | `/dashboard?date=` | `{ date, overdue[], today[], thisWeek[], thisMonth[], habits[{habit, done, currentStreak, weekCount?}], habitProgress{done,total}, thought, monthDots[{date, categoryColors[]}], body?, workedOut, challenges[] }` |
+| GET | `/dashboard?date=` | `{ date, overdue[], today[], thisWeek[], thisMonth[], habits[{habit, done, currentStreak, weekCount?}], habitProgress{done,total}, thought, body?, workedOut, challenges[] }` |
 |---|---|---|
 
 ### Категории
@@ -822,18 +808,15 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 | GET | `/files/{id}` | съдържанието |
 
 ### Цели, Vision
-| GET/POST | `/goals` | всички цели; филтрите са във frontend-а |
+| GET/POST | `/goals` | всички цели със стъпките; филтрите са във frontend-а |
 |---|---|---|
 | PUT/DELETE | `/goals/{id}` | PUT записва цялата цел |
 | POST | `/goals/{id}/complete` / `/reopen` | |
-| GET | `/vision` | секции с елементите + `boardImageFileId` |
+| POST | `/goals/{id}/steps` | |
+| PUT/DELETE | `/goals/steps/{id}` | |
+| GET | `/vision` | `{ boardImageFileId }` |
 | PUT | `/vision/board-image` | `{ fileId \| null }` |
-| POST | `/vision/sections` | |
-| PUT/DELETE | `/vision/sections/{id}` | |
-| PUT | `/vision/sections/order` | |
-| POST | `/vision/sections/{id}/items` | |
-| PUT/DELETE | `/vision/items/{id}` | |
-| POST | `/import` | `{ goals, visionSections, workoutPlans, stretches, recipes, nutritionTargets }` → брой добавени и пропуснати; съществуващите заглавия се пропускат |
+| POST | `/import` | `{ goals (със `steps`), visionSections (стават цели), workoutPlans, stretches, recipes, nutritionTargets }` → брой добавени и пропуснати; съществуващите заглавия се пропускат |
 
 ### Книги
 | GET/POST | `/books` | `?status=&page=` |
@@ -907,7 +890,8 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 |---|---|---|
 | DELETE | `/challenges/{id}` | |
 | PUT/DELETE | `/challenges/{id}/rules/{ruleId}/checks/{date}` | BR-CH-1..3, BR-CH-6; 409 `challenge.closed` |
-| POST | `/challenges/{id}/abandon` / `/restart` | |
+| PUT | `/challenges/{id}` | целият запис; правило с `id` остава (BR-CH-5) |
+| POST | `/challenges/{id}/restart` | BR-CH-4 |
 | GET/POST | `/checklists` | |
 | GET/PUT/DELETE | `/checklists/{id}` | PUT заменя секциите и елементите |
 | PATCH | `/checklists/items/{itemId}` | `{ done }` |
@@ -957,7 +941,7 @@ files 0..1─* goals, vision_sections, books, recipes, wardrobe_items, document_
 - AC-AUTH-4: Сесията оцелява при рестарт на backend-а.
 
 **Dashboard и задачи**
-- AC-DASH-1: Като създам задача за днес през „Add a task for today…“, тя се появява веднага в Today и в Day изгледа на `/tasks`.
+- AC-DASH-1: Като създам задача за днес през „Add a task for today…“, тя се появява веднага в Today и в колоната за деня на `/week`.
 - AC-DASH-2: Задача за вчера, неизпълнена, се показва в Overdue; „Move to today“ я премества в Today.
 - AC-TASK-1: Задача с хоризонт WEEK, създадена в сряда 9.12.2026, се записва с `plannedDate = 2026-12-07` (понеделник) и се вижда в лентата „This week“.
 - AC-TASK-2: Drag на задача от понеделник в четвъртък в Week изгледа сменя датата ѝ; след презареждане тя е в четвъртък.

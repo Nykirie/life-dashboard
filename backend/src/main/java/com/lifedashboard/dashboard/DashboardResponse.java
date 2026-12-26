@@ -15,14 +15,9 @@ import java.util.List;
 public record DashboardResponse(LocalDate date, List<TaskResponse> overdue, List<TaskResponse> today,
         List<TaskResponse> thisWeek, List<TaskResponse> thisMonth, List<HabitTodayResponse> habits,
         HabitProgress habitProgress, String thought, MoodResponse mood,
-        BodyDayResponse body, boolean workedOut, List<ChallengeResponse> challenges, MoneyTodayResponse money,
-        List<MonthDot> monthDots) {
+        BodyDayResponse body, boolean workedOut, List<ChallengeResponse> challenges, MoneyTodayResponse money) {
 
     /** Daily habits only; weekly ones have their own counter (BR-HAB-7). */
     public record HabitProgress(long done, long total) {
-    }
-
-    /** The colours of the categories planned on a day; uncategorised tasks use a neutral one. */
-    public record MonthDot(LocalDate date, List<String> categoryColors) {
     }
 }

@@ -40,15 +40,15 @@ class ChallengeController {
         return service.create(currentUser.id(), request);
     }
 
+    @PutMapping("/{id}")
+    ChallengeResponse update(@PathVariable UUID id, @Valid @RequestBody ChallengeRequest request) {
+        return service.update(currentUser.id(), id, request);
+    }
+
     @PostMapping("/{id}/restart")
     @ResponseStatus(HttpStatus.CREATED)
     ChallengeResponse restart(@PathVariable UUID id) {
         return service.restart(currentUser.id(), id);
-    }
-
-    @PostMapping("/{id}/abandon")
-    ChallengeResponse abandon(@PathVariable UUID id) {
-        return service.abandon(currentUser.id(), id);
     }
 
     @DeleteMapping("/{id}")

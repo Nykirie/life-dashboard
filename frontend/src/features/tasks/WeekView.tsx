@@ -8,14 +8,14 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import type { DragEndEvent } from '@dnd-kit/core'
-import { GripVertical, Plus } from 'lucide-react'
+import { GripVertical, Inbox, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Locale } from 'date-fns'
-import { WEEK_STRIP, dayId, formatDay } from './dates'
+import { NO_DATE, WEEK_STRIP, dayId, formatDay } from './dates'
 import { dropPatch } from './dnd'
 import { WeekGoals } from './WeekGoals'
 import { TaskRow } from './TaskRow'
-import type { Category, Task, TaskPatch } from './types'
+import type { Category, Task, TaskInput, TaskPatch } from './types'
 
 interface Props {
   days: string[]
@@ -26,17 +26,19 @@ interface Props {
   onToggle: (task: Task) => void
   onOpen: (task: Task) => void
   onMove: (task: Task, patch: TaskPatch) => void
-  onCreate: (date: string) => void
+  onCreate: (defaults: Partial<TaskInput>) => void
   onAddGoal: (title: string) => Promise<unknown>
 }
+
+type Place = 'goal' | 'day' | 'undated'
 
 function DraggableRow({
   task,
   categories,
   onToggle,
   onOpen,
-  goal,
-}: Pick<Props, 'categories' | 'onToggle' | 'onOpen'> & { task: Task; goal?: boolean }) {
+  place,
+}: Pick<Props, 'categories' | 'onToggle' | 'onOpen'> & { task: Task; place: Place }) {
   const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: task.id,
@@ -45,12 +47,12 @@ function DraggableRow({
   return (
     <div
       ref={setNodeRef}
-      className={`rounded-lg ${goal ? 'bg-white' : 'bg-sage-soft'} ${isDragging ? 'opacity-40' : ''}`}
+      className={`rounded-lg ${place === 'goal' ? 'bg-white' : 'bg-sage-soft'} ${isDragging ? 'opacity-40' : ''}`}
     >
       <TaskRow
         task={task}
         compact
-        stacked={!goal}
+        stacked={place === 'day'}
         category={task.categoryId ? categories.get(task.categoryId) : undefined}
         onToggle={onToggle}
         onOpen={onOpen}
@@ -119,12 +121,19 @@ export function WeekView({
   }
 
   const weekTasks = tasks.filter((x) => x.horizon === 'WEEK' && x.plannedDate === weekStart)
-  const planned = [...weekTasks, ...tasks.filter((x) => x.horizon === 'DAY')]
-  const row = (task: Task, goal = false) => (
+  const dayTasks = tasks.filter((x) => x.horizon === 'DAY' && days.includes(x.plannedDate ?? ''))
+  const planned = [...weekTasks, ...dayTasks]
+  const undated = [
+    { horizon: 'NONE', title: null },
+    { horizon: 'MONTH', title: t('tasks.thisMonth') },
+  ]
+    .map((g) => ({ ...g, tasks: tasks.filter((x) => x.horizon === g.horizon) }))
+    .filter((g) => g.tasks.length > 0)
+  const row = (task: Task, place: Place = 'day') => (
     <DraggableRow
       key={task.id}
       task={task}
-      goal={goal}
+      place={place}
       categories={categories}
       onToggle={onToggle}
       onOpen={onOpen}
@@ -140,7 +149,7 @@ export function WeekView({
           empty={weekTasks.length === 0}
           onAdd={onAddGoal}
         >
-          {weekTasks.map((task) => row(task, true))}
+          {weekTasks.map((task) => row(task, 'goal'))}
         </WeekGoals>
       </DropZone>
 
@@ -162,7 +171,7 @@ export function WeekView({
               </h3>
               <button
                 type="button"
-                onClick={() => onCreate(date)}
+                onClick={() => onCreate({ horizon: 'DAY', plannedDate: date })}
                 aria-label={t('tasks.addForDay', { date: formatDay(date, 'd MMMM', locale) })}
                 className="rounded p-1 hover:bg-line"
               >
@@ -170,13 +179,35 @@ export function WeekView({
               </button>
             </div>
             <div className="space-y-1.5">
-              {tasks
-                .filter((x) => x.horizon === 'DAY' && x.plannedDate === date)
-                .map((x) => row(x))}
+              {dayTasks.filter((x) => x.plannedDate === date).map((x) => row(x))}
             </div>
           </DropZone>
         ))}
       </div>
+
+      <DropZone id={NO_DATE} className="rounded-2xl border border-line bg-white p-4 md:p-5">
+        <div className="flex items-center gap-2.5">
+          <Inbox size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden />
+          <h2 className="flex-1 text-lg font-medium">{t('tasks.undated.title')}</h2>
+          <button
+            type="button"
+            onClick={() => onCreate({ horizon: 'NONE' })}
+            aria-label={t('tasks.undated.add')}
+            className="rounded p-1.5 hover:bg-soft"
+          >
+            <Plus size={16} aria-hidden />
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-muted">{t('tasks.undated.hint')}</p>
+        {undated.map((group) => (
+          <section key={group.horizon} aria-label={group.title ?? t('tasks.undated.title')}>
+            {group.title && <h3 className="mt-3 text-sm font-medium">{group.title}</h3>}
+            <div className="mt-2 grid gap-1.5 md:grid-cols-2 xl:grid-cols-4">
+              {group.tasks.map((x) => row(x, 'undated'))}
+            </div>
+          </section>
+        ))}
+      </DropZone>
     </DndContext>
   )
 }

@@ -69,18 +69,17 @@ export default function AppLayout() {
   const area = groups.find((g) => g.items.some((i) => i.id === current?.id))
   const settings = settingsGroup(me?.enabledModules ?? [])
   const settingsItem = settings.items.find((i) => i.to === location.pathname)
-  const menu = settingsItem ? settings : area
+  const group = settingsItem ? settings : area
+  const menu = group && group.items.length > 1 ? group : null
   const currentId = location.pathname === '/' ? 'home' : area?.id
   const title =
     location.pathname === '/'
       ? t('nav.dashboard')
       : settingsItem
         ? t(`nav.${settingsItem.id}`)
-        : location.pathname === '/thoughts'
-          ? t('thoughts.title')
-          : current
-            ? t(`nav.${current.id}`)
-            : t('app.name')
+        : current
+          ? t(`nav.${current.id}`)
+          : t('app.name')
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -118,28 +117,28 @@ export default function AppLayout() {
           </button>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10 xl:px-10">
-        {menu && menu.items.length > 1 && <AreaMenu group={menu} />}
+      <div className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-5 px-4 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10 xl:px-10">
+        {menu && <AreaMenu group={menu} />}
         {/* A page marked with data-fill takes the height that is left on the screen. */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <main className="w-full flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
-            <h1
-              className={
-                location.pathname === '/'
-                  ? 'sr-only'
-                  : 'mb-5 text-2xl font-medium md:mb-6 md:text-3xl'
-              }
-            >
-              {title}
-            </h1>
-            <Outlet />
-          </main>
-          <footer className="flex items-center justify-center gap-3 pt-6 text-sm text-muted">
-            <Sprig className="h-6 text-accent" />
-            {t('layout.motto')}
-          </footer>
-        </div>
+        <main className="w-full min-w-0 flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
+          {/* Where the menu marks the page, its name is only for screen readers. */}
+          <h1
+            className={
+              location.pathname === '/' || menu
+                ? 'sr-only'
+                : 'mb-5 text-2xl font-medium md:mb-6 md:text-3xl'
+            }
+          >
+            {title}
+          </h1>
+          <Outlet />
+        </main>
       </div>
+      {/* Under the whole page, so it is in line with the island. */}
+      <footer className="flex items-center justify-center gap-3 py-6 text-sm text-muted">
+        <Sprig className="h-6 text-accent" />
+        {t('layout.motto')}
+      </footer>
     </div>
   )
 }

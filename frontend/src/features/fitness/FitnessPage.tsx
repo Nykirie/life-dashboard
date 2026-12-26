@@ -18,9 +18,7 @@ import { ProgressCard } from './ProgressCard'
 import { WorkoutForm } from './WorkoutForm'
 import type { Plan, Workout, WorkoutExercise, WorkoutInput } from './api'
 import { usePlanMutations, usePlans, useProgress, useWorkoutMutations, useWorkouts } from './hooks'
-import { nextPlan, withLastWeights } from './suggest'
-
-const HISTORY_DAYS = 90
+import { HISTORY_DAYS, knownExercises, newWorkout, nextPlan } from './suggest'
 
 function useSetsText() {
   const { t, i18n } = useTranslation()
@@ -49,24 +47,10 @@ function FitnessContent({ me }: { me: Me }) {
 
   const ready = plans.data && workouts.data && progress.data
   const suggested = ready && nextPlan(plans.data, workouts.data)
-  const knownNames = [
-    ...new Set([
-      ...(plans.data ?? []).flatMap((p) => p.exercises.map((e) => e.name)),
-      ...(progress.data ?? []).map((p) => p.name),
-    ]),
-  ].toSorted()
+  const knownNames = knownExercises(plans.data ?? [], progress.data ?? [])
 
   const start = (plan?: Plan) =>
-    setWorkoutForm({
-      initial: {
-        date: today,
-        title: plan?.name ?? '',
-        planId: plan?.id ?? null,
-        durationMinutes: null,
-        notes: null,
-        exercises: plan ? withLastWeights(plan, progress.data ?? []) : [],
-      },
-    })
+    setWorkoutForm({ initial: newWorkout(today, plan, progress.data ?? []) })
   const confirmDelete = () => {
     if (!deleting) return
     const onSettled = () => setDeleting(null)

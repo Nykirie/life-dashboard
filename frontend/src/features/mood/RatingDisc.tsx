@@ -15,23 +15,25 @@ export function RatingDisc({
   scale,
   rating,
   faint,
+  large,
 }: {
   scale: Scale
   rating: Rating | null
   /** For days that are still to come. */
   faint?: boolean
+  large?: boolean
 }) {
   const Icon = rating && ICONS[scale][rating - 1]
   return (
     <span
       aria-hidden
-      className={`flex size-7 shrink-0 items-center justify-center rounded-full ${
+      className={`flex ${large ? 'size-9' : 'size-7'} shrink-0 items-center justify-center rounded-full ${
         rating
           ? LOOK[rating]
           : `border border-dashed ${faint ? 'border-muted/20' : 'border-muted/50'}`
       }`}
     >
-      {Icon && <Icon className="size-4.5" strokeWidth={1.75} />}
+      {Icon && <Icon className={large ? 'size-6' : 'size-4.5'} strokeWidth={1.75} />}
     </span>
   )
 }

@@ -1,12 +1,11 @@
 import {
-  Apple,
   ChartNoAxesColumn,
   ChefHat,
   PiggyBank,
+  Quote,
   Repeat,
   ShoppingBasket,
   Image,
-  ListTodo,
   GraduationCap,
   Leaf,
   Shapes,
@@ -24,7 +23,6 @@ import {
   Plane,
   Shirt,
   Smile,
-  Sparkles,
   Target,
   Trophy,
   Utensils,
@@ -61,30 +59,20 @@ export const navGroups: NavGroup[] = [
     id: 'lifestyle',
     icon: Leaf,
     items: [
-      { id: 'vision', to: '/vision', icon: Sparkles, module: 'vision' },
-      { id: 'visionBoard', to: '/vision-board', icon: Image, module: 'vision' },
       { id: 'goals', to: '/goals', icon: Target, module: 'goals' },
       { id: 'planner', to: '/week', icon: CalendarDays, module: 'tasks' },
-      { id: 'tasks', to: '/tasks', icon: ListTodo, module: 'tasks' },
-      { id: 'habits', to: '/habits', icon: CheckCheck, module: 'habits' },
-      { id: 'mood', to: '/mood', icon: Smile, module: 'mood' },
       { id: 'challenges', to: '/challenges', icon: Trophy, module: 'challenges' },
+      { id: 'visionBoard', to: '/vision-board', icon: Image, module: 'vision' },
       { id: 'checklists', to: '/checklists', icon: ListChecks, module: 'checklists' },
     ],
   },
   {
-    id: 'fitness',
-    icon: Dumbbell,
+    id: 'health',
+    icon: HeartPulse,
     items: [
       { id: 'body', to: '/body', icon: HeartPulse, module: 'fitness' },
       { id: 'fitnessPlanner', to: '/fitness', icon: Dumbbell, module: 'fitness' },
       { id: 'stretching', to: '/fitness/stretching', icon: Activity, module: 'fitness' },
-    ],
-  },
-  {
-    id: 'health',
-    icon: Apple,
-    items: [
       { id: 'meals', to: '/meals', icon: Utensils, module: 'meals', keeps: 'week' },
       { id: 'recipes', to: '/meals/recipes', icon: ChefHat, module: 'meals', keeps: 'week' },
       {
@@ -137,6 +125,9 @@ export const navGroups: NavGroup[] = [
     items: [
       { id: 'review', to: '/review', icon: CalendarCheck, module: 'review' },
       { id: 'reflections', to: '/reflections', icon: NotebookPen, module: 'reflections' },
+      { id: 'mood', to: '/mood', icon: Smile, module: 'mood' },
+      { id: 'thoughts', to: '/thoughts', icon: Quote, module: 'thoughts' },
+      { id: 'habits', to: '/habits', icon: CheckCheck, module: 'habits' },
     ],
   },
 ]
@@ -170,7 +161,7 @@ export function settingsGroup(enabledModules: string[]): NavGroup {
       item('account', '/settings', UserRound),
       item('preferences', '/settings/preferences', SlidersHorizontal),
       ...(hasOne('tasks', 'finance') ? [item('categories', '/settings/categories', Tags)] : []),
-      ...(hasOne('goals', 'vision') ? [item('import', '/settings/import', FileUp)] : []),
+      ...(enabledModules.includes('goals') ? [item('import', '/settings/import', FileUp)] : []),
     ],
   }
 }

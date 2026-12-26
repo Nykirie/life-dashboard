@@ -2,10 +2,15 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
+import { fitnessApi } from '@/features/fitness/api'
+import { goalsApi } from '@/features/goals/api'
 import { habitsApi } from '@/features/habits/api'
+import { mealsApi } from '@/features/meals/api'
+import type { Meal } from '@/features/meals/api'
 import { categoriesApi, tasksApi } from '@/features/tasks/api'
 import { todayIn } from '@/features/tasks/dates'
 import { thoughtsApi } from '@/features/thoughts/api'
+import { visionApi } from '@/features/vision/api'
 import { ApiError } from '@/lib/apiClient'
 import { dashboard, habitToday, habitYear, task } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
@@ -76,6 +81,29 @@ describe('DashboardPage', () => {
     await waitFor(() => expect(get).toHaveBeenCalledTimes(2))
   })
 
+  it('puts the most important tasks first and the done ones last', async () => {
+    mockApi({
+      today: [
+        task({ id: '1', title: 'Done', priority: 'HIGH', status: 'DONE' }),
+        task({ id: '2', title: 'Plain' }),
+        task({ id: '3', title: 'Low', priority: 'LOW' }),
+        task({ id: '4', title: 'High', priority: 'HIGH' }),
+      ],
+    })
+    renderWithProviders(<DashboardPage />)
+
+    const list = await screen.findByRole('region', { name: 'Today' })
+    const names = within(list)
+      .getAllByRole('checkbox')
+      .map((x) => x.getAttribute('aria-label'))
+    expect(names.map((x) => x?.match(/High|Low|Plain|Done/)?.[0])).toEqual([
+      'High',
+      'Low',
+      'Plain',
+      'Done',
+    ])
+  })
+
   it('moves an overdue task to today', async () => {
     const late = task({ id: 'late', title: 'Pay bill', plannedDate: '2020-01-01' })
     mockApi({ overdue: [late] })
@@ -109,11 +137,137 @@ describe('DashboardPage', () => {
     expect(save).toHaveBeenCalledWith(today, 'Sun')
   })
 
+  it('lists every habit once, with the new ones of the challenges in a card of their own', async () => {
+    const read = habitToday()
+    const water = habitToday({ id: 'h-water', systemKey: 'WATER' })
+    const rule = { countsFrom: null, doneDates: [] }
+    vi.spyOn(fitnessApi, 'plans').mockResolvedValue([{ id: 'p', name: 'Legs', exercises: [] }])
+    vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
+    vi.spyOn(fitnessApi, 'progress').mockResolvedValue([])
+    mockApi(
+      {
+        habits: [read, water],
+        challenges: [
+          {
+            id: 'c1',
+            name: '75 days challenge',
+            description: null,
+            startDate: today,
+            lastDay: today,
+            durationDays: 75,
+            strict: true,
+            status: 'ACTIVE',
+            dayNumber: 1,
+            completedDays: 0,
+            rules: [
+              { ...rule, id: 'r1', text: 'Water rule', habitKey: 'WATER' },
+              { ...rule, id: 'r2', text: 'Eat well', habitKey: null },
+              { ...rule, id: 'r3', text: 'Train', habitKey: 'WORKOUT' },
+            ],
+          },
+        ],
+      },
+      { ...sampleMe, enabledModules: ['habits', 'fitness', 'challenges'] },
+    )
+    renderWithProviders(<DashboardPage />)
+
+    const day = within(await screen.findByRole('region', { name: 'My day' }))
+    expect(day.getAllByRole('checkbox', { name: 'Drink 2 l of water' })).toHaveLength(1)
+    const card = within(screen.getByRole('region', { name: 'Challenges' }))
+    expect(card.getByRole('checkbox', { name: 'Eat well' })).toBeInTheDocument()
+    expect(card.getByRole('checkbox', { name: /Train/ })).toBeInTheDocument()
+    expect(card.queryByRole('checkbox', { name: /Water rule/ })).not.toBeInTheDocument()
+    expect(await day.findByText('Next: Legs')).toBeInTheDocument()
+
+    await userEvent.click(day.getByRole('button', { name: 'Log it' }))
+    expect(screen.getByRole('dialog', { name: 'New workout' })).toBeInTheDocument()
+  })
+
+  it('ticks a planned meal and offers the missing ones', async () => {
+    const none = { calories: null, protein: null, carbs: null, fat: null, fiber: null }
+    const soup: Meal = {
+      id: 'm1',
+      date: today,
+      mealType: 'LUNCH',
+      recipeId: null,
+      name: 'Soup',
+      servings: 1,
+      eaten: false,
+      macros: none,
+      total: none,
+    }
+    vi.spyOn(mealsApi, 'recipes').mockResolvedValue([])
+    vi.spyOn(mealsApi, 'week').mockResolvedValue({
+      weekStart: today,
+      days: [{ date: today, entries: [soup], planned: none, eaten: none }],
+      targets: { ...none, calories: 1700 },
+    })
+    const save = vi.spyOn(mealsApi, 'saveMeal').mockResolvedValue(undefined)
+    mockApi({}, { ...sampleMe, enabledModules: ['meals'] })
+    renderWithProviders(<DashboardPage />)
+
+    expect(await screen.findByText('0 of 1,700 kcal')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Eaten: Soup' }))
+    expect(save).toHaveBeenCalledWith(
+      'm1',
+      expect.objectContaining({ eaten: true, text: 'Soup', mealType: 'LUNCH' }),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dinner: nothing planned' }))
+    expect(screen.getByLabelText('Meal')).toHaveValue('DINNER')
+  })
+
+  it('shows the next step of the active goals and ticks it', async () => {
+    const step = { groupTitle: null, done: false }
+    const goal = { description: null, tags: [], targetDate: null, imageFileId: null }
+    vi.spyOn(goalsApi, 'list').mockResolvedValue([
+      {
+        ...goal,
+        id: 'g1',
+        title: 'Be fit',
+        completedAt: null,
+        steps: [
+          { ...step, id: 's1', text: 'Buy shoes', done: true },
+          { ...step, id: 's2', text: 'Run 5 km' },
+        ],
+      },
+      { ...goal, id: 'g2', title: 'Old', completedAt: '2026-01-01', steps: [] },
+    ])
+    const save = vi
+      .spyOn(goalsApi, 'saveStep')
+      .mockResolvedValue({ ...step, id: 's2', text: 'Run 5 km' })
+    mockApi({}, { ...sampleMe, enabledModules: ['goals'] })
+    renderWithProviders(<DashboardPage />)
+
+    const card = within(await screen.findByRole('region', { name: 'Goals' }))
+    expect(await card.findByText('1 of 2')).toBeInTheDocument()
+    expect(card.queryByText('Old')).not.toBeInTheDocument()
+    await userEvent.click(card.getByRole('checkbox', { name: 'Run 5 km' }))
+    expect(save).toHaveBeenCalledWith('s2', { groupTitle: null, text: 'Run 5 km', done: true })
+  })
+
+  it('shows the vision board on top only when it is switched on', async () => {
+    const vision = vi.spyOn(visionApi, 'get').mockResolvedValue({ boardImageFileId: 'pic' })
+    mockApi()
+    const { unmount } = renderWithProviders(<DashboardPage />)
+    await screen.findByRole('region', { name: 'Tasks' })
+    expect(screen.queryByRole('link', { name: 'Open vision board' })).not.toBeInTheDocument()
+    expect(vision).not.toHaveBeenCalled()
+    unmount()
+
+    mockApi({}, { ...sampleMe, enabledModules: ['vision'] })
+    renderWithProviders(<DashboardPage />)
+    expect(await screen.findByRole('link', { name: 'Open vision board' })).toBeInTheDocument()
+    await waitFor(() =>
+      expect(document.querySelector('img')).toHaveAttribute('src', '/api/v1/files/pic'),
+    )
+  })
+
   it('shows only the enabled modules', async () => {
     mockApi({ habits: [habitToday()] }, { ...sampleMe, enabledModules: ['tasks'] })
     renderWithProviders(<DashboardPage />)
 
-    expect(await screen.findByRole('region', { name: 'Today' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Tasks' })).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: 'Read' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Positive thought' })).not.toBeInTheDocument()
   })

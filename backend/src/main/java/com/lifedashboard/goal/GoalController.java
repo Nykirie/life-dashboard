@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -51,6 +53,23 @@ class GoalController {
     @PostMapping("/{id}/reopen")
     GoalResponse reopen(@PathVariable UUID id) {
         return service.reopen(currentUser.id(), id);
+    }
+
+    @PostMapping("/{id}/steps")
+    @ResponseStatus(HttpStatus.CREATED)
+    GoalResponse.Step createStep(@PathVariable UUID id, @Valid @RequestBody GoalStepRequest request) {
+        return service.createStep(currentUser.id(), id, request);
+    }
+
+    @PutMapping("/steps/{id}")
+    GoalResponse.Step saveStep(@PathVariable UUID id, @Valid @RequestBody GoalStepRequest request) {
+        return service.saveStep(currentUser.id(), id, request);
+    }
+
+    @DeleteMapping("/steps/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteStep(@PathVariable UUID id) {
+        service.deleteStep(currentUser.id(), id);
     }
 
     @DeleteMapping("/{id}")

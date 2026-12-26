@@ -18,7 +18,7 @@ interface Props {
   onYear: (year: number) => void
 }
 
-/** Twelve months, each with the face of its average mood: a column at the side, or a grid on a narrower screen. */
+/** Twelve months, each with the face of its average mood: two columns at the side, or a wider grid on a narrower screen. */
 export function MoodYear({ today, date, entries, onMonth, onYear }: Props) {
   const { t, i18n } = useTranslation()
   const locale = useDateLocale()
@@ -53,7 +53,7 @@ export function MoodYear({ today, date, entries, onMonth, onYear }: Props) {
           energy: number(average(entries, 'energy')),
         })}
       </p>
-      <ol className="grid flex-1 grid-cols-4 gap-1 sm:grid-cols-6 xl:-mx-2 xl:grid-cols-1 xl:gap-0.5">
+      <ol className="grid flex-1 grid-cols-4 gap-1 sm:grid-cols-6 xl:-mx-2 xl:grid-cols-2">
         {Array.from({ length: 12 }, (_, i) => {
           const month = `${year}-${String(i + 1).padStart(2, '0')}`
           const rated = entries.filter((e) => e.date.startsWith(month))
@@ -71,23 +71,24 @@ export function MoodYear({ today, date, entries, onMonth, onYear }: Props) {
                 })}
                 aria-pressed={date.startsWith(month)}
                 onClick={() => onMonth(`${month}-01`)}
-                className={`flex h-full w-full flex-col items-center gap-1 rounded-xl py-2 text-xs xl:flex-row xl:gap-2 xl:px-2 xl:py-1 focus-visible:outline-2 focus-visible:outline-accent ${date.startsWith(month) ? 'bg-sage-soft' : 'enabled:hover:bg-soft'}`}
+                className={`flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs focus-visible:outline-2 focus-visible:outline-accent ${date.startsWith(month) ? 'bg-sage-soft' : 'enabled:hover:bg-soft'}`}
               >
-                <span className="text-muted first-letter:uppercase xl:w-7 xl:text-left">
-                  {formatDay(`${month}-01`, 'LLL', locale)}
-                </span>
                 <RatingDisc
                   scale="mood"
                   rating={mood === null ? null : (Math.round(mood) as Rating)}
+                  large
                   faint={month > today.slice(0, 7)}
                 />
+                <span className="text-muted first-letter:uppercase">
+                  {formatDay(`${month}-01`, 'LLL', locale)}
+                </span>
                 {rated.length > 0 && (
-                  <>
-                    <span className="tabular-nums">{number(mood)}</span>
-                    <span className="flex items-center gap-0.5 tabular-nums text-muted">
+                  <span className="flex items-center gap-1.5 tabular-nums">
+                    {number(mood)}
+                    <span className="flex items-center gap-0.5 text-muted">
                       <Zap size={12} aria-hidden /> {number(energy)}
                     </span>
-                  </>
+                  </span>
                 )}
               </button>
             </li>

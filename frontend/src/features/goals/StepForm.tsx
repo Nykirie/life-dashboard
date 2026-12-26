@@ -1,55 +1,56 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Field, Input } from '@/components/ui/Field'
-import type { VisionItem, VisionSection } from './api'
-import { useVisionMutations } from './hooks'
+import { FormActions } from '@/components/ui/FormActions'
+import type { Goal, GoalStep } from './api'
+import { useStepMutations } from './hooks'
 
 interface Props {
-  section: VisionSection
-  /** The item being edited; absent when adding. */
-  item?: VisionItem
-  /** Group filled in for a new item. */
+  goal: Goal
+  /** The step being edited; absent when adding. */
+  step?: GoalStep
+  /** Group filled in for a new step. */
   group?: string | null
   onClose: () => void
 }
 
-export function ItemForm({ section, item, group, onClose }: Props) {
+export function StepForm({ goal, step, group, onClose }: Props) {
   const { t } = useTranslation()
   const listId = useId()
-  const { createItem, saveItem } = useVisionMutations()
-  const [text, setText] = useState(item?.text ?? '')
-  const [groupTitle, setGroupTitle] = useState(item?.groupTitle ?? group ?? '')
-  const groups = [...new Set(section.items.flatMap((i) => i.groupTitle ?? []))]
+  const { save } = useStepMutations()
+  const [text, setText] = useState(step?.text ?? '')
+  const [groupTitle, setGroupTitle] = useState(step?.groupTitle ?? group ?? '')
+  const groups = [...new Set(goal.steps.flatMap((s) => s.groupTitle ?? []))]
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const input = {
       text: text.trim(),
       groupTitle: groupTitle.trim() || null,
-      done: item?.done ?? false,
+      done: step?.done ?? false,
     }
-    if (item) saveItem.mutate({ id: item.id, input }, { onSuccess: onClose })
-    else createItem.mutate({ sectionId: section.id, input }, { onSuccess: onClose })
+    save.mutate({ goalId: goal.id, id: step?.id, input }, { onSuccess: onClose })
   }
 
   return (
-    <Drawer title={t(item ? 'vision.editItem' : 'vision.addItem')} onClose={onClose}>
+    <Drawer title={t(step ? 'goals.step.edit' : 'goals.step.new')} onClose={onClose}>
       <form className="space-y-4" onSubmit={submit}>
-        <Field label={t('vision.itemText')}>
+        <Field label={t('goals.step.text')}>
           {(p) => (
             <Input
               autoFocus
               {...p}
+              required
+              pattern=".*\S.*"
               value={text}
               maxLength={300}
               onChange={(e) => setText(e.target.value)}
             />
           )}
         </Field>
-        <Field label={t('vision.group')}>
+        <Field label={t('goals.step.group')}>
           {(p) => (
             <Input
               {...p}
@@ -65,10 +66,8 @@ export function ItemForm({ section, item, group, onClose }: Props) {
             <option key={g} value={g} />
           ))}
         </datalist>
-        <ErrorNote error={createItem.error ?? saveItem.error} />
-        <Button type="submit" disabled={!text.trim() || createItem.isPending || saveItem.isPending}>
-          {t('common.save')}
-        </Button>
+        <ErrorNote error={save.error} />
+        <FormActions busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

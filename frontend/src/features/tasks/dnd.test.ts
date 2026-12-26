@@ -13,6 +13,10 @@ describe('dropPatch', () => {
     expect(dropPatch('week', '2026-12-07')).toEqual({ horizon: 'WEEK', plannedDate: '2026-12-07' })
   })
 
+  it('takes the date away when dropped below the week', () => {
+    expect(dropPatch('no-date', '2026-12-07')).toEqual({ horizon: 'NONE', plannedDate: null })
+  })
+
   it('ignores unknown drop targets', () => {
     expect(dropPatch('somewhere', '2026-12-07')).toBeNull()
   })

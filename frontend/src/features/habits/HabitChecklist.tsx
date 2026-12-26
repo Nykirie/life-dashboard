@@ -1,10 +1,9 @@
-import { Check, Flame } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { ErrorNote } from '@/components/ui/ErrorNote'
+import { HabitCheck, HabitName } from './HabitCheck'
 import { useHabitMutations, useToggleHabit } from './hooks'
-import { habitLabel } from './labels'
 import type { HabitToday } from './types'
 
 /** Shown while there is no habit yet: one tap adds the five starter habits. */
@@ -29,50 +28,24 @@ export function HabitStarterPrompt() {
 
 /** The day's habits; the whole row is the checkbox so one tap is enough. */
 export function HabitChecklist({ habits, date }: { habits: HabitToday[]; date: string }) {
-  const { t } = useTranslation()
   const toggle = useToggleHabit()
 
   if (habits.length === 0) return <HabitStarterPrompt />
   return (
     <div className="space-y-2">
       <ul className="space-y-1.5">
-        {habits.map(({ habit, done, currentStreak, weekCount }) => (
-          <li key={habit.id}>
-            <label
-              className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent ${done ? 'bg-soft' : 'hover:bg-wash'}`}
+        {habits.map((item) => (
+          <li key={item.habit.id}>
+            <HabitCheck
+              item={item}
+              onToggle={() => toggle.mutate({ id: item.habit.id, date, done: !item.done })}
+              className={`rounded-xl px-3 py-2.5 transition-colors ${item.done ? 'bg-soft' : 'hover:bg-wash'}`}
             >
-              <input
-                type="checkbox"
-                className="sr-only"
-                checked={done}
-                aria-label={habitLabel(t, habit)}
-                onChange={() => toggle.mutate({ id: habit.id, date, done: !done })}
-              />
               <span aria-hidden className="text-xl">
-                {habit.icon}
+                {item.habit.icon}
               </span>
-              <span className="min-w-0 flex-1 truncate">{habitLabel(t, habit)}</span>
-              {weekCount !== null && (
-                <span className="text-xs text-muted">
-                  {t('habits.weekCount', { done: weekCount, target: habit.weeklyTarget })}
-                </span>
-              )}
-              {currentStreak > 0 && (
-                <span
-                  className="flex items-center gap-0.5 text-sm tabular-nums text-muted"
-                  title={t('habits.currentStreak')}
-                >
-                  <Flame size={15} aria-hidden />
-                  {currentStreak}
-                </span>
-              )}
-              <span
-                aria-hidden
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-white ${done ? 'border-accent bg-accent' : 'border-muted/70'}`}
-              >
-                {done && <Check size={16} strokeWidth={3} />}
-              </span>
-            </label>
+              <HabitName item={item} />
+            </HabitCheck>
           </li>
         ))}
       </ul>

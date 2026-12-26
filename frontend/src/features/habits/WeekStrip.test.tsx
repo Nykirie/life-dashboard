@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { habitYear } from '@/test/habitData'
 import { renderWithProviders } from '@/test/renderApp'
-import { WeekCard } from './WeekCard'
+import { WeekStrip } from './WeekStrip'
 import { habitsApi } from './api'
 
 afterEach(() => vi.restoreAllMocks())
@@ -22,9 +22,8 @@ it('adds up a week that lies in two years and counts all seven days', async () =
             { date: '2027-01-02', done: 0, planned: 5 },
           ],
   }))
-  renderWithProviders(<WeekCard today="2027-01-01" weekStart="MONDAY" dailyHabits={5} />)
+  renderWithProviders(<WeekStrip today="2027-01-01" weekStart="MONDAY" dailyHabits={5} />)
 
-  expect(await screen.findByText('6 of 35 checks in the whole week')).toBeInTheDocument()
-  expect(screen.getByText('17')).toBeInTheDocument()
+  expect(await screen.findByText('6 of 35 checks')).toBeInTheDocument()
   expect(screen.getAllByRole('listitem')).toHaveLength(7)
 })

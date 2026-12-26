@@ -7,61 +7,59 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { FormActions } from '@/components/ui/FormActions'
 import { IconButton } from '@/components/ui/IconButton'
+import type { Challenge, ChallengeRule } from './api'
 import { useChallengeMutations } from './hooks'
 
 /** Starter habits a rule can follow. */
 const HABIT_KEYS = ['WORKOUT', 'STRETCH', 'READ', 'WATER', 'SLEEP']
-const TEMPLATE_RULES = [
-  { id: 'workout', habitKey: 'WORKOUT' },
-  { id: 'read', habitKey: 'READ' },
-  { id: 'water', habitKey: 'WATER' },
-  { id: 'food', habitKey: '' },
-  { id: 'positive', habitKey: '' },
-]
 
 let nextKey = 0
-const row = (text = '', habitKey = '') => ({ key: nextKey++, text, habitKey })
+const row = (rule?: ChallengeRule) => ({
+  key: nextKey++,
+  id: rule?.id,
+  text: rule?.text ?? '',
+  habitKey: rule?.habitKey ?? '',
+})
 
 interface Props {
   today: string
-  /** Starts filled in with the "75 days" challenge. */
-  template: boolean
+  /** The one to change; without it a new one is made. */
+  challenge?: Challenge
   onClose: () => void
 }
 
-export function ChallengeForm({ today, template, onClose }: Props) {
+export function ChallengeForm({ challenge, today, onClose }: Props) {
   const { t } = useTranslation()
-  const { create } = useChallengeMutations()
-  const [name, setName] = useState(template ? t('challenges.template.name') : '')
-  const [description, setDescription] = useState('')
-  const [startDate, setStartDate] = useState(today)
-  const [days, setDays] = useState(template ? '75' : '30')
-  const [strict, setStrict] = useState(template)
-  const [rules, setRules] = useState(() =>
-    template
-      ? TEMPLATE_RULES.map((r) => row(t(`challenges.template.${r.id}`), r.habitKey))
-      : [row()],
-  )
+  const { save } = useChallengeMutations()
+  const [name, setName] = useState(challenge?.name ?? '')
+  const [description, setDescription] = useState(challenge?.description ?? '')
+  const [startDate, setStartDate] = useState(challenge?.startDate ?? today)
+  const [days, setDays] = useState(String(challenge?.durationDays ?? 30))
+  const [strict, setStrict] = useState(challenge?.strict ?? false)
+  const [rules, setRules] = useState(() => challenge?.rules.map(row) ?? [row()])
   const change = (key: number, patch: { text?: string; habitKey?: string }) =>
     setRules(rules.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    create.mutate(
+    save.mutate(
       {
-        name,
-        description: description.trim() || null,
-        startDate,
-        durationDays: Number(days),
-        strict,
-        rules: rules.map(({ text, habitKey }) => ({ text, habitKey: habitKey || null })),
+        id: challenge?.id,
+        input: {
+          name,
+          description: description.trim() || null,
+          startDate,
+          durationDays: Number(days),
+          strict,
+          rules: rules.map(({ id, text, habitKey }) => ({ id, text, habitKey: habitKey || null })),
+        },
       },
       { onSuccess: onClose },
     )
   }
 
   return (
-    <Drawer title={t('challenges.new')} onClose={onClose}>
+    <Drawer title={t(challenge ? 'challenges.edit' : 'challenges.new')} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Field label={t('challenges.name')}>
           {(p) => (
@@ -115,6 +113,7 @@ export function ChallengeForm({ today, template, onClose }: Props) {
         </div>
         <fieldset className="space-y-2">
           <legend className="mb-1 text-sm font-medium">{t('challenges.rules')}</legend>
+          {challenge && <p className="text-sm text-muted">{t('challenges.editHint')}</p>}
           {rules.map((rule, i) => (
             <div key={rule.key} className="flex items-start gap-1">
               <div className="min-w-0 flex-1 space-y-1">
@@ -167,8 +166,8 @@ export function ChallengeForm({ today, template, onClose }: Props) {
           />
           {t('challenges.strict')}
         </label>
-        <ErrorNote error={create.error} />
-        <FormActions busy={create.isPending} onCancel={onClose} />
+        <ErrorNote error={save.error} />
+        <FormActions busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

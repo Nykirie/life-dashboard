@@ -14,14 +14,20 @@ export function AmountBar({ label, text, value, target }: AmountBarProps) {
         <span>{label}</span>
         <span className="tabular-nums text-muted">{text}</span>
       </div>
-      {target !== null && target > 0 && (
-        <div className="h-1.5 overflow-hidden rounded-full bg-soft" aria-hidden>
-          <div
-            className="h-1.5 rounded-full bg-heat-3 transition-[width] motion-reduce:transition-none"
-            style={{ width: `${Math.min(100, (value / target) * 100)}%` }}
-          />
-        </div>
-      )}
+      <Bar value={value} target={target} />
+    </div>
+  )
+}
+
+/** The bar alone; nothing when there is no target. */
+export function Bar({ value, target }: Pick<AmountBarProps, 'value' | 'target'>) {
+  if (target === null || target <= 0) return null
+  return (
+    <div className="h-1 overflow-hidden rounded-full bg-soft" aria-hidden>
+      <div
+        className="h-1 rounded-full bg-heat-3 transition-[width] motion-reduce:transition-none"
+        style={{ width: `${Math.min(100, (value / target) * 100)}%` }}
+      />
     </div>
   )
 }

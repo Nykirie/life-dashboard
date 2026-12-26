@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 public record ChallengeRequest(
         @NotBlank @Size(max = 120) String name,
@@ -18,6 +19,7 @@ public record ChallengeRequest(
         boolean strict,
         @NotEmpty @Size(max = 20) List<@NotNull @Valid Rule> rules) {
 
-    public record Rule(@NotBlank @Size(max = 150) String text, @Size(max = 40) String habitKey) {
+    /** {@code id} is that of a rule that stays when a challenge is changed, and empty for a new one. */
+    public record Rule(UUID id, @NotBlank @Size(max = 150) String text, @Size(max = 40) String habitKey) {
     }
 }

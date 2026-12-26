@@ -10,21 +10,25 @@ const CHALLENGES_KEY = ['challenges'] as const
 export const useChallenges = () =>
   useQuery({ queryKey: CHALLENGES_KEY, queryFn: challengesApi.list, staleTime: 0 })
 
-export function useChallengeMutations() {
+function useRefreshChallenges() {
   const queryClient = useQueryClient()
-  const refresh = () =>
+  return () =>
     Promise.all(
       [CHALLENGES_KEY, DASHBOARD_KEY, HABITS_KEY].map((queryKey) =>
         queryClient.invalidateQueries({ queryKey }),
       ),
     )
+}
+
+export function useChallengeMutations() {
+  const refresh = useRefreshChallenges()
   return {
-    create: useMutation({
-      mutationFn: (input: ChallengeInput) => challengesApi.create(input),
+    save: useMutation({
+      mutationFn: ({ id, input }: { id?: string; input: ChallengeInput }) =>
+        id ? challengesApi.save(id, input) : challengesApi.create(input),
       onSuccess: refresh,
     }),
     restart: useMutation({ mutationFn: challengesApi.restart, onSuccess: refresh }),
-    abandon: useMutation({ mutationFn: challengesApi.abandon, onSuccess: refresh }),
     remove: useMutation({ mutationFn: challengesApi.remove, onSuccess: refresh }),
   }
 }
@@ -37,15 +41,10 @@ export interface Check {
 }
 
 export function useSetKept() {
-  const queryClient = useQueryClient()
+  const refresh = useRefreshChallenges()
   return useMutation({
     mutationFn: ({ id, ruleId, date, kept }: Check) =>
       challengesApi.setKept(id, ruleId, date, kept),
-    onSettled: () =>
-      Promise.all(
-        [CHALLENGES_KEY, DASHBOARD_KEY, HABITS_KEY].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey }),
-        ),
-      ),
+    onSettled: refresh,
   })
 }

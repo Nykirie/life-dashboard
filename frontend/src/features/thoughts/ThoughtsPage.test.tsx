@@ -30,11 +30,25 @@ describe('ThoughtsPage', () => {
     const save = vi.spyOn(thoughtsApi, 'save').mockResolvedValue(undefined)
     renderWithProviders(<ThoughtsPage />)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Sun' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Edit the thought of 9 December 2026' }),
+    )
     await userEvent.type(screen.getByRole('textbox', { name: 'Thought' }), '!')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(save).toHaveBeenCalledWith('2026-12-09', 'Sun!')
+  })
+
+  it('shows one thought to remember and offers another', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    vi.spyOn(thoughtsApi, 'search').mockResolvedValue(page(['Sun', 'Rain']))
+    renderWithProviders(<ThoughtsPage />)
+
+    const card = await screen.findByRole('region', { name: 'A thought to remember' })
+    expect(card).toHaveTextContent('Sun')
+    await userEvent.click(within(card).getByRole('button', { name: 'Another one' }))
+    expect(card).toHaveTextContent('Rain')
+    expect(screen.getByRole('heading', { name: /December/ })).toBeVisible()
   })
 
   it('deletes after confirmation', async () => {

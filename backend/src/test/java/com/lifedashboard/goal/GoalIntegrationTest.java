@@ -94,6 +94,40 @@ class GoalIntegrationTest extends FileTestSupport {
     }
 
     @Test
+    void steps_areAddedInOrderChangedAndRemoved() throws Exception {
+        Cookie session = newSession();
+        String goal = create(session, "{\"title\":\"Be fit\"}");
+        String steps = URL + "/" + goal + "/steps";
+        String stretch = id(call(POST, steps, session, "{\"text\":\" Stretch \",\"groupTitle\":\"Be flexible\"}")
+                .andExpect(status().isCreated()));
+        String run = id(call(POST, steps, session, "{\"text\":\"Run\",\"groupTitle\":\" \"}"));
+
+        call(PUT, URL + "/steps/" + run, session, "{\"text\":\"Run 5 km\",\"done\":true}").andExpect(status().isOk());
+        call(GET, URL, session, null)
+                .andExpect(jsonPath("$[0].steps[*].text", contains("Stretch", "Run 5 km")))
+                .andExpect(jsonPath("$[0].steps[*].groupTitle", contains("Be flexible", null)))
+                .andExpect(jsonPath("$[0].steps[*].done", contains(false, true)));
+
+        call(DELETE, URL + "/steps/" + stretch, session, null).andExpect(status().isNoContent());
+        call(POST, URL + "/" + goal + "/complete", session, null)
+                .andExpect(jsonPath("$.steps[*].text", contains("Run 5 km")));
+        call(DELETE, URL + "/" + goal, session, null).andExpect(status().isNoContent());
+        call(DELETE, URL + "/steps/" + run, session, null).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void otherUsersSteps_areNotFound() throws Exception {
+        Cookie owner = newSession();
+        Cookie other = newSession();
+        String goal = create(owner, "{\"title\":\"Mine\"}");
+        String step = id(call(POST, URL + "/" + goal + "/steps", owner, "{\"text\":\"x\"}"));
+
+        call(POST, URL + "/" + goal + "/steps", other, "{\"text\":\"x\"}").andExpect(status().isNotFound());
+        call(PUT, URL + "/steps/" + step, other, "{\"text\":\"x\"}").andExpect(status().isNotFound());
+        call(DELETE, URL + "/steps/" + step, other, null).andExpect(status().isNotFound());
+    }
+
+    @Test
     void otherUsersGoalsAndImages_areNotFound() throws Exception {
         Cookie owner = newSession();
         Cookie other = newSession();

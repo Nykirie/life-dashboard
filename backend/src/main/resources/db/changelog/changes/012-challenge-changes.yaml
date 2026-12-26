@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-challenge-changes
+      author: life-dashboard
+      changes:
+        # A rule added later counts from that day, so the days before it stay complete.
+        - addColumn:
+            tableName: challenge_rules
+            columns:
+              - column: { name: counts_from, type: DATE }
+        # Stopping a challenge deletes it: no history is kept.
+        - sql:
+            sql: DELETE FROM challenges WHERE abandoned_at IS NOT NULL
+        - dropColumn: { tableName: challenges, columnName: abandoned_at }

@@ -1,10 +1,13 @@
 import { CalendarDays, Check, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { AmountBar } from '@/components/charts/AmountBar'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { fileUrl } from '@/features/files/api'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
+import { GoalSteps } from './GoalSteps'
+import type { StepActions } from './GoalSteps'
 import type { Goal } from './api'
 import { tagLabel } from './tags'
 
@@ -12,16 +15,18 @@ interface Props {
   goal: Goal
   today: string
   busy: boolean
+  steps: StepActions
   onSetCompleted: (completed: boolean) => void
   onEdit: () => void
   onDelete: () => void
 }
 
-export function GoalCard({ goal, today, busy, onSetCompleted, onEdit, onDelete }: Props) {
+export function GoalCard({ goal, today, busy, steps, onSetCompleted, onEdit, onDelete }: Props) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const { title, targetDate, completedAt } = goal
   const day = (date: string) => formatDay(date, 'd MMM yyyy', locale)
+  const done = goal.steps.filter((s) => s.done).length
   const late = !completedAt && targetDate !== null && targetDate < today
 
   return (
@@ -56,6 +61,15 @@ export function GoalCard({ goal, today, busy, onSetCompleted, onEdit, onDelete }
               : t(late ? 'goals.wasDue' : 'goals.due', { date: day(targetDate!) })}
           </p>
         )}
+        {goal.steps.length > 0 && (
+          <AmountBar
+            label={t('goals.steps')}
+            text={t('goals.stepsDone', { done, total: goal.steps.length })}
+            value={done}
+            target={goal.steps.length}
+          />
+        )}
+        <GoalSteps goal={goal} actions={steps} />
         <div className="mt-auto flex items-center justify-between pt-2">
           <Button
             variant="secondary"

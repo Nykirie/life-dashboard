@@ -19,22 +19,20 @@ class ImportIntegrationTest extends ApiTestSupport {
                                {"title":"Know more"}]}""";
 
     @Test
-    void run_addsGoalsAndSections_andASecondRunAddsNothing() throws Exception {
+    void run_addsGoalsAndSectionsAsGoals_andASecondRunAddsNothing() throws Exception {
         Cookie session = newSession();
 
         call(POST, URL, session, DATA).andExpect(status().isOk())
-                .andExpect(jsonPath("$.goals").value(2))
-                .andExpect(jsonPath("$.visionSections").value(2))
+                .andExpect(jsonPath("$.goals").value(4))
                 .andExpect(jsonPath("$.skipped").value(1));
         call(POST, URL, session, DATA)
                 .andExpect(jsonPath("$.goals").value(0))
-                .andExpect(jsonPath("$.visionSections").value(0))
                 .andExpect(jsonPath("$.skipped").value(5));
 
-        call(GET, "/api/v1/goals", session, null).andExpect(jsonPath("$[*].title", contains("Climb", "Picnic")));
-        call(GET, "/api/v1/vision", session, null)
-                .andExpect(jsonPath("$.sections[*].title", contains("Be fit", "Know more")))
-                .andExpect(jsonPath("$.sections[0].items[0].done").value(true));
+        call(GET, "/api/v1/goals", session, null).andExpect(jsonPath("$[*].title", contains("Climb", "Be fit", "Know more", "Picnic")))
+                .andExpect(jsonPath("$[1].steps[0].text").value("Train"))
+                .andExpect(jsonPath("$[1].steps[0].groupTitle").value("Daily"))
+                .andExpect(jsonPath("$[1].steps[0].done").value(true));
     }
 
     @Test

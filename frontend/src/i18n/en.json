@@ -90,11 +90,6 @@
         "notAllowed": "Only JPEG, PNG and WebP images work"
       }
     },
-    "vision": {
-      "order": {
-        "incomplete": "Reload the page and try again"
-      }
-    },
     "import": {
       "notJson": "This is not a JSON file"
     },
@@ -145,7 +140,6 @@
     "logout": "Log out",
     "groups": {
       "lifestyle": "Lifestyle",
-      "fitness": "Fitness",
       "health": "Health",
       "finances": "Finances",
       "learning": "Learning",
@@ -153,7 +147,6 @@
       "review": "Review",
       "settings": "Settings"
     },
-    "vision": "Vision of myself",
     "goals": "Goals",
     "planner": "Weekly planner",
     "habits": "Habit tracker",
@@ -170,11 +163,11 @@
     "challenges": "Challenges",
     "checklists": "Checklists",
     "mood": "Mood and energy",
+    "thoughts": "Positive thoughts",
     "reflections": "Monthly reflection",
     "body": "Body today",
     "review": "Weekly review",
     "visionBoard": "Vision board",
-    "tasks": "Tasks",
     "account": "Account",
     "preferences": "Preferences",
     "categories": "Categories",
@@ -193,16 +186,15 @@
       "evening": "Good evening, {{name}}"
     },
     "dayScore": "Today: {{done}} of {{total}} done",
-    "todayTasks": "Today",
     "noTasks": "Nothing planned yet. What matters most today?",
     "addTask": "Add a task for today…",
     "addTaskButton": "Add task",
     "openWeek": "Open week",
-    "openMonth": "Open month",
-    "habits": "Habits today",
+    "more": "{{count}} more",
+    "moreTasks": "Open week to see more",
     "openHabits": "Open habit tracker",
-    "ownPicture": "Add your own picture",
-    "calendarHint": "A dot under a day means it has tasks. Click a day to see them."
+    "myDay": "My day",
+    "openBoard": "Open vision board"
   },
   "settings": {
     "profile": "Profile",
@@ -215,7 +207,12 @@
     "currency": "Currency",
     "changePassword": "Change password",
     "currentPassword": "Current password",
-    "newPassword": "New password"
+    "newPassword": "New password",
+    "pages": {
+      "title": "What to show",
+      "challengesHint": "Your own challenges: how many days and with what rules. They get a page in the menu and a card on the home screen. Turning it off only hides them.",
+      "boardHint": "Your picture is on top of the home screen and has its own page in the menu."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -278,12 +275,6 @@
     "today": "Today",
     "previous": "Previous period",
     "next": "Next period",
-    "tabs": {
-      "day": "Day",
-      "week": "Week",
-      "month": "Month",
-      "inbox": "Inbox"
-    },
     "filters": {
       "categories": "Categories",
       "status": "Status",
@@ -311,25 +302,10 @@
     "moveToToday": "Move to today",
     "thisWeek": "This week",
     "thisMonth": "This month",
-    "schedule": "Schedule",
-    "empty": {
-      "day": "Nothing planned for this day.",
-      "inbox": "Your inbox is empty. Tasks without a date land here."
-    },
     "markDone": "Mark “{{title}}” as done",
     "drag": "Drag “{{title}}”",
     "addForDay": "Add a task on {{date}}",
-    "addForMonth": "Add a task for this month",
-    "more": "+{{count}} more",
     "minutes": "{{count}} min",
-    "table": {
-      "title": "All tasks this month",
-      "name": "Name",
-      "date": "Date",
-      "type": "Type",
-      "status": "Status",
-      "duration": "Estimated duration"
-    },
     "form": {
       "newTask": "New task",
       "editTask": "Edit task",
@@ -357,6 +333,11 @@
       "empty": "Which one to three things would make this a good week?",
       "add": "Add something that matters this week…",
       "addButton": "Add to the week"
+    },
+    "undated": {
+      "title": "Without a date",
+      "hint": "Drag a task to a day when you know when.",
+      "add": "Add a task without a date"
     }
   },
   "charts": {
@@ -441,8 +422,7 @@
     "forgiven": "One missed day a week is forgiven: the streak of a daily habit goes on. Two in the same week, or two in a row, break it.",
     "week": {
       "title": "This week",
-      "open": "All habits",
-      "done": "{{done}} of {{planned}} checks in the whole week"
+      "done": "{{done}} of {{planned}} checks"
     },
     "daysOf_one": "{{done}} of {{count}} day",
     "daysOf_other": "{{done}} of {{count}} days",
@@ -451,21 +431,26 @@
     "monthlyHint": "The whole month has {{count}} days. The percent grows with every day you check."
   },
   "thoughts": {
-    "title": "Daily thoughts",
     "today": "Positive thought",
     "all": "All thoughts",
     "label": "Thought",
     "placeholder": "Write today's thought…",
     "edit": "Edit thought",
     "search": "Search thoughts",
-    "empty": "No thoughts yet. Write the first one on the home screen.",
     "noResults": "Nothing found.",
     "delete": "Delete the thought of {{date}}",
     "deleteTitle": "Delete thought?",
     "deleteBody": "It will be deleted permanently.",
     "newer": "Newer",
     "older": "Older",
-    "page": "{{page}} of {{pages}}"
+    "page": "{{page}} of {{pages}}",
+    "remember": "A thought to remember",
+    "another": "Another one",
+    "writeToday": "Today's thought",
+    "count_one": "{{count}} thought",
+    "count_other": "{{count}} thoughts",
+    "editOf": "Edit the thought of {{date}}",
+    "empty": "No thoughts yet. Write the first one here or on the home screen."
   },
   "files": {
     "image": "Image",
@@ -490,7 +475,7 @@
     "due": "By {{date}}",
     "wasDue": "Planned for {{date}}",
     "deleteTitle": "Delete goal?",
-    "deleteBody": "“{{title}}” will be deleted permanently.",
+    "deleteBody": "“{{title}}” and its steps will be deleted permanently.",
     "status": {
       "active": "Active",
       "completed": "Completed",
@@ -511,40 +496,36 @@
       "newTag": "Your own tag",
       "addTag": "Add tag",
       "targetDate": "Target date"
+    },
+    "steps": "Steps",
+    "stepsDone": "{{done}} of {{total}} done",
+    "stepsShort": "{{done}} of {{total}}",
+    "next": "Next step",
+    "allStepsDone": "Every step is done.",
+    "noSteps": "No steps yet.",
+    "open": "Open goals",
+    "openForMore": "Open goals to see more",
+    "step": {
+      "add": "Add step",
+      "addTo": "Add step to “{{name}}”",
+      "new": "New step",
+      "edit": "Edit step",
+      "text": "Text",
+      "group": "Group (optional)",
+      "toTask": "Make “{{text}}” a task",
+      "toHabit": "Make “{{text}}” a habit",
+      "deleteTitle": "Delete step?",
+      "deleteBody": "“{{title}}” will be deleted permanently."
     }
   },
   "vision": {
     "board": "Vision board",
     "boardHint": "A picture of the life you are building.",
-    "addBoard": "Add vision board",
-    "addSection": "Add section",
-    "newSection": "New section",
-    "editSection": "Edit section",
-    "sectionTitle": "Title",
-    "empty": "No sections yet. Add who you want to become, one part at a time.",
-    "addItem": "Add item",
-    "addToGroup": "Add item to “{{group}}”",
-    "addToSection": "Add item to “{{name}}”",
-    "editItem": "Edit item",
-    "itemText": "Text",
-    "group": "Group (optional)",
-    "toTask": "Make “{{text}}” a task",
-    "toHabit": "Make “{{text}}” a habit",
-    "editNamed": "Edit “{{name}}”",
-    "deleteNamed": "Delete “{{name}}”",
-    "moveUp": "Move “{{name}}” up",
-    "moveDown": "Move “{{name}}” down",
-    "deleteSectionTitle": "Delete section?",
-    "deleteSectionBody": "“{{name}}” and all its items will be deleted permanently.",
-    "deleteItemTitle": "Delete item?",
-    "deleteItemBody": "“{{name}}” will be deleted permanently.",
-    "progress": "{{done}} of {{total}} things are already part of your life",
-    "intro": "The life you want, part by part.",
-    "itemHint": "Point at a line to make it a task or a habit, change it or delete it."
+    "addBoard": "Add vision board"
   },
   "import": {
     "title": "From a file",
-    "hint": "Load goals, vision, training days, stretches, recipes and food targets from a JSON file. Anything with a name you already have is skipped.",
+    "hint": "Load goals, training days, stretches, recipes and food targets from a JSON file. Anything with a name you already have is skipped.",
     "choose": "Choose file",
     "done": "Added: {{list}}.",
     "nothing": "Nothing new to add.",
@@ -552,8 +533,6 @@
     "counts": {
       "goals_one": "{{count}} goal",
       "goals_other": "{{count}} goals",
-      "visionSections_one": "{{count}} vision section",
-      "visionSections_other": "{{count}} vision sections",
       "workoutPlans_one": "{{count}} training day",
       "workoutPlans_other": "{{count}} training days",
       "stretches_one": "{{count}} stretch",
@@ -568,11 +547,13 @@
     "openYear": "Whole year",
     "howWasIt": "How was the day?",
     "day": "Day",
+    "dayHint": "You can also go back and rate an earlier day.",
     "notRated": "Not rated",
     "average": "Average {{value}} of 5",
     "yearSummary": "{{days}} rated days, average mood {{mood}} and energy {{energy}} of 5",
     "mood": {
       "name": "Mood",
+      "hint": "How did you feel most of the day?",
       "1": "Very bad",
       "2": "Bad",
       "3": "Okay",
@@ -581,6 +562,7 @@
     },
     "energy": {
       "name": "Energy",
+      "hint": "How much strength did you have?",
       "1": "Exhausted",
       "2": "Tired",
       "3": "Normal",
@@ -659,7 +641,8 @@
     "lessBottle": "Remove 1 bottle of water",
     "bottleSize": "Bottle size",
     "bottleLiters": "{{liters}} l",
-    "hoursOf": "{{done}} of {{goal}} h"
+    "hoursOf": "{{done}} of {{goal}} h",
+    "otherAmount": "Other amount"
   },
   "fitness": {
     "next": "Next in your program",
@@ -701,7 +684,8 @@
     "volumeHint": "Volume is sets × reps × weight.",
     "deleteTitle": "Delete it?",
     "deletePlanBody": "“{{name}}” will be deleted from your program. Workouts you have already logged stay.",
-    "deleteWorkoutBody": "The workout “{{name}}” will be deleted permanently."
+    "deleteWorkoutBody": "The workout “{{name}}” will be deleted permanently.",
+    "nextNamed": "Next: {{name}}"
   },
   "stretching": {
     "today": "Stretching today:",
@@ -805,19 +789,17 @@
     "deleteRecipeTitle": "Delete the recipe?",
     "deleteRecipeBody": "“{{name}}” will be deleted. Meals planned with it keep its name and calories.",
     "shopping": "Shopping list",
-    "shoppingEmpty": "Plan meals with recipes that have ingredients, and they will appear here."
+    "shoppingEmpty": "Plan meals with recipes that have ingredients, and they will appear here.",
+    "today": "Food today",
+    "nothing": "{{name}}: nothing planned"
   },
   "challenges": {
-    "startTemplate": "Start the 75 days",
-    "own": "Your own challenge",
-    "empty": "No challenges yet. Pick one and start today.",
-    "new": "New challenge",
+    "empty": "No challenge yet. Choose the days and your own rules.",
     "status": {
       "UPCOMING": "Upcoming",
       "ACTIVE": "Running",
       "COMPLETED": "Completed",
-      "FAILED": "Interrupted",
-      "ABANDONED": "Stopped"
+      "FAILED": "Interrupted"
     },
     "day": "Day {{day}} of {{total}}",
     "completed": "{{done}} of {{total}} full days",
@@ -825,9 +807,8 @@
     "habit": "habit",
     "saveYesterday": "Yesterday is not finished. You can still tick it today.",
     "restart": "Start again from today",
-    "abandon": "Stop",
-    "abandonTitle": "Stop the challenge?",
-    "abandonBody": "“{{name}}” will stop. Your days stay in the history.",
+    "restartTitle": "Start again?",
+    "restartBody": "“{{name}}” starts from day 1 today. The days so far are deleted permanently.",
     "deleteTitle": "Delete the challenge?",
     "deleteBody": "“{{name}}” and all its days will be deleted permanently.",
     "name": "Name",
@@ -842,14 +823,15 @@
     "noHabit": "Tick it here",
     "withHabit": "Together with the habit “{{habit}}”",
     "strict": "Strict: one missed day ends the challenge. A day can still be ticked on the next day.",
-    "template": {
-      "name": "75 days challenge",
-      "workout": "Workout",
-      "read": "Read",
-      "water": "Drink 2 l of water",
-      "food": "Eat well",
-      "positive": "No negativity"
-    }
+    "countedAbove": "The other rules are ticked in My day.",
+    "new": "New challenge",
+    "edit": "Edit challenge",
+    "change": "Edit",
+    "editHint": "A new rule counts from today. A removed one is deleted with its days.",
+    "open": "Open challenges",
+    "noneRunning": "No challenge is running now.",
+    "running_one": "{{count}} running",
+    "running_other": "{{count}} running"
   },
   "review": {
     "prompt": "The week is ending. Take ten minutes to look back and plan the next one.",

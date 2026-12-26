@@ -14,7 +14,7 @@ function RuleCheck({ id, rule, date }: { id: string; rule: ChallengeRule; date: 
       <label className="flex cursor-pointer items-center gap-3 rounded-lg py-1">
         <input
           type="checkbox"
-          className="size-5 shrink-0"
+          className="size-4.5 shrink-0"
           checked={kept}
           disabled={set.isPending}
           onChange={() => set.mutate({ id, ruleId: rule.id, date, kept: !kept })}
@@ -29,11 +29,20 @@ function RuleCheck({ id, rule, date }: { id: string; rule: ChallengeRule; date: 
   )
 }
 
+interface Props {
+  challenge: Challenge
+  date: string
+  /** Only some of the rules. */
+  rules?: ChallengeRule[]
+  /** The rules stand side by side. */
+  wide?: boolean
+}
+
 /** The rules of a challenge for one day. */
-export function RuleChecklist({ challenge, date }: { challenge: Challenge; date: string }) {
+export function RuleChecklist({ challenge, date, rules = challenge.rules, wide }: Props) {
   return (
-    <ul className="space-y-1 text-sm">
-      {challenge.rules.map((rule) => (
+    <ul className={`grid gap-x-10 gap-y-1 text-sm ${wide ? 'md:grid-cols-2 xl:grid-cols-3' : ''}`}>
+      {rules.map((rule) => (
         <RuleCheck key={`${rule.id}-${date}`} id={challenge.id} rule={rule} date={date} />
       ))}
     </ul>

@@ -1,4 +1,4 @@
-import { CheckCheck, Moon, Smile, Sun } from 'lucide-react'
+import { Moon, Smile, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ProgressRing } from '@/components/charts/ProgressRing'
@@ -6,26 +6,23 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
-import { BodyCard } from '@/features/body/BodyCard'
-import { ChallengeToday } from '@/features/challenges/ChallengeToday'
+import { ChallengesCard } from '@/features/challenges/ChallengesCard'
 import { MoneyCard } from '@/features/finance/MoneyCard'
-import { HabitChecklist } from '@/features/habits/HabitChecklist'
-import { WeekCard } from '@/features/habits/WeekCard'
+import { GoalsCard } from '@/features/goals/GoalsCard'
+import { WeekStrip } from '@/features/habits/WeekStrip'
+import { MealsToday } from '@/features/meals/MealsToday'
 import { MoodPicker } from '@/features/mood/MoodPicker'
 import { ReflectionPrompt } from '@/features/reflections/ReflectionPrompt'
 import { ReviewPrompt } from '@/features/review/ReviewPrompt'
-import { ThoughtCard } from '@/features/thoughts/ThoughtCard'
+import { ThoughtToday } from '@/features/thoughts/ThoughtToday'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useHour, useToday } from '@/lib/useToday'
 import { HomeBanner } from './HomeBanner'
-import { MiniCalendar } from './MiniCalendar'
+import { MyDay } from './MyDay'
 import { TodayTasks } from './TodayTasks'
 import { useDashboard } from './hooks'
 import type { Dashboard } from './types'
-
-/** One column from 1024px; below that its cards join the single list and `order-*` sorts them. */
-const COLUMN = 'contents lg:block lg:min-w-0 lg:space-y-5'
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'dashboard.greeting.morning'
@@ -49,34 +46,30 @@ function DashboardContent({ me }: { me: Me }) {
   const { data, isPending, error } = useDashboard(today)
   const has = (module: string) => me.enabledModules.includes(module)
   const score = data ? dayScore(data) : null
-  // In the shortest column: the first one, unless challenges fill it.
-  const thought = data && has('thoughts') && (
-    <div className="order-3">
-      <ThoughtCard date={today} thought={data.thought} />
-    </div>
-  )
   const TimeOfDay = hour >= 6 && hour < 18 ? Sun : Moon
 
   return (
     <div className="space-y-5">
-      <HomeBanner />
-      <header className="flex items-center gap-4">
+      <HomeBanner board={has('vision')} />
+      <header className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <span className="hidden size-14 shrink-0 items-center justify-center rounded-full border border-line bg-white text-amber-600 shadow-xs sm:flex">
           <TimeOfDay size={26} strokeWidth={1.5} aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-60 flex-1">
           <p className="text-xl font-medium md:text-2xl">
             {t(greetingKey(hour), { name: me.displayName })}
           </p>
           <p className="mt-0.5 text-muted">{formatDay(today, 'EEEE, d MMMM yyyy', locale)}</p>
         </div>
+        {data && has('habits') && data.habits.length > 0 && (
+          <WeekStrip
+            today={today}
+            weekStart={me.weekStart}
+            dailyHabits={data.habitProgress.total}
+          />
+        )}
         {score && score.total > 0 && (
-          <div className="flex items-center gap-3">
-            <p className="hidden text-sm text-muted sm:block" aria-hidden>
-              {t('dashboard.dayScore', { ...score })}
-            </p>
-            <ProgressRing {...score} label={t('dashboard.dayScore', { ...score })} />
-          </div>
+          <ProgressRing {...score} label={t('dashboard.dayScore', { ...score })} />
         )}
       </header>
 
@@ -90,77 +83,53 @@ function DashboardContent({ me }: { me: Me }) {
         </div>
       )}
       {data && (
-        <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
-          <div className={COLUMN}>
-            {has('tasks') && <TodayTasks data={data} />}
-            {has('challenges') &&
-              data.challenges.map((challenge) => (
-                <div key={challenge.id} className="order-3">
-                  <ChallengeToday challenge={challenge} today={today} />
-                </div>
-              ))}
-            {has('tasks') && (
-              <div className="order-4">
-                <MiniCalendar today={today} weekStart={me.weekStart} dots={data.monthDots} />
+        <>
+          <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
+            {(has('tasks') || has('mood') || has('thoughts')) && (
+              <div className="flex min-w-0 flex-col gap-5">
+                {has('tasks') && <TodayTasks data={data} />}
+                {(has('mood') || has('thoughts')) && (
+                  <Card
+                    title={t('mood.howWasIt')}
+                    icon={Smile}
+                    className="flex flex-1 flex-col"
+                    action={
+                      has('mood') && (
+                        <Link to="/mood" className="shrink-0 text-sm text-muted hover:underline">
+                          {t('mood.openYear')}
+                        </Link>
+                      )
+                    }
+                  >
+                    <div className="flex flex-1 flex-col gap-3">
+                      {has('mood') && <MoodPicker short date={today} value={data.mood} />}
+                      {has('thoughts') && <ThoughtToday date={today} thought={data.thought} />}
+                    </div>
+                  </Card>
+                )}
               </div>
             )}
-            {data.challenges.length === 0 && thought}
-          </div>
-          <div className={COLUMN}>
-            {has('habits') && (
-              <Card
-                title={t('dashboard.habits')}
-                icon={CheckCheck}
-                className="order-1"
-                action={
-                  <Link to="/habits" className="text-sm text-muted hover:underline">
-                    {t('dashboard.openHabits')}
-                  </Link>
-                }
-              >
-                <HabitChecklist habits={data.habits} date={today} />
-              </Card>
-            )}
-            {has('finance') && (
-              <div className="order-3">
-                <MoneyCard today={today} value={data.money} />
+            {(has('habits') || has('fitness') || has('finance')) && (
+              <div className="flex min-w-0 flex-col gap-5">
+                {(has('habits') || has('fitness')) && <MyDay data={data} has={has} />}
+                {has('finance') && <MoneyCard today={today} value={data.money} />}
               </div>
             )}
-            {has('mood') && (
-              <Card
-                title={t('mood.today')}
-                icon={Smile}
-                className="order-3"
-                action={
-                  <Link to="/mood" className="text-sm text-muted hover:underline">
-                    {t('mood.openYear')}
-                  </Link>
-                }
-              >
-                <MoodPicker date={today} value={data.mood} />
-              </Card>
+            {(has('meals') || has('goals')) && (
+              <div className="flex min-w-0 flex-col gap-5 lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-2">
+                {has('meals') && <MealsToday date={today} />}
+                {has('goals') && <GoalsCard />}
+              </div>
             )}
           </div>
-          <div
-            className={`${COLUMN} lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-2 lg:max-xl:items-start lg:max-xl:gap-5 lg:max-xl:space-y-0`}
-          >
-            {has('habits') && data.habits.length > 0 && (
-              <div className="order-2">
-                <WeekCard
-                  today={today}
-                  weekStart={me.weekStart}
-                  dailyHabits={data.habitProgress.total}
-                />
-              </div>
-            )}
-            {has('fitness') && (
-              <div className="order-3">
-                <BodyCard date={today} day={data.body} workedOut={data.workedOut} />
-              </div>
-            )}
-            {data.challenges.length > 0 && thought}
-          </div>
-        </div>
+          {has('challenges') && (
+            <ChallengesCard
+              challenges={data.challenges}
+              today={today}
+              listedKeys={has('habits') ? data.habits.flatMap((h) => h.habit.systemKey ?? []) : []}
+            />
+          )}
+        </>
       )}
     </div>
   )

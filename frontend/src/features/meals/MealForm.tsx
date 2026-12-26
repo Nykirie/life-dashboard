@@ -14,16 +14,24 @@ import { useMealMutations } from './hooks'
 interface Props {
   /** The meal being edited; absent when adding one. */
   meal?: Meal
+  /** Chosen at first for a new meal. */
+  mealType?: MealType
   date: string
   recipes: Recipe[]
   onClose: () => void
 }
 
-export function MealForm({ meal, date: initialDate, recipes, onClose }: Props) {
+export function MealForm({
+  meal,
+  mealType: initialType,
+  date: initialDate,
+  recipes,
+  onClose,
+}: Props) {
   const { t } = useTranslation()
   const { saveMeal, removeMeal } = useMealMutations()
   const [date, setDate] = useState(initialDate)
-  const [mealType, setMealType] = useState<MealType>(meal?.mealType ?? 'BREAKFAST')
+  const [mealType, setMealType] = useState<MealType>(meal?.mealType ?? initialType ?? 'BREAKFAST')
   const [recipeId, setRecipeId] = useState(meal?.recipeId ?? '')
   const [text, setText] = useState(meal && !meal.recipeId ? meal.name : '')
   const [macros, setMacros] = useState(() => toMacroDraft(meal?.recipeId ? null : meal?.macros))

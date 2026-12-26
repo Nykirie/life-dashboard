@@ -1,14 +1,20 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useSearchParams } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import AppLayout from './AppLayout'
 import ModuleRoute from './ModuleRoute'
+import MovedPage from './MovedPage'
 import RequireAuth from './RequireAuth'
 
 afterEach(() => vi.restoreAllMocks())
+
+/** Two pages in Lifestyle, so there is a menu at the side. */
+const withGoals = { ...sampleMe, enabledModules: [...sampleMe.enabledModules, 'goals'] }
+
+const ShownWeek = () => <p>week content {useSearchParams()[0].get('date')}</p>
 
 function setup(route: string) {
   return renderWithProviders(
@@ -18,14 +24,15 @@ function setup(route: string) {
         <Route element={<AppLayout />}>
           <Route index element={<p>dashboard content</p>} />
           <Route
-            path="/tasks"
+            path="/planner"
             element={
               <ModuleRoute module="tasks">
                 <p>tasks content</p>
               </ModuleRoute>
             }
           />
-          <Route path="/week" element={<p>week content</p>} />
+          <Route path="/week" element={<ShownWeek />} />
+          <Route path="/tasks" element={<MovedPage to="/week" keeps="date" />} />
           <Route
             path="/books"
             element={
@@ -44,23 +51,30 @@ function setup(route: string) {
 describe('route protection', () => {
   it('redirects to /login when there is no session', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(null)
-    setup('/tasks')
+    setup('/planner')
 
     expect(await screen.findByText('login page')).toBeInTheDocument()
   })
 
   it('renders the layout with navigation for enabled modules only', async () => {
-    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
-    setup('/tasks')
+    vi.spyOn(meApi, 'get').mockResolvedValue(withGoals)
+    setup('/week')
 
     const areas = await screen.findByRole('navigation', { name: 'Main navigation' })
     expect(areas).toHaveTextContent('Lifestyle')
     expect(areas).not.toHaveTextContent('Health')
     const pages = screen.getByRole('navigation', { name: 'Lifestyle' })
     expect(pages).toHaveTextContent('Weekly planner')
-    expect(pages).toHaveTextContent('Habit tracker')
     expect(pages).not.toHaveTextContent('Vision')
+    expect(pages).not.toHaveTextContent('Challenges')
     expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('leads an old address to the page that took its place', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    setup('/tasks?view=day&date=2026-12-09')
+
+    expect(await screen.findByText('week content 2026-12-09')).toBeInTheDocument()
   })
 
   it('starts a chosen page from its top', async () => {
@@ -85,7 +99,7 @@ describe('route protection', () => {
 
   it('shows module content when the module is enabled', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
-    setup('/tasks')
+    setup('/planner')
 
     expect(await screen.findByText('tasks content')).toBeInTheDocument()
   })
@@ -99,9 +113,9 @@ describe('route protection', () => {
   })
 
   it('switching language saves the locale and translates the interface', async () => {
-    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
-    const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, locale: 'bg' })
-    setup('/tasks')
+    vi.spyOn(meApi, 'get').mockResolvedValue(withGoals)
+    const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...withGoals, locale: 'bg' })
+    setup('/week')
     await screen.findByRole('navigation', { name: 'Main navigation' })
 
     await userEvent.click(screen.getByRole('button', { name: 'bg' }))

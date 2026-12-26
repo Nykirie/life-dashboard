@@ -1,4 +1,7 @@
-import type { ExerciseProgress, Plan, Workout, WorkoutExercise } from './api'
+import type { ExerciseProgress, Plan, Workout, WorkoutExercise, WorkoutInput } from './api'
+
+/** How far back the workouts are loaded. */
+export const HISTORY_DAYS = 90
 
 /** The training day after the last one done, starting over after the last day of the program. */
 export function nextPlan(plans: Plan[], latestFirst: Workout[]): Plan | undefined {
@@ -17,3 +20,26 @@ export function withLastWeights(plan: Plan, progress: ExerciseProgress[]): Worko
   )
   return plan.exercises.map((e) => ({ ...e, weightKg: weights.get(e.name.toLowerCase()) ?? null }))
 }
+
+/** A workout to fill in, from a training day of the program or empty. */
+export const newWorkout = (
+  date: string,
+  plan: Plan | undefined,
+  progress: ExerciseProgress[],
+): WorkoutInput => ({
+  date,
+  title: plan?.name ?? '',
+  planId: plan?.id ?? null,
+  durationMinutes: null,
+  notes: null,
+  exercises: plan ? withLastWeights(plan, progress) : [],
+})
+
+/** Names of exercises to choose from while typing. */
+export const knownExercises = (plans: Plan[], progress: ExerciseProgress[]): string[] =>
+  [
+    ...new Set([
+      ...plans.flatMap((p) => p.exercises.map((e) => e.name)),
+      ...progress.map((p) => p.name),
+    ]),
+  ].toSorted()
