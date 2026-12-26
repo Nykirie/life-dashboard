@@ -2,7 +2,7 @@ import { StretchHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AmountBar } from '@/components/charts/AmountBar'
+import { AmountBar, Bar } from '@/components/charts/AmountBar'
 import { FillIcon } from '@/components/charts/FillIcon'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Select } from '@/components/ui/Field'
@@ -10,7 +10,7 @@ import { Pill } from '@/components/ui/Pill'
 import { formatNumber } from '@/lib/numbers'
 import { SLEEP_GOAL_HOURS, WATER_GOAL_ML } from './api'
 import type { BodyDay } from './api'
-import { BodyRow } from './BodyRow'
+import { BodyLine, BodyRow } from './BodyRow'
 import { BOTTLE_SIZES_ML, useBottle } from './bottle'
 import { useSaveBody } from './hooks'
 
@@ -23,10 +23,12 @@ interface RowProps {
   day: BodyDay
   /** The check of the habit that belongs to the row. */
   end?: ReactNode
+  /** For the home screen: as low as possible. */
+  short?: boolean
 }
 
 /** `short` keeps only the bottle in front; the other amounts open with a tap. */
-export function WaterRow({ day, end, short }: RowProps & { short?: boolean }) {
+export function WaterRow({ day, end, short }: RowProps) {
   const { t, i18n } = useTranslation()
   const save = useSaveBody()
   const [bottle, chooseBottle] = useBottle()
@@ -81,7 +83,11 @@ export function WaterRow({ day, end, short }: RowProps & { short?: boolean }) {
   )
 
   return (
-    <BodyRow icon={<FillIcon shape="drop" value={day.waterMl} target={WATER_GOAL_ML} />} end={end}>
+    <BodyRow
+      center={short}
+      icon={<FillIcon shape="drop" value={day.waterMl} target={WATER_GOAL_ML} />}
+      end={end}
+    >
       <AmountBar
         label={t('body.water')}
         text={t('body.liters', { done: liters(day.waterMl), goal: liters(WATER_GOAL_ML) })}
@@ -117,52 +123,65 @@ export function WaterRow({ day, end, short }: RowProps & { short?: boolean }) {
   )
 }
 
-export function SleepRow({ day, end }: RowProps) {
+export function SleepRow({ day, end, short }: RowProps) {
   const { t, i18n } = useTranslation()
   const save = useSaveBody()
   const choices =
     day.sleepHours === null || SLEEP_CHOICES.includes(day.sleepHours)
       ? SLEEP_CHOICES
       : [...SLEEP_CHOICES, day.sleepHours].toSorted((a, b) => a - b)
+  const text =
+    day.sleepHours === null
+      ? t('body.notEntered')
+      : t('body.hoursOf', {
+          done: formatNumber(day.sleepHours, i18n.language),
+          goal: SLEEP_GOAL_HOURS,
+        })
+  const select = (
+    <Select
+      aria-label={t('body.chooseSleep')}
+      className={short ? '!w-24 !py-1' : '!w-auto !py-1.5'}
+      value={day.sleepHours ?? ''}
+      onChange={(e) =>
+        save.mutate({ ...day, sleepHours: e.target.value ? Number(e.target.value) : null })
+      }
+    >
+      <option value="">{t('body.chooseSleep')}</option>
+      {choices.map((hours) => (
+        <option key={hours} value={hours}>
+          {t('body.hours', { hours: formatNumber(hours, i18n.language) })}
+        </option>
+      ))}
+    </Select>
+  )
   return (
     <BodyRow
+      center={short}
       icon={<FillIcon shape="moon" value={day.sleepHours ?? 0} target={SLEEP_GOAL_HOURS} />}
       end={end}
     >
-      <AmountBar
-        label={t('body.sleep')}
-        text={
-          day.sleepHours === null
-            ? t('body.notEntered')
-            : t('body.hoursOf', {
-                done: formatNumber(day.sleepHours, i18n.language),
-                goal: SLEEP_GOAL_HOURS,
-              })
-        }
-        value={day.sleepHours ?? 0}
-        target={SLEEP_GOAL_HOURS}
-      />
-      <Select
-        aria-label={t('body.chooseSleep')}
-        className="!w-auto !py-1.5"
-        value={day.sleepHours ?? ''}
-        onChange={(e) =>
-          save.mutate({ ...day, sleepHours: e.target.value ? Number(e.target.value) : null })
-        }
-      >
-        <option value="">{t('body.chooseSleep')}</option>
-        {choices.map((hours) => (
-          <option key={hours} value={hours}>
-            {t('body.hours', { hours: formatNumber(hours, i18n.language) })}
-          </option>
-        ))}
-      </Select>
+      {short ? (
+        <>
+          <BodyLine label={t('body.sleep')} text={text}>
+            {select}
+          </BodyLine>
+          <Bar value={day.sleepHours ?? 0} target={SLEEP_GOAL_HOURS} />
+        </>
+      ) : (
+        <AmountBar
+          label={t('body.sleep')}
+          text={text}
+          value={day.sleepHours ?? 0}
+          target={SLEEP_GOAL_HOURS}
+        />
+      )}
+      {!short && select}
       <ErrorNote error={save.error} />
     </BodyRow>
   )
 }
 
-export function StretchRow({ day, end }: RowProps) {
+export function StretchRow({ day, end, short }: RowProps) {
   const { t } = useTranslation()
   const save = useSaveBody()
   const add = (by: number) =>
@@ -170,32 +189,43 @@ export function StretchRow({ day, end }: RowProps) {
       ...day,
       stretchMinutes: Math.min(MAX_STRETCH_MINUTES, Math.max(0, day.stretchMinutes + by)),
     })
-  return (
-    <BodyRow icon={<StretchHorizontal size={22} className="text-accent" aria-hidden />} end={end}>
-      <AmountBar
-        label={t('body.stretch')}
-        text={t('body.minutes', { count: day.stretchMinutes })}
-        value={0}
-        target={null}
-      />
-      <div className="flex flex-wrap gap-2">
+  const text = t('body.minutes', { count: day.stretchMinutes })
+  const pills = (
+    <>
+      <Pill
+        aria-label={t('body.lessStretch', { minutes: 5 })}
+        disabled={day.stretchMinutes === 0}
+        onClick={() => add(-5)}
+      >
+        −5 {t('body.min')}
+      </Pill>
+      {[5, 10].map((minutes) => (
         <Pill
-          aria-label={t('body.lessStretch', { minutes: 5 })}
-          disabled={day.stretchMinutes === 0}
-          onClick={() => add(-5)}
+          key={minutes}
+          aria-label={t('body.moreStretch', { minutes })}
+          onClick={() => add(minutes)}
         >
-          −5 {t('body.min')}
+          +{minutes} {t('body.min')}
         </Pill>
-        {[5, 10].map((minutes) => (
-          <Pill
-            key={minutes}
-            aria-label={t('body.moreStretch', { minutes })}
-            onClick={() => add(minutes)}
-          >
-            +{minutes} {t('body.min')}
-          </Pill>
-        ))}
-      </div>
+      ))}
+    </>
+  )
+  return (
+    <BodyRow
+      center={short}
+      icon={<StretchHorizontal size={22} className="text-accent" aria-hidden />}
+      end={end}
+    >
+      {short ? (
+        <BodyLine label={t('body.stretch')} text={text}>
+          {pills}
+        </BodyLine>
+      ) : (
+        <>
+          <AmountBar label={t('body.stretch')} text={text} value={0} target={null} />
+          <div className="flex flex-wrap gap-2">{pills}</div>
+        </>
+      )}
       <ErrorNote error={save.error} />
     </BodyRow>
   )

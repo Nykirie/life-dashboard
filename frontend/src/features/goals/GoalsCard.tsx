@@ -50,7 +50,7 @@ function NextStep({ goal }: { goal: Goal }) {
 }
 
 /** The nearest active goals on the home screen. */
-export function GoalsCard({ className }: { className?: string }) {
+export function GoalsCard() {
   const { t } = useTranslation()
   const { data, error } = useGoals()
   const active = data?.filter((g) => g.completedAt === null).slice(0, SHOWN)
@@ -58,7 +58,6 @@ export function GoalsCard({ className }: { className?: string }) {
     <Card
       title={t('nav.goals')}
       icon={Target}
-      className={className}
       action={
         <Link to="/goals" className="shrink-0 text-sm text-muted hover:underline">
           {t('goals.open')}
@@ -67,7 +66,7 @@ export function GoalsCard({ className }: { className?: string }) {
     >
       <ErrorNote error={error} />
       {active?.length === 0 && <p className="text-sm text-muted">{t('goals.empty')}</p>}
-      <ul className="grid gap-x-8 gap-y-5 md:grid-cols-3 lg:max-xl:grid-cols-1">
+      <ul className="grid gap-x-8 gap-y-5 md:grid-cols-3">
         {active?.map((goal) => (
           <NextStep key={goal.id} goal={goal} />
         ))}

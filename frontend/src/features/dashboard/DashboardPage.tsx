@@ -85,7 +85,12 @@ function DashboardContent({ me }: { me: Me }) {
         <>
           <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
             {has('tasks') && <TodayTasks data={data} weekStart={me.weekStart} />}
-            {(has('habits') || has('fitness')) && <MyDay data={data} has={has} />}
+            {(has('habits') || has('fitness') || has('finance')) && (
+              <div className="flex min-w-0 flex-col gap-5">
+                {(has('habits') || has('fitness')) && <MyDay data={data} has={has} />}
+                {has('finance') && <MoneyCard today={today} value={data.money} />}
+              </div>
+            )}
             {(has('meals') || has('mood') || has('thoughts')) && (
               <div className="flex min-w-0 flex-col gap-5 lg:max-xl:col-span-2 lg:max-xl:grid lg:max-xl:grid-cols-2">
                 {has('meals') && <MealsToday date={today} />}
@@ -111,12 +116,7 @@ function DashboardContent({ me }: { me: Me }) {
               </div>
             )}
           </div>
-          <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-            {has('finance') && <MoneyCard today={today} value={data.money} />}
-            {has('goals') && (
-              <GoalsCard className={has('finance') ? 'xl:col-span-2' : 'lg:col-span-full'} />
-            )}
-          </div>
+          {has('goals') && <GoalsCard />}
         </>
       )}
     </div>

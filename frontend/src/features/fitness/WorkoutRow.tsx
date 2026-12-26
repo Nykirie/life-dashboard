@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Pill } from '@/components/ui/Pill'
-import { BodyRow } from '@/features/body/BodyRow'
+import { BodyLine, BodyRow } from '@/features/body/BodyRow'
 import { shiftDate } from '@/features/tasks/dates'
 import { WorkoutForm } from './WorkoutForm'
 import { usePlans, useProgress, useWorkouts } from './hooks'
@@ -21,18 +21,19 @@ export function WorkoutRow({ today, end }: { today: string; end?: ReactNode }) {
   const next = plans.data && workouts.data && nextPlan(plans.data, workouts.data)
 
   return (
-    <BodyRow icon={<Dumbbell size={22} className="text-accent" aria-hidden />} end={end}>
-      <div className="flex justify-between gap-3 text-sm">
-        <span>{t('body.workout')}</span>
-        <span className="min-w-0 break-words text-right text-muted">
-          {done.length > 0
+    <BodyRow center icon={<Dumbbell size={22} className="text-accent" aria-hidden />} end={end}>
+      <BodyLine
+        label={t('body.workout')}
+        text={
+          done.length > 0
             ? done.map((w) => w.title).join(', ')
-            : next && t('fitness.nextNamed', { name: next.name })}
-        </span>
-      </div>
-      <Pill disabled={!progress.data || !plans.data} onClick={() => setLogging(true)}>
-        {t(done.length > 0 ? 'fitness.other' : 'fitness.log')}
-      </Pill>
+            : next && t('fitness.nextNamed', { name: next.name })
+        }
+      >
+        <Pill disabled={!progress.data || !plans.data} onClick={() => setLogging(true)}>
+          {t(done.length > 0 ? 'fitness.other' : 'fitness.log')}
+        </Pill>
+      </BodyLine>
       <ErrorNote error={plans.error ?? workouts.error ?? progress.error} />
       {logging && (
         <WorkoutForm
