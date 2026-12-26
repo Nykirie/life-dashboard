@@ -28,8 +28,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**",
                                 "/swagger-ui.html", "/swagger-ui/**").permitAll()
-                        .requestMatchers("/api/v1/auth/config", "/api/v1/auth/login",
-                                "/api/v1/auth/register").permitAll()
+                        .requestMatchers("/api/v1/auth/login").permitAll()
                         .requestMatchers("/api/**", "/actuator/**").authenticated()
                         // The built frontend: public files and page addresses that hold no data.
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()

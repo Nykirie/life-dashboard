@@ -16,13 +16,10 @@
     "email": "Имейл",
     "password": "Парола",
     "confirmPassword": "Повтори паролата",
-    "displayName": "Име",
-    "createAccount": "Създай акаунт",
-    "backToLogin": "Към входа"
+    "displayName": "Име"
   },
   "validation": {
     "required": "Полето е задължително",
-    "email": "Въведи валиден имейл",
     "passwordMin": "Паролата трябва да е поне 10 символа",
     "passwordMax": "Паролата трябва да е най-много 72 символа",
     "passwordMismatch": "Паролите не съвпадат",
@@ -32,7 +29,6 @@
     "unexpected": "Нещо се обърка. Опитай пак.",
     "INVALID_CREDENTIALS": "Невалиден имейл или парола",
     "TOO_MANY_ATTEMPTS": "Твърде много неуспешни опити. Опитай след 15 минути.",
-    "EMAIL_TAKEN": "Този имейл вече е регистриран",
     "CURRENT_PASSWORD_INVALID": "Текущата парола е грешна",
     "TIME_ZONE_INVALID": "Непозната часова зона",
     "VALIDATION_FAILED": "Провери маркираните полета",

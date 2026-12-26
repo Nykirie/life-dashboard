@@ -6,14 +6,12 @@ import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Registration registration, String storagePath, List<String> modulesEnabled,
+public record AppProperties(String storagePath, List<String> modulesEnabled,
         InitialUser initialUser) {
 
     public AppProperties {
         modulesEnabled = modulesEnabled == null ? List.of() : List.copyOf(modulesEnabled);
     }
-
-    public record Registration(boolean enabled) {}
 
     public record InitialUser(String email, String password) {
 

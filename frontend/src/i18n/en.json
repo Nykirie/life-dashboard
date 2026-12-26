@@ -16,13 +16,10 @@
     "email": "Email",
     "password": "Password",
     "confirmPassword": "Repeat password",
-    "displayName": "Display name",
-    "createAccount": "Create account",
-    "backToLogin": "Back to log in"
+    "displayName": "Display name"
   },
   "validation": {
     "required": "This field is required",
-    "email": "Enter a valid email address",
     "passwordMin": "Password must be at least 10 characters",
     "passwordMax": "Password must be at most 72 characters",
     "passwordMismatch": "Passwords do not match",
@@ -32,7 +29,6 @@
     "unexpected": "Something went wrong. Please try again.",
     "INVALID_CREDENTIALS": "Invalid email or password",
     "TOO_MANY_ATTEMPTS": "Too many failed attempts. Try again in 15 minutes.",
-    "EMAIL_TAKEN": "This email is already registered",
     "CURRENT_PASSWORD_INVALID": "Current password is wrong",
     "TIME_ZONE_INVALID": "Unknown time zone",
     "VALIDATION_FAILED": "Please check the highlighted fields",

@@ -42,10 +42,6 @@ class AuthService {
         return authenticated(userId);
     }
 
-    Authentication register(String email, String displayName, String password) {
-        return authenticated(userService.create(email, displayName, password));
-    }
-
     private static Authentication authenticated(UUID userId) {
         var principal = new User(userId.toString(), "", List.of(new SimpleGrantedAuthority(ROLE_USER)));
         return UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());

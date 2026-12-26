@@ -3,7 +3,6 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import LoginPage from '@/features/auth/LoginPage'
-import RegisterPage from '@/features/auth/RegisterPage'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import HabitDetailPage from '@/features/habits/HabitDetailPage'
@@ -49,7 +48,6 @@ export default function App() {
         <LocaleSync />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />

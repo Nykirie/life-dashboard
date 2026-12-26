@@ -18,14 +18,8 @@ export type UpdateMe = Partial<
 >
 
 export const authApi = {
-  config: () => apiRequest<{ registrationEnabled: boolean }>('/auth/config'),
   login: (email: string, password: string) =>
     apiRequest<void>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
-  register: (email: string, displayName: string, password: string) =>
-    apiRequest<void>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ email, displayName, password }),
-    }),
   logout: () => apiRequest<void>('/auth/logout', { method: 'POST' }),
 }
 

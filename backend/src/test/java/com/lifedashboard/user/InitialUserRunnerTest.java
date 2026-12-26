@@ -15,7 +15,7 @@ class InitialUserRunnerTest {
     private final UserService userService = mock(UserService.class);
 
     private InitialUserRunner runnerWith(String email, String password) {
-        var props = new AppProperties(new AppProperties.Registration(false), "./storage", List.of(),
+        var props = new AppProperties("./storage", List.of(),
                 new AppProperties.InitialUser(email, password));
         return new InitialUserRunner(userService, props);
     }

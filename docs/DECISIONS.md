@@ -32,3 +32,4 @@
 | 2026-12-26 | Only `/api/**` and `/actuator/**` need a login; the page files are public | The login page is part of the same single-page app; it holds no personal data |
 | 2026-12-26 | The daily app uses port 8090 and only listens on this computer | 8080 is used for development |
 | 2026-12-26 | Habits are reordered with arrow buttons, and percent by month is a bar chart | Arrows also work with a keyboard; bars match the other percentages |
+| 2026-12-26 | Registration is removed completely, not only switched off | Owner decision: the app has exactly one user; the account comes from `APP_INITIAL_USER_*` on the first start |
