@@ -117,7 +117,10 @@ export function TasksContent({ me, week = false }: { me: Me; week?: boolean }) {
   const loading = source.isPending || categoriesQuery.isPending
 
   return (
-    <div className="space-y-4">
+    <div
+      data-fill={week || undefined}
+      className={`space-y-4 ${week ? 'flex flex-1 flex-col' : ''}`}
+    >
       {!week && (
         <div
           role="tablist"

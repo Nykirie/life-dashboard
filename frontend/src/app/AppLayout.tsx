@@ -120,7 +120,8 @@ export default function AppLayout() {
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10">
         {menu && menu.items.length > 1 && <AreaMenu group={menu} />}
-        <main className="w-full min-w-0 flex-1">
+        {/* A page marked with data-fill takes the height that is left on the screen. */}
+        <main className="w-full min-w-0 flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
           <h1
             className={
               location.pathname === '/'

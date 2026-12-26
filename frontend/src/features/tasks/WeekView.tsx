@@ -144,12 +144,12 @@ export function WeekView({
         </WeekGoals>
       </DropZone>
 
-      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line xl:grid-cols-7">
+      <div className="grid flex-1 grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line xl:grid-cols-7">
         {days.map((date) => (
           <DropZone
             key={date}
             id={dayId(date)}
-            className={`min-h-24 p-2 xl:min-h-96 ${date === today ? 'bg-wash' : 'bg-white'}`}
+            className={`min-h-24 p-2 xl:min-h-64 ${date === today ? 'bg-wash' : 'bg-white'}`}
           >
             <div className="mb-2 flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm">
