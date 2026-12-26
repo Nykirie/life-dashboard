@@ -7,7 +7,7 @@ import { habitsApi } from './api'
 
 afterEach(() => vi.restoreAllMocks())
 
-it('adds up a week that lies in two years and leaves out the days to come', async () => {
+it('adds up a week that lies in two years and counts all seven days', async () => {
   vi.spyOn(habitsApi, 'year').mockImplementation(async (year) => ({
     ...habitYear,
     year,
@@ -22,9 +22,9 @@ it('adds up a week that lies in two years and leaves out the days to come', asyn
             { date: '2027-01-02', done: 0, planned: 5 },
           ],
   }))
-  renderWithProviders(<WeekCard today="2027-01-01" weekStart="MONDAY" />)
+  renderWithProviders(<WeekCard today="2027-01-01" weekStart="MONDAY" dailyHabits={5} />)
 
-  expect(await screen.findByText('6 of 10 habits so far')).toBeInTheDocument()
-  expect(screen.getByText('60')).toBeInTheDocument()
+  expect(await screen.findByText('6 of 35 checks in the whole week')).toBeInTheDocument()
+  expect(screen.getByText('17')).toBeInTheDocument()
   expect(screen.getAllByRole('listitem')).toHaveLength(7)
 })

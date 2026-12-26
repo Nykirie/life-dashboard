@@ -65,7 +65,7 @@ function ManageContent({ me }: { me: Me }) {
   )
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
         <Link to="/habits" className="inline-flex items-center gap-1 text-sm hover:underline">
           <ArrowLeft size={16} aria-hidden /> {t('habits.back')}

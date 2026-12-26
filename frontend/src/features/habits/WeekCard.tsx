@@ -12,12 +12,14 @@ import { useHabitYear } from './hooks'
 interface Props {
   today: string
   weekStart: WeekStart
+  /** How many habits there are for every day. */
+  dailyHabits: number
 }
 
 const DOT = ['bg-heat-0', 'bg-heat-1', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4']
 
-/** How much of this week's habits is done, and a dot for every day. */
-export function WeekCard({ today, weekStart }: Props) {
+/** How much of the whole week's habits is done, with the days to come, and a dot for every day. */
+export function WeekCard({ today, weekStart, dailyHabits }: Props) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const week = weekDays(today, weekStart)
@@ -28,7 +30,7 @@ export function WeekCard({ today, weekStart }: Props) {
     [...(first.data?.days ?? []), ...(last.data?.days ?? [])].map((d) => [d.date, d]),
   )
   const days = week.map((date) => ({ date, ...(date <= today ? known.get(date) : undefined) }))
-  const planned = days.reduce((sum, d) => sum + (d.planned ?? 0), 0)
+  const planned = days.reduce((sum, d) => sum + Math.max(d.planned ?? 0, dailyHabits), 0)
   const done = days.reduce((sum, d) => sum + Math.min(d.done ?? 0, d.planned ?? 0), 0)
   const percent = planned === 0 ? 0 : Math.round((done / planned) * 100)
 

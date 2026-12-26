@@ -1,5 +1,7 @@
+import { Inbox } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { TaskRow } from './TaskRow'
 import type { Category, Task } from './types'
 
@@ -16,14 +18,14 @@ export function InboxView({ tasks, categories, onToggle, onOpen, onSchedule, onC
   const { t } = useTranslation()
   if (tasks.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-line p-6 text-center">
+      <div className="rounded-xl border border-dashed border-line bg-white p-6 text-center">
         <p className="mb-3 text-sm">{t('tasks.empty.inbox')}</p>
         <Button onClick={onCreate}>{t('tasks.newTask')}</Button>
       </div>
     )
   }
   return (
-    <div className="space-y-1.5">
+    <Card title={t('tasks.tabs.inbox')} icon={Inbox}>
       {tasks.map((task) => (
         <TaskRow
           key={task.id}
@@ -42,6 +44,6 @@ export function InboxView({ tasks, categories, onToggle, onOpen, onSchedule, onC
           }
         />
       ))}
-    </div>
+    </Card>
   )
 }

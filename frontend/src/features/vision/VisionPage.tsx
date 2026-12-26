@@ -77,6 +77,9 @@ function VisionContent({ me }: { me: Me }) {
                 total: items.length,
               })
             : sections.length > 0 && t('vision.intro')}
+          {items.length > 0 && (
+            <span className="mt-0.5 hidden text-xs pointer-fine:block">{t('vision.itemHint')}</span>
+          )}
         </p>
         <Button
           className="inline-flex items-center gap-1"

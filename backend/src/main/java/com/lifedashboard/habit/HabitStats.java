@@ -132,12 +132,21 @@ final class HabitStats {
     }
 
     /**
-     * BR-HAB-6: how much of the plan for the period is done. The plan starts with the habit, ends when it is
-     * archived and includes the days still to come, so one done day is not a whole month. A period that has not
-     * started has no plan yet. Weekly habits count every week the period touches in full.
+     * BR-HAB-6: how much of a calendar week or month is done. All its days count, also those before the habit
+     * began and those still to come, so a month always has the same length; only archiving ends it earlier. A
+     * period that is over before the habit began, or has not started, has no plan. Weekly habits count every week
+     * the period touches in full.
      */
     Share share(LocalDate from, LocalDate to) {
-        LocalDate start = from.isBefore(startDate) ? startDate : from;
+        return to.isBefore(startDate) ? Share.NONE : shareOf(from, to);
+    }
+
+    /** The same for a number of last days, which starts with the habit when that is later. */
+    Integer rateSinceStart(LocalDate from, LocalDate to) {
+        return shareOf(from.isBefore(startDate) ? startDate : from, to).percent();
+    }
+
+    private Share shareOf(LocalDate start, LocalDate to) {
         LocalDate end = archivedAt != null && archivedAt.isBefore(to) ? archivedAt : to;
         if (start.isAfter(end) || start.isAfter(lastDay)) {
             return Share.NONE;

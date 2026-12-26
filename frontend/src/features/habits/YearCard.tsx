@@ -31,7 +31,7 @@ export function YearCard({ today, weekStart }: Props) {
         const day = known.get(date)
         return {
           date,
-          level: day ? heatLevel(day.done, day.planned) : null,
+          level: day && day.planned > 0 ? heatLevel(day.done, day.planned) : null,
           detail: day ? t('habits.year.day', { done: day.done, planned: day.planned }) : '—',
         }
       },

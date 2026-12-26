@@ -47,7 +47,7 @@ export function MonthGrid({ rows, days, today }: Props) {
                   key={day}
                   ref={day === today ? todayCell : undefined}
                   scope="col"
-                  className={`min-w-6.5 text-center font-normal tabular-nums ${day === today ? 'font-bold text-ink' : ''}`}
+                  className={`min-w-5 text-center font-normal tabular-nums ${day === today ? 'font-bold text-ink' : ''}`}
                 >
                   {Number(day.slice(8))}
                 </th>
@@ -83,24 +83,27 @@ export function MonthGrid({ rows, days, today }: Props) {
                     const active = isActiveOn(habit, day)
                     const locked = !active || day > today || habit.archivedAt !== null
                     return (
-                      <td key={day} className="p-0.5 text-center">
+                      <td key={day} className="px-px">
                         <button
                           type="button"
                           aria-pressed={checked}
                           disabled={locked}
                           aria-label={`${name}, ${formatDay(day, 'd MMMM', locale)}`}
                           onClick={() => toggle.mutate({ id: habit.id, date: day, done: !checked })}
-                          className={`mx-auto block size-5.5 rounded-full border focus-visible:outline-2 focus-visible:outline-accent ${
-                            checked
-                              ? 'border-transparent'
-                              : !active
-                                ? 'border-transparent bg-soft'
+                          className="group/day flex w-full justify-center rounded py-1 focus-visible:outline-2 focus-visible:outline-accent"
+                        >
+                          {/* Nothing is drawn for days before the habit began. */}
+                          <span
+                            className={`size-4.5 rounded-full border ${
+                              checked || !active
+                                ? 'border-transparent'
                                 : day > today
-                                  ? 'border-dashed border-line'
-                                  : 'border-line hover:bg-soft'
-                          }`}
-                          style={checked ? { backgroundColor: habit.color } : undefined}
-                        />
+                                  ? 'border-dashed border-muted/40'
+                                  : 'border-muted/70 group-hover/day:bg-soft'
+                            }`}
+                            style={checked ? { backgroundColor: habit.color } : undefined}
+                          />
+                        </button>
                       </td>
                     )
                   })}

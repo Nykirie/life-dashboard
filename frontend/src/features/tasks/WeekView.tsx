@@ -149,7 +149,7 @@ export function WeekView({
           <DropZone
             key={date}
             id={dayId(date)}
-            className={`min-h-24 p-2 xl:min-h-72 ${date === today ? 'bg-wash' : 'bg-white'}`}
+            className={`min-h-24 p-2 xl:min-h-96 ${date === today ? 'bg-wash' : 'bg-white'}`}
           >
             <div className="mb-2 flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm">

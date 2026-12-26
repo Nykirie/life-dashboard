@@ -437,14 +437,13 @@
     "week": {
       "title": "This week",
       "open": "All habits",
-      "done": "{{done}} of {{planned}} habits so far"
+      "done": "{{done}} of {{planned}} checks in the whole week"
     },
     "daysOf_one": "{{done}} of {{count}} day",
     "daysOf_other": "{{done}} of {{count}} days",
     "timesOf_one": "{{done}} of {{count}} time",
     "timesOf_other": "{{done}} of {{count}} times",
-    "monthlyHint_one": "From {{from}} to {{to}} there is {{count}} day. The percent grows with every day you check.",
-    "monthlyHint_other": "From {{from}} to {{to}} there are {{count}} days. The percent grows with every day you check."
+    "monthlyHint": "The whole month has {{count}} days. The percent grows with every day you check."
   },
   "thoughts": {
     "title": "Daily thoughts",
@@ -535,7 +534,8 @@
     "deleteItemTitle": "Delete item?",
     "deleteItemBody": "“{{name}}” will be deleted permanently.",
     "progress": "{{done}} of {{total}} things are already part of your life",
-    "intro": "The life you want, part by part."
+    "intro": "The life you want, part by part.",
+    "itemHint": "Point at a line to make it a task or a habit, change it or delete it."
   },
   "import": {
     "title": "From a file",
@@ -875,7 +875,8 @@
     },
     "makeTasks_one": "Add {{count}} task for the week",
     "makeTasks_other": "Add {{count}} tasks for the week",
-    "tasksMade": "The focus is in your tasks for the week."
+    "tasksMade": "The focus is in your tasks for the week.",
+    "nextWeek": "Next week"
   },
   "finance": {
     "open": "Open finance",

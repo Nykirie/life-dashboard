@@ -1,5 +1,7 @@
+import { CalendarRange, History, ListTodo } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { TaskRow } from './TaskRow'
 import type { Category, Task } from './types'
 
@@ -15,12 +17,6 @@ interface Props {
   onOpen: (task: Task) => void
   onMoveToToday: (task: Task) => void
   onCreate: () => void
-}
-
-function Heading({ children }: { children: string }) {
-  return (
-    <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{children}</h3>
-  )
 }
 
 export function DayView({
@@ -51,12 +47,16 @@ export function DayView({
     />
   )
 
+  const later = [
+    { key: 'tasks.thisWeek', tasks: weekTasks },
+    { key: 'tasks.thisMonth', tasks: monthTasks },
+  ].filter((group) => group.tasks.length > 0)
+
   return (
-    <div className="space-y-6">
-      {date === today && overdue.length > 0 && (
-        <section aria-label={t('tasks.overdue')}>
-          <Heading>{t('tasks.overdue')}</Heading>
-          <div className="space-y-1.5">
+    <div className={`grid items-start gap-5 ${later.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+      <div className="min-w-0 space-y-5">
+        {date === today && overdue.length > 0 && (
+          <Card title={t('tasks.overdue')} icon={History}>
             {overdue.map((task) =>
               row(
                 task,
@@ -76,41 +76,27 @@ export function DayView({
                 </>,
               ),
             )}
-          </div>
-        </section>
-      )}
-
-      <section aria-label={t('tasks.tabs.day')}>
-        {dayTasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-line p-6 text-center">
-            <p className="mb-3 text-sm">{t('tasks.empty.day')}</p>
-            <Button onClick={onCreate}>{t('tasks.newTask')}</Button>
-          </div>
-        ) : (
-          <div className="space-y-1.5">{dayTasks.map((task) => row(task))}</div>
+          </Card>
         )}
-      </section>
-
-      {(weekTasks.length > 0 || monthTasks.length > 0) && (
-        <details className="rounded-xl border border-line p-3">
-          <summary className="cursor-pointer text-sm font-semibold">
-            {t('tasks.thisWeek')} / {t('tasks.thisMonth')}
-          </summary>
-          <div className="mt-3 space-y-3">
-            {weekTasks.length > 0 && (
-              <div>
-                <Heading>{t('tasks.thisWeek')}</Heading>
-                <div className="space-y-1.5">{weekTasks.map((task) => row(task))}</div>
-              </div>
-            )}
-            {monthTasks.length > 0 && (
-              <div>
-                <Heading>{t('tasks.thisMonth')}</Heading>
-                <div className="space-y-1.5">{monthTasks.map((task) => row(task))}</div>
-              </div>
-            )}
-          </div>
-        </details>
+        <Card title={t(date === today ? 'tasks.today' : 'tasks.tabs.day')} icon={ListTodo}>
+          {dayTasks.length === 0 ? (
+            <div className="py-4 text-center">
+              <p className="mb-3 text-sm">{t('tasks.empty.day')}</p>
+              <Button onClick={onCreate}>{t('tasks.newTask')}</Button>
+            </div>
+          ) : (
+            dayTasks.map((task) => row(task))
+          )}
+        </Card>
+      </div>
+      {later.length > 0 && (
+        <div className="min-w-0 space-y-5">
+          {later.map((group) => (
+            <Card key={group.key} title={t(group.key)} icon={CalendarRange}>
+              {group.tasks.map((task) => row(task))}
+            </Card>
+          ))}
+        </div>
       )}
     </div>
   )

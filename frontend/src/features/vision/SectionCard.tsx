@@ -34,7 +34,7 @@ function ItemRow({ item, actions }: { item: VisionItem; actions: SectionActions 
   const { text, done } = item
   const { onMakeTask, onMakeHabit } = actions
   return (
-    <li className="flex items-start gap-2 rounded-xl px-1 text-sm hover:bg-wash">
+    <li className="group/item flex items-start gap-2 rounded-xl px-1 text-sm hover:bg-wash">
       <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 py-1.5">
         <input
           type="checkbox"
@@ -44,7 +44,8 @@ function ItemRow({ item, actions }: { item: VisionItem; actions: SectionActions 
         />
         <span className={`break-words ${done ? 'text-muted line-through' : ''}`}>{text}</span>
       </label>
-      <span className="flex shrink-0">
+      {/* Quiet until the mouse or the keyboard is on the row; always there on a touch screen. */}
+      <span className="flex shrink-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100 pointer-fine:not-group-hover/item:not-group-focus-within/item:opacity-0">
         {onMakeTask && (
           <IconButton
             icon={CalendarPlus}

@@ -146,7 +146,11 @@ function DashboardContent({ me }: { me: Me }) {
           >
             {has('habits') && data.habits.length > 0 && (
               <div className="order-2">
-                <WeekCard today={today} weekStart={me.weekStart} />
+                <WeekCard
+                  today={today}
+                  weekStart={me.weekStart}
+                  dailyHabits={data.habitProgress.total}
+                />
               </div>
             )}
             {has('fitness') && (

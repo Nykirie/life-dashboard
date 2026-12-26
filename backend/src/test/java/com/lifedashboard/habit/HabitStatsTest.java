@@ -106,8 +106,14 @@ class HabitStatsTest {
     }
 
     @Test
-    void rate_startsOnTheStartDate() {
-        assertThat(stats(daily(dec(6)), days(6, 7)).share(dec(1), dec(31))).isEqualTo(new HabitStats.Share(2, 26));
+    void share_isOfTheWholeMonth_alsoWhenTheHabitBeganInIt() {
+        assertThat(stats(daily(dec(6)), days(6, 7)).share(dec(1), dec(31))).isEqualTo(new HabitStats.Share(2, 31));
+    }
+
+    @Test
+    void rateSinceStart_startsOnTheStartDate() {
+        assertThat(stats(daily(dec(6)), days(6, 7)).rateSinceStart(dec(1), dec(9))).isEqualTo(50);
+        assertThat(stats(daily(LONG_AGO), days(8, 9)).rateSinceStart(dec(6), dec(9))).isEqualTo(50);
     }
 
     @Test

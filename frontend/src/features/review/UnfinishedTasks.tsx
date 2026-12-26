@@ -1,6 +1,9 @@
-import { ArrowRight, Check, ListTodo, Trash2 } from 'lucide-react'
+import { Check, ListTodo, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { weekDays } from '@/features/tasks/dates'
@@ -19,6 +22,7 @@ export function UnfinishedTasks({ week, ahead, weekStart }: Props) {
   const { t } = useTranslation()
   const { data, error } = useTasksRange(week, weekDays(week, weekStart)[6])
   const { update, remove } = useTaskMutations()
+  const [deleting, setDeleting] = useState<{ id: string; title: string } | null>(null)
   const open = data?.filter(
     (x) => x.status !== 'DONE' && (x.horizon === 'DAY' || x.horizon === 'WEEK'),
   )
@@ -31,16 +35,19 @@ export function UnfinishedTasks({ week, ahead, weekStart }: Props) {
         {open?.map(({ id, title }) => (
           <li key={id} className="flex items-center gap-1 py-1.5">
             <span className="min-w-0 flex-1 break-words">{title}</span>
-            <IconButton
-              icon={ArrowRight}
-              label={t('review.moveOn', { title })}
+            <Button
+              variant="secondary"
+              className="shrink-0 !px-2 !py-0.5 text-xs"
+              aria-label={t('review.moveOn', { title })}
               onClick={() =>
                 update.mutate({
                   id,
                   patch: { horizon: 'WEEK', plannedDate: ahead, startTime: null },
                 })
               }
-            />
+            >
+              {t('review.nextWeek')}
+            </Button>
             <IconButton
               icon={Check}
               label={t('tasks.markDone', { title })}
@@ -50,11 +57,21 @@ export function UnfinishedTasks({ week, ahead, weekStart }: Props) {
               icon={Trash2}
               label={t('review.letGo', { title })}
               disabled={remove.isPending}
-              onClick={() => remove.mutate(id)}
+              onClick={() => setDeleting({ id, title })}
             />
           </li>
         ))}
       </ul>
+      {deleting && (
+        <ConfirmDialog
+          title={t('tasks.form.deleteTitle')}
+          message={t('tasks.form.deleteBody', { title: deleting.title })}
+          confirmLabel={t('common.delete')}
+          busy={remove.isPending}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => remove.mutate(deleting.id, { onSettled: () => setDeleting(null) })}
+        />
+      )}
     </Card>
   )
 }

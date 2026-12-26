@@ -39,14 +39,16 @@ function GoalsContent({ me }: { me: Me }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-medium text-lg">
-          {goals.length > 0 && t('goals.progress', { done, total: goals.length })}
-        </p>
-        <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>
-          <Plus size={16} aria-hidden /> {t('goals.new')}
-        </Button>
-      </div>
+      {goals.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-medium text-lg">
+            {t('goals.progress', { done, total: goals.length })}
+          </p>
+          <Button className="inline-flex items-center gap-1" onClick={() => setForm({})}>
+            <Plus size={16} aria-hidden /> {t('goals.new')}
+          </Button>
+        </div>
+      )}
 
       {goals.length > 0 && (
         <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -74,9 +76,14 @@ function GoalsContent({ me }: { me: Me }) {
         <p>{t('common.loading')}</p>
       ) : visible.length === 0 ? (
         !error && (
-          <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
-            {t(goals.length === 0 ? 'goals.empty' : 'goals.noMatch')}
-          </p>
+          <div className="rounded-2xl border border-dashed border-line bg-white p-8 text-center text-sm">
+            <p>{t(goals.length === 0 ? 'goals.empty' : 'goals.noMatch')}</p>
+            {goals.length === 0 && (
+              <Button className="mt-4 inline-flex items-center gap-1" onClick={() => setForm({})}>
+                <Plus size={16} aria-hidden /> {t('goals.new')}
+              </Button>
+            )}
+          </div>
         )
       ) : (
         <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">

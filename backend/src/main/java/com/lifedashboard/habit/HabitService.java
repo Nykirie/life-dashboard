@@ -293,8 +293,8 @@ public class HabitService {
                 .map(day -> new HabitStatsResponse.Day(day, stats.doneDays().contains(day)))
                 .toList();
         return new HabitStatsResponse(HabitResponse.of(habit), stats.currentStreak(), stats.longestStreak(),
-                stats.rate(today.minusDays(6), today), stats.rate(today.minusDays(29), today),
-                stats.rate(today.minusDays(364), today), months, heatmap);
+                stats.rateSinceStart(today.minusDays(6), today), stats.rateSinceStart(today.minusDays(29), today),
+                stats.rateSinceStart(today.minusDays(364), today), months, heatmap);
     }
 
     private static HabitStats statsOf(Habit habit, Map<UUID, Set<LocalDate>> doneDays, UserCalendar calendar) {

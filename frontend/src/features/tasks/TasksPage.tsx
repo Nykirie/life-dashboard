@@ -168,7 +168,7 @@ export function TasksContent({ me, week = false }: { me: Me; week?: boolean }) {
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <details className="relative">
-            <summary className="cursor-pointer rounded-xl border border-line bg-white px-3 py-2 text-sm">
+            <summary className="select cursor-pointer list-none rounded-xl border border-line bg-white py-2 pl-3 pr-8 text-sm [&::-webkit-details-marker]:hidden">
               {t('tasks.filters.categories')}
               {categoryFilter.length > 0 && ` (${categoryFilter.length})`}
             </summary>

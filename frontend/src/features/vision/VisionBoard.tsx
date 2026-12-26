@@ -56,7 +56,7 @@ export function VisionBoard() {
           </div>
         </div>
       ) : (
-        <div className="flex min-h-[55vh] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line bg-white p-6 text-center">
+        <div className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line bg-white p-6 text-center">
           <span>{t('vision.boardHint')}</span>
           {picker}
         </div>
