@@ -1,0 +1,105 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-files-goals-vision
+      author: life-dashboard
+      changes:
+        - createTable:
+            tableName: files
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_files_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: original_name, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: content_type, type: VARCHAR(100), constraints: { nullable: false } }
+              - column: { name: size_bytes, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: storage_key, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - createTable:
+            tableName: goals
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_goals_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: title, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: description, type: TEXT }
+              - column: { name: target_date, type: DATE }
+              - column: { name: completed_at, type: DATE }
+              - column: { name: image_file_id, type: UUID }
+              - column: { name: sort_order, type: INT, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - createTable:
+            tableName: goal_tags
+            columns:
+              - column:
+                  name: goal_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_goal_tags_goal
+                    references: goals(id)
+                    deleteCascade: true
+              - column: { name: tag, type: VARCHAR(40), constraints: { nullable: false } }
+        - createTable:
+            tableName: vision_sections
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vision_sections_user
+                    references: users(id)
+                    deleteCascade: true
+              - column: { name: title, type: VARCHAR(200), constraints: { nullable: false } }
+              - column: { name: image_file_id, type: UUID }
+              - column: { name: sort_order, type: INT, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - createTable:
+            tableName: vision_items
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: section_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vision_items_section
+                    references: vision_sections(id)
+                    deleteCascade: true
+              - column: { name: group_title, type: VARCHAR(200) }
+              - column: { name: text, type: VARCHAR(300), constraints: { nullable: false } }
+              - column: { name: done, type: BOOLEAN, defaultValueBoolean: false, constraints: { nullable: false } }
+              - column: { name: sort_order, type: INT, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMPTZ, constraints: { nullable: false } }
+        - sql:
+            sql: |
+              ALTER TABLE user_settings ADD COLUMN vision_board_image_file_id UUID
+                CONSTRAINT fk_user_settings_board_image REFERENCES files(id) ON DELETE SET NULL;
+              ALTER TABLE goals ADD CONSTRAINT fk_goals_image
+                FOREIGN KEY (image_file_id) REFERENCES files(id) ON DELETE SET NULL;
+              ALTER TABLE vision_sections ADD CONSTRAINT fk_vision_sections_image
+                FOREIGN KEY (image_file_id) REFERENCES files(id) ON DELETE SET NULL;
+              ALTER TABLE goal_tags ADD PRIMARY KEY (goal_id, tag);
+              CREATE INDEX idx_files_user ON files (user_id);
+              CREATE INDEX idx_goals_user_order ON goals (user_id, sort_order);
+              CREATE INDEX idx_goals_image ON goals (image_file_id);
+              CREATE INDEX idx_vision_sections_user_order ON vision_sections (user_id, sort_order);
+              CREATE INDEX idx_vision_sections_image ON vision_sections (image_file_id);
+              CREATE INDEX idx_vision_items_section_order ON vision_items (section_id, sort_order);

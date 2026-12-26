@@ -1,5 +1,10 @@
 import { forwardRef, useId } from 'react'
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react'
 
 const control =
   'w-full rounded-md border border-sand-200 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-brown-600 disabled:bg-sand-100'
@@ -47,3 +52,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     return <select ref={ref} className={`${control} ${className}`} {...rest} />
   },
 )
+
+export const Textarea = forwardRef<
+  HTMLTextAreaElement,
+  TextareaHTMLAttributes<HTMLTextAreaElement>
+>(function Textarea({ className = '', ...rest }, ref) {
+  return <textarea ref={ref} className={`${control} ${className}`} {...rest} />
+})

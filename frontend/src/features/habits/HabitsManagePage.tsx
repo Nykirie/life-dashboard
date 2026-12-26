@@ -8,13 +8,13 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
+import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { useToday } from '@/lib/useToday'
@@ -24,28 +24,6 @@ import { HabitStarterPrompt } from './HabitChecklist'
 import { useHabitMutations, useHabits } from './hooks'
 import { frequencyLabel, habitLabel } from './labels'
 import type { Habit } from './types'
-
-interface IconButtonProps {
-  icon: LucideIcon
-  label: string
-  disabled?: boolean
-  onClick: () => void
-}
-
-function IconButton({ icon: Icon, label, disabled, onClick }: IconButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="rounded p-1.5 hover:bg-sand-100 disabled:opacity-30"
-    >
-      <Icon size={16} aria-hidden />
-    </button>
-  )
-}
 
 function ManageContent({ me }: { me: Me }) {
   const { t } = useTranslation()

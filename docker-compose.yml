@@ -29,7 +29,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-lifedashboard}
       APP_INITIAL_USER_EMAIL: ${APP_INITIAL_USER_EMAIL:-}
       APP_INITIAL_USER_PASSWORD: ${APP_INITIAL_USER_PASSWORD:-}
-      APP_MODULES_ENABLED: ${APP_MODULES_ENABLED:-tasks,habits,thoughts}
+      APP_MODULES_ENABLED: ${APP_MODULES_ENABLED:-tasks,habits,thoughts,goals,vision}
       APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
       APP_STORAGE_PATH: /app/storage
     ports:

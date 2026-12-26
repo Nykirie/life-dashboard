@@ -1,6 +1,6 @@
 # Life Dashboard
 
-Personal life dashboard: tasks, habits and a daily thought on one screen. See `SPEC.md`.
+Personal life dashboard: tasks, habits, goals, a vision page and a daily thought. See `SPEC.md`.
 
 ## Daily use (Mac, Docker Desktop)
 
@@ -25,6 +25,20 @@ scripts/life-dashboard.sh autostart on 08:30
 
 `scripts/life-dashboard.sh autostart off` undoes that and `scripts/life-dashboard.sh stop` stops the app.
 Your data stays in the Docker volume `dbdata`. `DB_PASSWORD` is fixed when that volume is first created.
+
+### Import goals and vision
+
+**Settings → Import** reads a JSON file. Goals and sections whose title is already there are skipped, so the
+same file can be loaded twice. Keep such files in `local/`, which git ignores.
+
+```json
+{
+  "goals": [{ "title": "Read 12 books", "tags": ["Improvement"], "targetDate": "2027-12-31" }],
+  "visionSections": [
+    { "title": "Learn to cook", "items": [{ "text": "A new recipe", "groupTitle": "Every week" }] }
+  ]
+}
+```
 
 ## Local development
 

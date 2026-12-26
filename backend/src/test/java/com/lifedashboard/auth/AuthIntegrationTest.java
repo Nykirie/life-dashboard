@@ -38,7 +38,7 @@ class AuthIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.timeZone").value("Europe/Sofia"))
                 .andExpect(jsonPath("$.weekStart").value("MONDAY"))
                 .andExpect(jsonPath("$.currency").value("EUR"))
-                .andExpect(jsonPath("$.enabledModules", hasSize(3)));
+                .andExpect(jsonPath("$.enabledModules", hasSize(5)));
     }
 
     @Test

@@ -83,6 +83,20 @@
       "log": {
         "beforeStart": "This day is before the habit started"
       }
+    },
+    "file": {
+      "tooLarge": "The image is larger than 10 MB",
+      "type": {
+        "notAllowed": "Only JPEG, PNG and WebP images work"
+      }
+    },
+    "vision": {
+      "order": {
+        "incomplete": "Reload the page and try again"
+      }
+    },
+    "import": {
+      "notJson": "This is not a JSON file"
     }
   },
   "layout": {
@@ -372,5 +386,83 @@
     "newer": "Newer",
     "older": "Older",
     "page": "{{page}} of {{pages}}"
+  },
+  "files": {
+    "image": "Image",
+    "add": "Add image",
+    "change": "Change image",
+    "remove": "Remove image"
+  },
+  "goals": {
+    "new": "New goal",
+    "progress": "{{done}} of {{total}} goals completed",
+    "filterStatus": "Status",
+    "filterTag": "Tag",
+    "empty": "No goals yet. What do you want 2027 to be about?",
+    "noMatch": "No goals match these filters.",
+    "complete": "Mark completed",
+    "reopen": "Reopen",
+    "completeNamed": "Mark completed: {{title}}",
+    "reopenNamed": "Reopen “{{title}}”",
+    "edit": "Edit “{{title}}”",
+    "delete": "Delete “{{title}}”",
+    "completedOn": "Completed on {{date}}",
+    "due": "By {{date}}",
+    "wasDue": "Planned for {{date}}",
+    "deleteTitle": "Delete goal?",
+    "deleteBody": "“{{title}}” will be deleted permanently.",
+    "status": {
+      "active": "Active",
+      "completed": "Completed",
+      "all": "All"
+    },
+    "tagNames": {
+      "Fun": "Fun",
+      "Improvement": "Improvement",
+      "Chill": "Chill",
+      "Good": "Good"
+    },
+    "form": {
+      "new": "New goal",
+      "edit": "Edit goal",
+      "title": "Title",
+      "description": "Description",
+      "tags": "Tags",
+      "newTag": "Your own tag",
+      "addTag": "Add tag",
+      "targetDate": "Target date"
+    }
+  },
+  "vision": {
+    "board": "Vision board",
+    "boardHint": "A picture of the life you are building.",
+    "addBoard": "Add vision board",
+    "addSection": "Add section",
+    "newSection": "New section",
+    "editSection": "Edit section",
+    "sectionTitle": "Title",
+    "empty": "No sections yet. Add who you want to become, one part at a time.",
+    "addItem": "Add item",
+    "addToGroup": "Add item to “{{group}}”",
+    "addToSection": "Add item to “{{name}}”",
+    "editItem": "Edit item",
+    "itemText": "Text",
+    "group": "Group (optional)",
+    "toTask": "Make “{{text}}” a task",
+    "toHabit": "Make “{{text}}” a habit",
+    "editNamed": "Edit “{{name}}”",
+    "deleteNamed": "Delete “{{name}}”",
+    "moveUp": "Move “{{name}}” up",
+    "moveDown": "Move “{{name}}” down",
+    "deleteSectionTitle": "Delete section?",
+    "deleteSectionBody": "“{{name}}” and all its items will be deleted permanently.",
+    "deleteItemTitle": "Delete item?",
+    "deleteItemBody": "“{{name}}” will be deleted permanently."
+  },
+  "import": {
+    "title": "Import",
+    "hint": "Load goals and vision sections from a JSON file. Anything with a title you already have is skipped.",
+    "choose": "Choose file",
+    "done": "Added {{goals}} goals and {{visionSections}} vision sections. Skipped as already there: {{skipped}}."
   }
 }

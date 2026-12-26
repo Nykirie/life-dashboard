@@ -8,3 +8,6 @@ dist/
 .DS_Store
 storage/
 frontend/coverage/
+
+# Personal data prepared for import; never committed
+/local/

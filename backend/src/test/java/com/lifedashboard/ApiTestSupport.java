@@ -10,11 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** Shared helpers for API integration tests: user creation, login and authenticated requests. */
 @AutoConfigureMockMvc
+@TestPropertySource(properties = "app.storage-path=target/test-storage")
 public abstract class ApiTestSupport extends IntegrationTestBase {
 
     protected static final String PASSWORD = "correct-horse-battery";
