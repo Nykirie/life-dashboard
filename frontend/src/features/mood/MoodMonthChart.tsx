@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
+import { useWidth } from '@/lib/useWidth'
 import { RATINGS, SCALES } from './api'
 import type { MoodDay, Scale } from './api'
 import { average, formatAverage } from './average'
 import { ICONS } from './icons'
 
-const WIDTH = 460
-const HEIGHT = 226
-const PAD = { top: 14, right: 14, bottom: 28, left: 40 }
+const HEIGHT = 130
+const PAD = { top: 10, right: 10, bottom: 22, left: 30 }
 const BASE = HEIGHT - PAD.bottom
 
 interface Props {
@@ -20,13 +20,14 @@ interface Props {
   entries: MoodDay[]
 }
 
-const y = (rating: number) => BASE - 12 - ((rating - 1) / 4) * (BASE - PAD.top - 12)
+const y = (rating: number) => BASE - 8 - ((rating - 1) / 4) * (BASE - PAD.top - 8)
 
 /** One scale through the month: from the lowest rating at the bottom to the highest at the top. */
 function ScaleLine({ scale, length, entries }: Props & { scale: Scale }) {
   const { t, i18n } = useTranslation()
   const locale = useDateLocale()
-  const x = (day: number) => PAD.left + ((day - 1) / (length - 1)) * (WIDTH - PAD.left - PAD.right)
+  const [box, width] = useWidth(460)
+  const x = (day: number) => PAD.left + ((day - 1) / (length - 1)) * (width - PAD.left - PAD.right)
   const points = [...entries]
     .sort((a, b) => a.date.localeCompare(b.date))
     .flatMap((d) => {
@@ -40,7 +41,7 @@ function ScaleLine({ scale, length, entries }: Props & { scale: Scale }) {
   const Highest = ICONS[scale][4]
 
   return (
-    <div>
+    <div ref={box}>
       <div className="flex justify-between text-sm">
         <h3 className="font-medium">{name}</h3>
         {points.length > 0 && (
@@ -48,28 +49,29 @@ function ScaleLine({ scale, length, entries }: Props & { scale: Scale }) {
         )}
       </div>
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${width} ${HEIGHT}`}
         role="img"
         aria-label={t('mood.monthSummary', { scale: name, days: points.length, value: mean })}
-        className="w-full"
+        height={HEIGHT}
+        className="block w-full"
       >
         {RATINGS.map((rating) => (
           <line
             key={rating}
             x1={PAD.left}
-            x2={WIDTH - PAD.right}
+            x2={width - PAD.right}
             y1={y(rating)}
             y2={y(rating)}
             className="stroke-line"
           />
         ))}
         <g className="text-muted">
-          <Highest x={4} y={y(5) - 9} size={18} strokeWidth={1.75} />
-          <Lowest x={4} y={y(1) - 9} size={18} strokeWidth={1.75} />
+          <Highest x={4} y={y(5) - 8} size={16} strokeWidth={1.75} />
+          <Lowest x={4} y={y(1) - 8} size={16} strokeWidth={1.75} />
         </g>
-        <g className="fill-muted text-[15px]">
+        <g className="fill-muted text-xs">
           {[1, 8, 15, 22, length].map((day) => (
-            <text key={day} x={x(day)} y={HEIGHT - 6} textAnchor="middle">
+            <text key={day} x={x(day)} y={HEIGHT - 4} textAnchor="middle">
               {day}
             </text>
           ))}
@@ -93,8 +95,8 @@ function ScaleLine({ scale, length, entries }: Props & { scale: Scale }) {
             <circle
               cx={p.x}
               cy={p.y}
-              r={4.5}
-              strokeWidth={2}
+              r={3.5}
+              strokeWidth={1.5}
               className="fill-heat-4 stroke-white"
             />
             <circle cx={p.x} cy={p.y} r={9} fill="transparent">

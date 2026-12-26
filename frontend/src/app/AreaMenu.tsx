@@ -25,18 +25,18 @@ export function AreaMenu({ group }: { group: NavGroup }) {
       </p>
       <ul className="flex gap-1 overflow-x-auto md:flex-1 md:flex-col md:overflow-visible">
         {group.items.map((item) => (
-          <li key={item.id} className="shrink-0 md:max-h-16 md:flex-1">
+          <li key={item.id} className="shrink-0">
             <NavLink
               to={address(item)}
               // Not marked on the pages below it when they have their own place in the menu.
               end={group.items.some((other) => other.to.startsWith(`${item.to}/`))}
               className={({ isActive }) =>
-                `flex h-full items-center gap-3 rounded-xl px-3 py-2 text-sm md:text-base focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
+                `flex items-center gap-3 rounded-xl px-3 py-2 text-sm md:py-2.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
                   isActive ? 'bg-sage-dark' : 'hover:bg-sage-dark/50'
                 }`
               }
             >
-              <item.icon size={20} className="shrink-0" aria-hidden />
+              <item.icon size={18} className="shrink-0" aria-hidden />
               {t(`nav.${item.id}`)}
             </NavLink>
           </li>

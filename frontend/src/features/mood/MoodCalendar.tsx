@@ -54,7 +54,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
         </div>
       }
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex overflow-hidden rounded-xl border border-line">
           {SCALES.map((s) => (
             <button
@@ -74,7 +74,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
           </span>
         )}
       </div>
-      <div className="grid flex-1 grid-cols-7 content-between gap-y-1.5 text-center text-xs">
+      <div className="grid flex-1 grid-cols-7 content-between gap-y-1 text-center text-xs">
         {weeks[0].map((day) => (
           <span key={day} aria-hidden className="pb-1 text-muted">
             {formatDay(day, 'EEEEEE', locale)}
@@ -92,7 +92,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
           if (day > today)
             return (
               <span key={day} className={box}>
-                <RatingDisc scale={scale} rating={null} faint large />
+                <RatingDisc scale={scale} rating={null} faint />
                 {number}
               </span>
             )
@@ -108,7 +108,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
               onClick={() => onPick(day)}
               className={`${box} focus-visible:outline-2 focus-visible:outline-accent ${day === date ? 'bg-sage-soft' : 'hover:bg-soft'}`}
             >
-              <RatingDisc scale={scale} rating={rating} large />
+              <RatingDisc scale={scale} rating={rating} />
               {number}
             </button>
           )

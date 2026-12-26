@@ -81,7 +81,7 @@ export function Heatmap({
                 data-level={day.level ?? 'none'}
                 onMouseEnter={() => setActive(day)}
                 onClick={() => setActive(day)}
-                className={`aspect-square rounded-[3px] ${day.level === null ? 'border border-line' : LEVEL_CLASS[day.level]} ${
+                className={`aspect-square max-h-4 w-full rounded-[3px] ${day.level === null ? 'border border-line' : LEVEL_CLASS[day.level]} ${
                   day.date === focusDate ? 'ring-1 ring-ink' : ''
                 } ${active?.date === day.date ? 'outline-2 outline-ink' : ''}`}
                 style={index === 0 ? { gridRowStart: offset + 1 } : undefined}
