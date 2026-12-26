@@ -83,6 +83,20 @@
       "log": {
         "beforeStart": "Този ден е преди началото на навика"
       }
+    },
+    "file": {
+      "tooLarge": "Снимката е по-голяма от 10 MB",
+      "type": {
+        "notAllowed": "Може само JPEG, PNG и WebP снимки"
+      }
+    },
+    "vision": {
+      "order": {
+        "incomplete": "Презареди страницата и опитай отново"
+      }
+    },
+    "import": {
+      "notJson": "Това не е JSON файл"
     }
   },
   "layout": {
@@ -372,5 +386,83 @@
     "newer": "По-нови",
     "older": "По-стари",
     "page": "{{page}} от {{pages}}"
+  },
+  "files": {
+    "image": "Снимка",
+    "add": "Добави снимка",
+    "change": "Смени снимката",
+    "remove": "Премахни снимката"
+  },
+  "goals": {
+    "new": "Нова цел",
+    "progress": "{{done}} от {{total}} цели изпълнени",
+    "filterStatus": "Статус",
+    "filterTag": "Таг",
+    "empty": "Още няма цели. Каква искаш да е 2027?",
+    "noMatch": "Няма цели с тези филтри.",
+    "complete": "Отбележи като изпълнена",
+    "reopen": "Върни",
+    "completeNamed": "Отбележи като изпълнена: {{title}}",
+    "reopenNamed": "Върни „{{title}}“ към активните",
+    "edit": "Редактирай „{{title}}“",
+    "delete": "Изтрий „{{title}}“",
+    "completedOn": "Изпълнена на {{date}}",
+    "due": "До {{date}}",
+    "wasDue": "Планирана за {{date}}",
+    "deleteTitle": "Изтриване на целта?",
+    "deleteBody": "„{{title}}“ ще бъде изтрита завинаги.",
+    "status": {
+      "active": "Активни",
+      "completed": "Изпълнени",
+      "all": "Всички"
+    },
+    "tagNames": {
+      "Fun": "Забавление",
+      "Improvement": "Развитие",
+      "Chill": "Спокойствие",
+      "Good": "Добрина"
+    },
+    "form": {
+      "new": "Нова цел",
+      "edit": "Редакция на цел",
+      "title": "Заглавие",
+      "description": "Описание",
+      "tags": "Тагове",
+      "newTag": "Твой таг",
+      "addTag": "Добави таг",
+      "targetDate": "Желана дата"
+    }
+  },
+  "vision": {
+    "board": "Vision board",
+    "boardHint": "Картина на живота, който изграждаш.",
+    "addBoard": "Добави vision board",
+    "addSection": "Добави секция",
+    "newSection": "Нова секция",
+    "editSection": "Редакция на секция",
+    "sectionTitle": "Заглавие",
+    "empty": "Още няма секции. Добави коя искаш да бъдеш, част по част.",
+    "addItem": "Добави елемент",
+    "addToGroup": "Добави елемент в „{{group}}“",
+    "addToSection": "Добави елемент в „{{name}}“",
+    "editItem": "Редакция на елемент",
+    "itemText": "Текст",
+    "group": "Група (по избор)",
+    "toTask": "Направи „{{text}}“ на задача",
+    "toHabit": "Направи „{{text}}“ на навик",
+    "editNamed": "Редактирай „{{name}}“",
+    "deleteNamed": "Изтрий „{{name}}“",
+    "moveUp": "Премести „{{name}}“ нагоре",
+    "moveDown": "Премести „{{name}}“ надолу",
+    "deleteSectionTitle": "Изтриване на секцията?",
+    "deleteSectionBody": "„{{name}}“ и всичките ѝ елементи ще бъдат изтрити завинаги.",
+    "deleteItemTitle": "Изтриване на елемента?",
+    "deleteItemBody": "„{{name}}“ ще бъде изтрит завинаги."
+  },
+  "import": {
+    "title": "Импорт",
+    "hint": "Зареди цели и секции за визията от JSON файл. Всичко със заглавие, което вече имаш, се пропуска.",
+    "choose": "Избери файл",
+    "done": "Добавени: {{goals}} цели и {{visionSections}} секции за визията. Пропуснати, защото вече ги има: {{skipped}}."
   }
 }

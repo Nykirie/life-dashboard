@@ -5,12 +5,14 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import LoginPage from '@/features/auth/LoginPage'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import DashboardPage from '@/features/dashboard/DashboardPage'
+import GoalsPage from '@/features/goals/GoalsPage'
 import HabitDetailPage from '@/features/habits/HabitDetailPage'
 import HabitsManagePage from '@/features/habits/HabitsManagePage'
 import HabitsPage from '@/features/habits/HabitsPage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import TasksPage from '@/features/tasks/TasksPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
+import VisionPage from '@/features/vision/VisionPage'
 import { setUnauthorizedHandler } from '@/lib/apiClient'
 import AppLayout from './AppLayout'
 import ComingSoonPage from './ComingSoonPage'
@@ -26,10 +28,19 @@ const queryClient = new QueryClient({
 // A request that comes back "no session" drops the cached user; RequireAuth then redirects to /login.
 setUnauthorizedHandler(() => queryClient.setQueryData(ME_KEY, null))
 
-const BUILT = ['/tasks', '/habits']
+/** Finished pages; each is reachable only while its module is enabled. */
+const pages = [
+  { path: '/tasks', module: 'tasks', element: <TasksPage /> },
+  { path: '/habits', module: 'habits', element: <HabitsPage /> },
+  { path: '/habits/manage', module: 'habits', element: <HabitsManagePage /> },
+  { path: '/habits/:id', module: 'habits', element: <HabitDetailPage /> },
+  { path: '/thoughts', module: 'thoughts', element: <ThoughtsPage /> },
+  { path: '/goals', module: 'goals', element: <GoalsPage /> },
+  { path: '/vision', module: 'vision', element: <VisionPage /> },
+]
 const comingSoonRoutes = navGroups
   .flatMap((g) => g.items)
-  .filter((item) => !BUILT.includes(routePath(item)))
+  .filter((item) => !pages.some((page) => page.path === routePath(item)))
 
 /** Keeps the UI language in sync with the user's saved locale (BR-I18N-4). */
 function LocaleSync() {
@@ -52,46 +63,13 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />
               <Route path="/settings" element={<SettingsPage />} />
-              <Route
-                path="/tasks"
-                element={
-                  <ModuleRoute module="tasks">
-                    <TasksPage />
-                  </ModuleRoute>
-                }
-              />
-              <Route
-                path="/habits"
-                element={
-                  <ModuleRoute module="habits">
-                    <HabitsPage />
-                  </ModuleRoute>
-                }
-              />
-              <Route
-                path="/habits/manage"
-                element={
-                  <ModuleRoute module="habits">
-                    <HabitsManagePage />
-                  </ModuleRoute>
-                }
-              />
-              <Route
-                path="/habits/:id"
-                element={
-                  <ModuleRoute module="habits">
-                    <HabitDetailPage />
-                  </ModuleRoute>
-                }
-              />
-              <Route
-                path="/thoughts"
-                element={
-                  <ModuleRoute module="thoughts">
-                    <ThoughtsPage />
-                  </ModuleRoute>
-                }
-              />
+              {pages.map(({ path, module, element }) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={<ModuleRoute module={module}>{element}</ModuleRoute>}
+                />
+              ))}
               {comingSoonRoutes.map((item) => (
                 <Route
                   key={item.id}

@@ -25,17 +25,19 @@ type Values = z.infer<typeof schema>
 interface Props {
   /** The habit being edited; absent when creating. */
   habit?: Habit
+  /** Name filled in for a new habit. */
+  initialName?: string
   today: string
   onClose: () => void
 }
 
-export function HabitForm({ habit, today, onClose }: Props) {
+export function HabitForm({ habit, initialName = '', today, onClose }: Props) {
   const { t } = useTranslation()
   const { create, update } = useHabitMutations()
   const { register, handleSubmit, setValue, control, formState } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: habit ? habitLabel(t, habit) : '',
+      name: habit ? habitLabel(t, habit) : initialName,
       icon: habit?.icon ?? '✨',
       color: habit?.color ?? '#7a5c3e',
       frequency: habit?.frequency ?? 'DAILY',
