@@ -61,8 +61,8 @@ export const navGroups: NavGroup[] = [
       { id: 'tasks', to: '/tasks', icon: ListTodo, module: 'tasks' },
       { id: 'habits', to: '/habits', icon: CheckCheck, module: 'habits' },
       { id: 'mood', to: '/mood', icon: Smile, module: 'mood' },
-      { id: 'review', to: '/review', icon: CalendarCheck, module: 'review' },
-      { id: 'reflections', to: '/reflections', icon: NotebookPen, module: 'reflections' },
+      { id: 'challenges', to: '/challenges', icon: Trophy, module: 'challenges' },
+      { id: 'checklists', to: '/checklists', icon: ListChecks, module: 'checklists' },
     ],
   },
   {
@@ -108,11 +108,11 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
-    id: 'challenges',
-    icon: Trophy,
+    id: 'review',
+    icon: CalendarCheck,
     items: [
-      { id: 'challenges', to: '/challenges', icon: Trophy, module: 'challenges' },
-      { id: 'checklists', to: '/checklists', icon: ListChecks, module: 'checklists' },
+      { id: 'review', to: '/review', icon: CalendarCheck, module: 'review' },
+      { id: 'reflections', to: '/reflections', icon: NotebookPen, module: 'reflections' },
     ],
   },
 ]
