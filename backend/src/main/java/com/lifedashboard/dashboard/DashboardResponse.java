@@ -3,6 +3,7 @@ package com.lifedashboard.dashboard;
 
 import com.lifedashboard.body.BodyDayResponse;
 import com.lifedashboard.challenge.ChallengeResponse;
+import com.lifedashboard.finance.MoneyTodayResponse;
 import com.lifedashboard.habit.HabitTodayResponse;
 import com.lifedashboard.mood.MoodResponse;
 import com.lifedashboard.task.TaskResponse;
@@ -14,7 +15,8 @@ import java.util.List;
 public record DashboardResponse(LocalDate date, List<TaskResponse> overdue, List<TaskResponse> today,
         List<TaskResponse> thisWeek, List<TaskResponse> thisMonth, List<HabitTodayResponse> habits,
         HabitProgress habitProgress, String thought, MoodResponse mood,
-        BodyDayResponse body, boolean workedOut, List<ChallengeResponse> challenges, List<MonthDot> monthDots) {
+        BodyDayResponse body, boolean workedOut, List<ChallengeResponse> challenges, MoneyTodayResponse money,
+        List<MonthDot> monthDots) {
 
     /** Daily habits only; weekly ones have their own counter (BR-HAB-7). */
     public record HabitProgress(long done, long total) {

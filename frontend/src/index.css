@@ -14,6 +14,10 @@
   --color-heat-3: #a0774c;
   --color-heat-4: #6b4a2c;
 
+  /* Money in and money out, side by side. */
+  --color-chart-in: #0f9384;
+  --color-chart-out: #b5673a;
+
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, ui-serif, serif;
 }
 

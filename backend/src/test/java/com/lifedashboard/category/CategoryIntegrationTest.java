@@ -32,9 +32,9 @@ class CategoryIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$", hasSize(9)))
                 .andExpect(jsonPath("$[0].systemKey").value("TRAVEL"))
                 .andExpect(jsonPath("$[0].event").value(true));
-        call(GET, "/api/v1/categories?kind=EXPENSE", session, null).andExpect(jsonPath("$", hasSize(10)));
+        call(GET, "/api/v1/categories?kind=EXPENSE", session, null).andExpect(jsonPath("$", hasSize(16)));
         call(GET, "/api/v1/categories?kind=INCOME", session, null).andExpect(jsonPath("$", hasSize(3)));
-        call(GET, "/api/v1/categories", session, null).andExpect(jsonPath("$", hasSize(22)));
+        call(GET, "/api/v1/categories", session, null).andExpect(jsonPath("$", hasSize(28)));
     }
 
     @Test

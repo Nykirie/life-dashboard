@@ -7,6 +7,7 @@ import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { BodyCard } from '@/features/body/BodyCard'
 import { ChallengeToday } from '@/features/challenges/ChallengeToday'
+import { MoneyCard } from '@/features/finance/MoneyCard'
 import { HabitChecklist } from '@/features/habits/HabitChecklist'
 import { YearCard } from '@/features/habits/YearCard'
 import { MoodPicker } from '@/features/mood/MoodPicker'
@@ -100,6 +101,11 @@ function DashboardContent({ me }: { me: Me }) {
             {has('fitness') && (
               <div className="order-3">
                 <BodyCard date={today} day={data.body} workedOut={data.workedOut} />
+              </div>
+            )}
+            {has('finance') && (
+              <div className="order-3">
+                <MoneyCard today={today} value={data.money} />
               </div>
             )}
             {has('mood') && (

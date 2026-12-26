@@ -230,6 +230,12 @@ export default function SettingsPage() {
       <ProfileForm me={me} />
       <PreferencesForm key={me.locale} me={me} />
       {me.enabledModules.includes('tasks') && <CategoriesSettings />}
+      {me.enabledModules.includes('finance') && (
+        <>
+          <CategoriesSettings kind="EXPENSE" />
+          <CategoriesSettings kind="INCOME" />
+        </>
+      )}
       <PasswordForm />
       {['goals', 'vision'].some((m) => me.enabledModules.includes(m)) && <ImportSettings />}
     </div>

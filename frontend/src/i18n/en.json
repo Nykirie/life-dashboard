@@ -115,6 +115,23 @@
       "week": {
         "future": "This week has not started yet"
       }
+    },
+    "money": {
+      "date": {
+        "future": "This day has not come yet"
+      },
+      "category": {
+        "invalid": "This category does not fit"
+      }
+    },
+    "bill": {
+      "paid": "This is already marked for this month"
+    },
+    "savings": {
+      "belowZero": "There is not that much money in it",
+      "amount": {
+        "zero": "Enter an amount"
+      }
     }
   },
   "layout": {
@@ -203,20 +220,30 @@
       "FAMILY": "Family",
       "HOUSE": "House",
       "EVENT": "Event",
-      "FOOD": "Food",
-      "HOUSING": "Housing",
-      "TRANSPORT": "Transport",
-      "HEALTH": "Health",
-      "ENTERTAINMENT": "Entertainment",
-      "SHOPPING": "Shopping",
       "SUBSCRIPTIONS": "Subscriptions",
       "OTHER": "Other",
       "SALARY": "Salary",
-      "FREELANCE": "Freelance"
+      "FREELANCE": "Freelance",
+      "GROCERIES": "Groceries",
+      "FOOD_DELIVERY": "Food delivery",
+      "BILLS": "Bills",
+      "HOME": "Home improvement",
+      "CAR": "Car",
+      "TAXI": "Taxi",
+      "MEDICINE": "Medicine",
+      "CLOTHES": "Clothes & accessories",
+      "GADGETS": "Gadgets",
+      "ACTIVITIES": "Activities",
+      "BOOKS": "Books",
+      "GIFTS": "Gifts"
     }
   },
   "categoriesSettings": {
-    "title": "Task categories",
+    "title": {
+      "TASK": "Task categories",
+      "EXPENSE": "Expense categories",
+      "INCOME": "Income categories"
+    },
     "empty": "No categories yet. Add your first one below.",
     "add": "Add category",
     "name": "Name",
@@ -229,7 +256,9 @@
     "delete": "Delete {{name}}",
     "deleteTitle": "Delete category?",
     "deleteBody_one": "“{{name}}” will be deleted. {{count}} task will be left without a category.",
-    "deleteBody_other": "“{{name}}” will be deleted. {{count}} tasks will be left without a category."
+    "deleteBody_other": "“{{name}}” will be deleted. {{count}} tasks will be left without a category.",
+    "deleteMoneyBody_one": "“{{name}}” will be deleted. {{count}} record will be left without a category.",
+    "deleteMoneyBody_other": "“{{name}}” will be deleted. {{count}} records will be left without a category."
   },
   "tasks": {
     "title": "Tasks",
@@ -794,7 +823,9 @@
       "averageEnergy": "average energy of 5",
       "averageSleepHours": "hours of sleep on average",
       "averageWaterLiters": "liters of water on average",
-      "stretchMinutes": "minutes of stretching"
+      "stretchMinutes": "minutes of stretching",
+      "spent": "spent",
+      "noSpendDays": "days without spending"
     },
     "unfinished": "Not finished",
     "allDone": "Nothing is left over.",
@@ -811,5 +842,155 @@
     "makeTasks_one": "Add {{count}} task for the week",
     "makeTasks_other": "Add {{count}} tasks for the week",
     "tasksMade": "The focus is in your tasks for the week."
+  },
+  "finance": {
+    "open": "Open finance",
+    "today": "Money today",
+    "canSpend": "You can still spend today",
+    "overToday": "Over the amount for today",
+    "leftMonth_one": "{{amount}} left for the last day of the month",
+    "leftMonth_other": "{{amount}} left for {{count}} days, after bills and savings",
+    "overMonth": "The month is {{amount}} short, counting bills and savings",
+    "needsIncome": "Add your income for the month to see how much you can spend each day.",
+    "spentAmount": "How much did you spend?",
+    "addExpense": "Add",
+    "dueSoon": "Bills to pay",
+    "dueOn": "due {{date}}",
+    "lateSince": "late since {{date}}",
+    "pay": "Paid",
+    "payNamed": "Paid: {{name}}",
+    "type": "Type",
+    "types": {
+      "INCOME": "Income",
+      "EXPENSE": "Expense"
+    },
+    "new": {
+      "INCOME": "New income",
+      "EXPENSE": "New expense"
+    },
+    "editTransaction": "Edit",
+    "amount": "Amount",
+    "date": "Date",
+    "category": "Category",
+    "noCategory": "No category",
+    "source": "Source (optional)",
+    "what": "What for (optional)",
+    "notes": "Notes",
+    "tabs": {
+      "month": "Month",
+      "bills": "Every month",
+      "savings": "Savings and debts",
+      "year": "Year"
+    },
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "income": "Income",
+    "expenses": "Expenses",
+    "balance": "Balance",
+    "change": "{{percent}}% from last month",
+    "byCategory": "Expenses by category",
+    "noExpenses": "No expenses this month.",
+    "top": "Largest expenses",
+    "transactions": "Transactions",
+    "filters": {
+      "ALL": "All",
+      "EXPENSE": "Expenses",
+      "INCOME": "Income"
+    },
+    "search": "Search",
+    "nothing": "Nothing here yet.",
+    "regular": "every month",
+    "editNamed": "Edit: {{name}}",
+    "deleteNamed": "Delete: {{name}}",
+    "deleteTitle": "Delete this?",
+    "deleteBody": "“{{name}}”, {{amount}}, will be deleted for good.",
+    "deletePayment": "“{{name}}”, {{amount}}, will be deleted and will be waiting to be paid again.",
+    "manageCategories": "Change the categories in Settings",
+    "month": "Month",
+    "total": "Total",
+    "yearTitle": "{{year}} by month",
+    "yearSummary": "Income {{income}}, expenses {{expenses}}",
+    "noSpend": {
+      "title": "Days without spending",
+      "empty": "They are counted from your first transaction.",
+      "count_one": "{{count}} day of {{total}}",
+      "count_other": "{{count}} days of {{total}}",
+      "day": "no spending",
+      "spent": "spent {{amount}}",
+      "hint": "Monthly bills do not count as spending."
+    },
+    "bills": {
+      "new": "New monthly payment",
+      "edit": "Edit monthly payment",
+      "hint": "Rent, phone, subscriptions, salary. They are kept aside before the app says how much you can spend.",
+      "name": "Name",
+      "day": "Day of the month",
+      "EXPENSE": "Bills",
+      "INCOME": "Regular income",
+      "total": "{{amount}} a month",
+      "empty": {
+        "EXPENSE": "No bills yet.",
+        "INCOME": "No regular income yet. Add your salary here."
+      },
+      "done": {
+        "EXPENSE": "Paid",
+        "INCOME": "Received"
+      },
+      "mark": {
+        "EXPENSE": "Paid",
+        "INCOME": "Received"
+      },
+      "deleteTitle": "Delete the monthly payment?",
+      "deleteBody": "“{{name}}” will no longer be expected. What was already paid stays."
+    },
+    "savings": {
+      "new": "New goal or debt",
+      "edit": "Edit",
+      "empty": "Nothing yet. What are you saving for?",
+      "kinds": {
+        "SAVING": "Saving",
+        "DEBT": "Debt"
+      },
+      "name": {
+        "SAVING": "What for?",
+        "DEBT": "What do you owe?"
+      },
+      "target": {
+        "SAVING": "Amount to collect",
+        "DEBT": "Amount owed"
+      },
+      "monthly": "Every month (optional)",
+      "date": "By date (optional)",
+      "hint": "The monthly amount is kept aside, and shows when you will be done.",
+      "saved": {
+        "SAVING": "Saved",
+        "DEBT": "Paid back"
+      },
+      "of": "{{value}} of {{target}}",
+      "remaining": "{{amount}} to go",
+      "reached": {
+        "SAVING": "You did it!",
+        "DEBT": "Debt-free!"
+      },
+      "finish": {
+        "SAVING": "Ready in {{month}}",
+        "DEBT": "Debt-free in {{month}}"
+      },
+      "leftThisMonth": "{{amount}} more this month",
+      "needed": "{{amount}} a month to make it by {{date}}",
+      "amountFor": "Amount for {{name}}",
+      "add": {
+        "SAVING": "Put in",
+        "DEBT": "Pay back"
+      },
+      "takeOut": "Take out",
+      "history_one": "{{count}} entry",
+      "history_other": "{{count}} entries",
+      "undo": "Remove {{amount}} from {{date}}",
+      "deleteTitle": "Delete it?",
+      "deleteBody": "“{{name}}” and its history will be deleted for good."
+    }
   }
 }

@@ -8,10 +8,11 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Field, Input } from '@/components/ui/Field'
+import { FINANCE_KEY } from '@/features/finance/hooks'
 import { categoriesApi } from '@/features/tasks/api'
 import { CATEGORIES_KEY, TASKS_KEY, useCategories } from '@/features/tasks/hooks'
 import { categoryLabel } from '@/features/tasks/labels'
-import type { Category, CategoryInput } from '@/features/tasks/types'
+import type { Category, CategoryInput, CategoryKind } from '@/features/tasks/types'
 import { errorMessage } from '@/lib/errors'
 
 const schema = z.object({
@@ -24,13 +25,23 @@ type Values = z.infer<typeof schema>
 interface FormProps {
   initial: Values
   submitLabel: string
+  /** Only a task category can be an event. */
+  canBeEvent: boolean
   pending: boolean
   error: string | null
   onSubmit: (values: Values) => void
   onCancel?: () => void
 }
 
-function CategoryForm({ initial, submitLabel, pending, error, onSubmit, onCancel }: FormProps) {
+function CategoryForm({
+  initial,
+  submitLabel,
+  canBeEvent,
+  pending,
+  error,
+  onSubmit,
+  onCancel,
+}: FormProps) {
   const { t } = useTranslation()
   const { register, handleSubmit, reset, formState } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -63,10 +74,12 @@ function CategoryForm({ initial, submitLabel, pending, error, onSubmit, onCancel
             />
           )}
         </Field>
-        <label className="flex items-center gap-2 pb-2 text-sm">
-          <input type="checkbox" className="accent-brown-600" {...register('event')} />
-          {t('categoriesSettings.event')}
-        </label>
+        {canBeEvent && (
+          <label className="flex items-center gap-2 pb-2 text-sm">
+            <input type="checkbox" className="accent-brown-600" {...register('event')} />
+            {t('categoriesSettings.event')}
+          </label>
+        )}
       </div>
       {error && (
         <p role="alert" className="text-sm text-red-700">
@@ -87,11 +100,11 @@ function CategoryForm({ initial, submitLabel, pending, error, onSubmit, onCancel
   )
 }
 
-/** Settings → Task categories (SPEC 3.9): add, rename, recolour, mark as event, reorder, delete. */
-export function CategoriesSettings() {
+/** Add, rename, recolour, mark as event, reorder and delete the categories of one kind. */
+export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const { data: categories = [], isPending } = useCategories('TASK')
+  const { data: categories = [], isPending } = useCategories(kind)
   const [editing, setEditing] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Category | null>(null)
 
@@ -99,6 +112,7 @@ export function CategoriesSettings() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY }),
       queryClient.invalidateQueries({ queryKey: TASKS_KEY }),
+      queryClient.invalidateQueries({ queryKey: FINANCE_KEY }),
     ])
   const create = useMutation({
     mutationFn: (input: CategoryInput) => categoriesApi.create(input),
@@ -119,7 +133,7 @@ export function CategoriesSettings() {
     },
   })
   const reorder = useMutation({
-    mutationFn: (ids: string[]) => categoriesApi.reorder('TASK', ids),
+    mutationFn: (ids: string[]) => categoriesApi.reorder(kind, ids),
     onSuccess: refresh,
   })
 
@@ -132,7 +146,7 @@ export function CategoriesSettings() {
 
   return (
     <section className="max-w-lg space-y-4 rounded-lg border border-sand-200 bg-white p-4">
-      <h2 className="text-lg font-semibold">{t('categoriesSettings.title')}</h2>
+      <h2 className="text-lg font-semibold">{t(`categoriesSettings.title.${kind}`)}</h2>
 
       {isPending ? (
         <p>{t('common.loading')}</p>
@@ -146,6 +160,7 @@ export function CategoriesSettings() {
                 <CategoryForm
                   initial={{ name: categoryLabel(t, c), color: c.color, event: c.event }}
                   submitLabel={t('common.save')}
+                  canBeEvent={kind === 'TASK'}
                   pending={update.isPending}
                   error={update.isError ? errorMessage(t, update.error) : null}
                   onSubmit={(v) => update.mutate({ id: c.id, ...v })}
@@ -217,19 +232,25 @@ export function CategoriesSettings() {
         <CategoryForm
           initial={{ name: '', color: '#7a5c3e', event: false }}
           submitLabel={t('categoriesSettings.add')}
+          canBeEvent={kind === 'TASK'}
           pending={create.isPending}
           error={create.isError ? errorMessage(t, create.error) : null}
-          onSubmit={(v) => create.mutate({ kind: 'TASK', ...v })}
+          onSubmit={(v) => create.mutate({ kind, ...v })}
         />
       </div>
 
       {deleting && (
         <ConfirmDialog
           title={t('categoriesSettings.deleteTitle')}
-          message={t('categoriesSettings.deleteBody', {
-            count: deleting.usageCount,
-            name: categoryLabel(t, deleting),
-          })}
+          message={t(
+            kind === 'TASK'
+              ? 'categoriesSettings.deleteBody'
+              : 'categoriesSettings.deleteMoneyBody',
+            {
+              count: deleting.usageCount,
+              name: categoryLabel(t, deleting),
+            },
+          )}
           confirmLabel={t('common.delete')}
           busy={remove.isPending}
           onCancel={() => setDeleting(null)}

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { PercentBars } from '@/components/charts/PercentBars'
 import { Card } from '@/components/ui/Card'
+import { useMoney } from '@/features/finance/money'
 import { habitLabel } from '@/features/habits/labels'
 import { formatNumber } from '@/lib/numbers'
 import type { WeeklyReview } from './api'
@@ -8,6 +9,7 @@ import type { WeeklyReview } from './api'
 /** What the rest of the app remembers about the week. */
 export function WeekSummary({ summary, enabledModules }: Props) {
   const { t, i18n } = useTranslation()
+  const money = useMoney()
   const numbers = [
     { key: 'tasksDone', module: 'tasks' },
     { key: 'workouts', module: 'fitness' },
@@ -16,6 +18,8 @@ export function WeekSummary({ summary, enabledModules }: Props) {
     { key: 'averageSleepHours', module: 'fitness' },
     { key: 'averageWaterLiters', module: 'fitness' },
     { key: 'stretchMinutes', module: 'fitness' },
+    { key: 'spent', module: 'finance' },
+    { key: 'noSpendDays', module: 'finance' },
   ] as const
 
   return (
@@ -28,7 +32,9 @@ export function WeekSummary({ summary, enabledModules }: Props) {
               <div key={key} className="flex flex-col-reverse justify-end">
                 <dt className="text-xs text-brown-600">{t(`review.numbers.${key}`)}</dt>
                 <dd className="font-display text-2xl">
-                  {formatNumber(summary[key], i18n.language)}
+                  {key === 'spent' && summary.spent !== null
+                    ? money(summary.spent)
+                    : formatNumber(summary[key], i18n.language)}
                 </dd>
               </div>
             ))}

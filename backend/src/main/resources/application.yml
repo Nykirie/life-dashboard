@@ -39,7 +39,7 @@ management:
 
 app:
   storage-path: ${APP_STORAGE_PATH:./storage}
-  modules-enabled: ${APP_MODULES_ENABLED:tasks,habits,thoughts,goals,vision,mood,reflections,review,fitness,meals,challenges}
+  modules-enabled: ${APP_MODULES_ENABLED:tasks,habits,thoughts,goals,vision,mood,reflections,review,fitness,meals,challenges,finance}
   initial-user:
     email: ${APP_INITIAL_USER_EMAIL:}
     password: ${APP_INITIAL_USER_PASSWORD:}
