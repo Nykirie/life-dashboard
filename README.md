@@ -1,7 +1,8 @@
 # Life Dashboard
 
 Personal life dashboard: tasks, habits, goals, a vision page, a daily thought, mood, workouts, stretching,
-meals, challenges, money, a weekly review and a monthly reflection. See `SPEC.md`.
+meals, challenges, money, a weekly review and a monthly reflection. See `SPEC.md`, and
+`DESIGN.md` for how it looks.
 
 ## Daily use (Mac, Docker Desktop)
 
