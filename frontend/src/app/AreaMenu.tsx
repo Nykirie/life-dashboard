@@ -13,7 +13,7 @@ export function AreaMenu({ group }: { group: NavGroup }) {
   return (
     <nav
       aria-label={name}
-      className="min-w-0 shrink-0 rounded-2xl bg-sage p-2 text-white md:sticky md:top-21.5 md:w-60 md:self-start md:p-3"
+      className="min-w-0 shrink-0 rounded-2xl bg-sage p-2 text-white md:sticky md:top-28.5 md:w-60 md:self-start md:p-3"
     >
       <p className="hidden px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide md:block">
         {name}
