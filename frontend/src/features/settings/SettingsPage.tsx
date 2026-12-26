@@ -12,6 +12,7 @@ import type { Me } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { errorMessage } from '@/lib/errors'
 import { CategoriesSettings } from './CategoriesSettings'
+import { OptionalPages } from './OptionalPages'
 
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'BGN', 'CHF']
 
@@ -229,7 +230,13 @@ export function AccountPage() {
 
 export function PreferencesPage() {
   const { data: me } = useMe()
-  return me ? <PreferencesForm key={me.locale} me={me} /> : null
+  if (!me) return null
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+      <OptionalPages me={me} />
+      <PreferencesForm key={me.locale} me={me} />
+    </div>
+  )
 }
 
 export function CategoriesPage() {

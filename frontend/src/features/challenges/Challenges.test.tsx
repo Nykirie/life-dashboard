@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
@@ -43,31 +43,6 @@ describe('ChallengesPage', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /Read/ }))
 
     expect(setKept).toHaveBeenCalledWith('c1', 'r1', yesterday, true)
-  })
-
-  it('starts the 75 days with rules that follow the habits', async () => {
-    vi.spyOn(challengesApi, 'list').mockResolvedValue([])
-    const create = vi.spyOn(challengesApi, 'create').mockResolvedValue(challenge())
-    renderWithProviders(<ChallengesPage />)
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Start the 75 days' }))
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }))
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(create).toHaveBeenCalledWith({
-      name: '75 days challenge',
-      description: null,
-      startDate: today,
-      durationDays: 75,
-      strict: true,
-      rules: [
-        { text: 'Workout', habitKey: 'WORKOUT' },
-        { text: 'Read', habitKey: 'READ' },
-        { text: 'Drink 2 l of water', habitKey: 'WATER' },
-        { text: 'Eat well', habitKey: null },
-        { text: 'No negativity', habitKey: null },
-      ],
-    })
   })
 })
 

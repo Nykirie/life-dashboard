@@ -61,6 +61,17 @@ export interface ShoppingItem {
   count: number
 }
 
+/** What to save so that a meal is ticked or not. */
+export const withEaten = (meal: Meal, eaten: boolean): MealInput => ({
+  date: meal.date,
+  mealType: meal.mealType,
+  servings: meal.servings,
+  eaten,
+  ...(meal.recipeId
+    ? { recipeId: meal.recipeId, text: null, macros: null }
+    : { recipeId: null, text: meal.name, macros: meal.macros }),
+})
+
 const send = <T>(path: string, method: string, value?: unknown) =>
   apiRequest<T>(path, { method, body: value === undefined ? undefined : JSON.stringify(value) })
 const of = (weekStart: string) => `?${new URLSearchParams({ weekStart })}`

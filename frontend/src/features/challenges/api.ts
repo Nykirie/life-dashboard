@@ -34,6 +34,9 @@ export interface ChallengeInput {
   rules: { text: string; habitKey: string | null }[]
 }
 
+/** Running now or about to start. */
+export const isOpen = ({ status }: Challenge) => status === 'ACTIVE' || status === 'UPCOMING'
+
 const post = <T>(path: string, value?: unknown) =>
   apiRequest<T>(path, {
     method: 'POST',

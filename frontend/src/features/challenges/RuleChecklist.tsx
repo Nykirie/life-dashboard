@@ -29,11 +29,18 @@ function RuleCheck({ id, rule, date }: { id: string; rule: ChallengeRule; date: 
   )
 }
 
+interface Props {
+  challenge: Challenge
+  date: string
+  /** Only some of the rules. */
+  rules?: ChallengeRule[]
+}
+
 /** The rules of a challenge for one day. */
-export function RuleChecklist({ challenge, date }: { challenge: Challenge; date: string }) {
+export function RuleChecklist({ challenge, date, rules = challenge.rules }: Props) {
   return (
     <ul className="space-y-1 text-sm">
-      {challenge.rules.map((rule) => (
+      {rules.map((rule) => (
         <RuleCheck key={`${rule.id}-${date}`} id={challenge.id} rule={rule} date={date} />
       ))}
     </ul>

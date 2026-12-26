@@ -1,12 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import { categoriesApi, tasksApi } from './api'
-import { todayIn } from './dates'
-import TasksPage from './TasksPage'
+import { todayIn, weekStartOf } from './dates'
 import WeekPage from './WeekPage'
 import type { Category, Task } from './types'
 
@@ -39,81 +37,50 @@ const travel: Category = {
   usageCount: 0,
 }
 
-function mockApi(data: { range?: Task[]; overdue?: Task[]; inbox?: Task[] } = {}) {
+function mockApi(data: { range?: Task[]; inbox?: Task[] } = {}) {
   vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
   vi.spyOn(categoriesApi, 'list').mockResolvedValue([travel])
   vi.spyOn(tasksApi, 'range').mockResolvedValue(data.range ?? [])
-  vi.spyOn(tasksApi, 'overdue').mockResolvedValue(data.overdue ?? [])
   vi.spyOn(tasksApi, 'inbox').mockResolvedValue(data.inbox ?? [])
 }
 
 beforeEach(() => vi.useRealTimers())
 afterEach(() => vi.restoreAllMocks())
 
-describe('TasksPage – day view', () => {
-  it('shows today’s tasks sorted as returned, with the time and category', async () => {
+describe('WeekPage', () => {
+  it('shows today’s tasks with the time and category', async () => {
     mockApi({ range: [task({ title: 'Call mom', startTime: '14:30:00', categoryId: travel.id })] })
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
+    renderWithProviders(<WeekPage />, { route: '/week' })
 
-    expect(await screen.findByRole('button', { name: /Call mom/ })).toHaveTextContent('14:30')
+    expect(await screen.findByRole('button', { name: /Call mom$/ })).toHaveTextContent('14:30')
     expect(screen.getByTitle('Travel')).toBeInTheDocument()
-  })
-
-  it('shows overdue tasks and moves one to today', async () => {
-    const late = task({ title: 'Pay bill', plannedDate: '2020-01-01' })
-    mockApi({ overdue: [late] })
-    const move = vi
-      .spyOn(tasksApi, 'moveToToday')
-      .mockResolvedValue({ ...late, plannedDate: today })
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
-
-    const overdue = await screen.findByRole('region', { name: 'Overdue' })
-    await userEvent.click(within(overdue).getByRole('button', { name: 'Move to today' }))
-
-    expect(move).toHaveBeenCalledWith(late.id)
-  })
-
-  it('labels overdue week tasks as last week', async () => {
-    mockApi({ overdue: [task({ title: 'Plan', horizon: 'WEEK', plannedDate: '2020-01-06' })] })
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
-
-    expect(await screen.findByText('Last week')).toBeInTheDocument()
   })
 
   it('marks a task done from the checkbox', async () => {
     const walk = task({ title: 'Walk' })
     mockApi({ range: [walk] })
     const update = vi.spyOn(tasksApi, 'update').mockResolvedValue({ ...walk, status: 'DONE' })
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
+    renderWithProviders(<WeekPage />, { route: '/week' })
 
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Mark “Walk” as done' }))
 
     expect(update).toHaveBeenCalledWith(walk.id, { status: 'DONE' })
   })
 
-  it('shows an empty state with a button to create the first task', async () => {
-    mockApi()
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
-
-    expect(await screen.findByText('Nothing planned for this day.')).toBeInTheDocument()
-    await userEvent.click(screen.getAllByRole('button', { name: 'New task' })[1])
-    expect(screen.getByRole('dialog', { name: 'New task' })).toBeInTheDocument()
-  })
-
-  it('creates a task for the viewed day from the drawer', async () => {
+  it('creates a task for the week from the drawer', async () => {
     mockApi()
     const create = vi.spyOn(tasksApi, 'create').mockResolvedValue(task({}))
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
+    renderWithProviders(<WeekPage />, { route: '/week' })
 
-    await userEvent.click((await screen.findAllByRole('button', { name: 'New task' }))[0])
+    await userEvent.click(await screen.findByRole('button', { name: 'New task' }))
     await userEvent.type(screen.getByLabelText('Title'), 'Buy flowers')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Buy flowers',
-        horizon: 'DAY',
-        plannedDate: today,
+        horizon: 'WEEK',
+        plannedDate: weekStartOf(today, sampleMe.weekStart),
         status: 'TODO',
       }),
     )
@@ -122,9 +89,9 @@ describe('TasksPage – day view', () => {
   it('requires a title', async () => {
     mockApi()
     const create = vi.spyOn(tasksApi, 'create')
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
+    renderWithProviders(<WeekPage />, { route: '/week' })
 
-    await userEvent.click((await screen.findAllByRole('button', { name: 'New task' }))[0])
+    await userEvent.click(await screen.findByRole('button', { name: 'New task' }))
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('This field is required')).toBeInTheDocument()
@@ -135,9 +102,9 @@ describe('TasksPage – day view', () => {
     const walk = task({ title: 'Walk' })
     mockApi({ range: [walk] })
     const remove = vi.spyOn(tasksApi, 'remove').mockResolvedValue()
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
+    renderWithProviders(<WeekPage />, { route: '/week' })
 
-    await userEvent.click(await screen.findByRole('button', { name: /Walk/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Walk$/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(remove).not.toHaveBeenCalled()
 
@@ -150,9 +117,9 @@ describe('TasksPage – day view', () => {
     mockApi()
     const { ApiError } = await import('@/lib/apiClient')
     vi.spyOn(tasksApi, 'create').mockRejectedValue(new ApiError(400, 'task.category.invalid'))
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
+    renderWithProviders(<WeekPage />, { route: '/week' })
 
-    await userEvent.click((await screen.findAllByRole('button', { name: 'New task' }))[0])
+    await userEvent.click(await screen.findByRole('button', { name: 'New task' }))
     await userEvent.type(screen.getByLabelText('Title'), 'X')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -160,18 +127,16 @@ describe('TasksPage – day view', () => {
       'This category is not available',
     )
   })
-})
 
-describe('TasksPage – other views', () => {
   it('filters by status', async () => {
     mockApi({ range: [task({ title: 'Open one' }), task({ title: 'Finished', status: 'DONE' })] })
-    renderWithProviders(<TasksPage />, { route: '/tasks' })
-    await screen.findByRole('button', { name: /Open one/ })
+    renderWithProviders(<WeekPage />, { route: '/week' })
+    await screen.findByRole('button', { name: /Open one$/ })
 
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'DONE')
 
-    expect(screen.queryByRole('button', { name: /Open one/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Finished/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Open one$/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Finished$/ })).toBeInTheDocument()
   })
 
   it('shows seven day columns and the week strip in the week view', async () => {
@@ -200,18 +165,6 @@ describe('TasksPage – other views', () => {
     await waitFor(() => expect(line).toHaveValue(''))
   })
 
-  it('sends old addresses of the week to its page', async () => {
-    mockApi()
-    renderWithProviders(
-      <Routes>
-        <Route path="/tasks" element={<TasksPage />} />
-        <Route path="/week" element={<WeekPage />} />
-      </Routes>,
-      { route: '/tasks?view=week&date=2026-12-09' },
-    )
-    expect(await screen.findByRole('heading', { name: 'Mon 7' })).toBeInTheDocument()
-  })
-
   it('opens a new task for the clicked day in the week view', async () => {
     mockApi()
     const create = vi.spyOn(tasksApi, 'create').mockResolvedValue(task({}))
@@ -226,35 +179,24 @@ describe('TasksPage – other views', () => {
     )
   })
 
-  it('shows at most three tasks per month cell and a “more” link', async () => {
-    const day = '2026-12-09'
-    mockApi({ range: ['a', 'b', 'c', 'd'].map((title) => task({ title, plannedDate: day })) })
-    renderWithProviders(<TasksPage />, { route: `/tasks?view=month&date=${day}` })
+  it('keeps tasks without a date and of the month below the week', async () => {
+    mockApi({
+      range: [
+        task({ title: 'Renew passport', horizon: 'MONTH', plannedDate: '2026-12-01' }),
+        task({ title: 'Earlier day', plannedDate: '2026-12-02' }),
+      ],
+      inbox: [task({ title: 'Someday', horizon: 'NONE', plannedDate: null })],
+    })
+    renderWithProviders(<WeekPage />, { route: '/week?date=2026-12-09' })
 
-    expect(await screen.findByRole('button', { name: '+1 more' })).toBeInTheDocument()
-    expect(screen.getByRole('table')).toBeInTheDocument()
-  })
+    const undated = await screen.findByRole('region', { name: 'Without a date' })
+    expect(await within(undated).findByText('Someday')).toBeInTheDocument()
+    const month = screen.getByRole('region', { name: 'This month' })
+    expect(within(month).getByText('Renew passport')).toBeInTheDocument()
+    expect(screen.queryByText('Earlier day')).not.toBeInTheDocument()
+    expect(tasksApi.range).toHaveBeenCalledWith('2026-12-01', '2026-12-13')
 
-  it('lists inbox tasks and schedules one through the drawer', async () => {
-    const someday = task({ title: 'Someday', horizon: 'NONE', plannedDate: null })
-    mockApi({ inbox: [someday] })
-    const update = vi.spyOn(tasksApi, 'update').mockResolvedValue(someday)
-    renderWithProviders(<TasksPage />, { route: '/tasks?view=inbox' })
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Schedule' }))
-    expect(screen.getByLabelText('Date')).toHaveValue(today)
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-
-    expect(update).toHaveBeenCalledWith(
-      someday.id,
-      expect.objectContaining({ horizon: 'DAY', plannedDate: today }),
-    )
-  })
-
-  it('shows an empty inbox message', async () => {
-    mockApi()
-    renderWithProviders(<TasksPage />, { route: '/tasks?view=inbox' })
-
-    expect(await screen.findByText(/inbox is empty/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add a task without a date' }))
+    expect(screen.getByLabelText('Plan for')).toHaveValue('NONE')
   })
 })

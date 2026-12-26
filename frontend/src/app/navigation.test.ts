@@ -5,14 +5,24 @@ describe('visibleGroups', () => {
   it('hides items of modules that are not enabled and drops empty groups', () => {
     const groups = visibleGroups(['tasks', 'habits'])
 
-    expect(groups.map((g) => g.id)).toEqual(['lifestyle'])
-    expect(groups[0].items.map((i) => i.id)).toEqual(['planner', 'tasks', 'habits'])
+    expect(groups.map((g) => [g.id, ...g.items.map((i) => i.id)])).toEqual([
+      ['lifestyle', 'planner'],
+      ['review', 'habits'],
+    ])
   })
 
-  it('shows every fitness item when the fitness module is enabled', () => {
-    const items = visibleGroups(['fitness']).flatMap((g) => g.items.map((i) => i.id))
+  it('keeps the body and the food in one area', () => {
+    const groups = visibleGroups(['fitness', 'meals'])
 
-    expect(items).toEqual(['body', 'fitnessPlanner', 'stretching'])
+    expect(groups.map((g) => g.id)).toEqual(['health'])
+    expect(groups[0].items.map((i) => i.id)).toEqual([
+      'body',
+      'fitnessPlanner',
+      'stretching',
+      'meals',
+      'recipes',
+      'shopping',
+    ])
   })
 
   it('returns nothing when no module is enabled', () => {

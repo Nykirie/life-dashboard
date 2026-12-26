@@ -13,7 +13,6 @@ describe('ImportSettings', () => {
   it('sends the file and says what was added', async () => {
     const run = vi.spyOn(importApi, 'run').mockResolvedValue({
       goals: 23,
-      visionSections: 0,
       workoutPlans: 5,
       stretches: 1,
       recipes: 0,

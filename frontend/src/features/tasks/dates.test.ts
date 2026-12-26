@@ -5,7 +5,6 @@ import {
   monthStartOf,
   shiftDate,
   todayIn,
-  viewRange,
   weekDays,
   weekStartOf,
 } from './dates'
@@ -29,28 +28,6 @@ describe('dates', () => {
     expect(grid[0][0]).toBe('2026-11-30')
     expect(grid[grid.length - 1][6]).toBe('2027-01-03')
     expect(grid.every((w) => w.length === 7)).toBe(true)
-  })
-
-  it('loads the month grid for the month view', () => {
-    expect(viewRange('month', '2026-12-09', 'MONDAY')).toEqual({
-      from: '2026-11-30',
-      to: '2027-01-03',
-    })
-  })
-
-  it('loads the week for the week view', () => {
-    expect(viewRange('week', '2026-12-09', 'MONDAY')).toEqual({
-      from: '2026-12-07',
-      to: '2026-12-13',
-    })
-  })
-
-  it('loads week and month together for the day view', () => {
-    // 2026-12-02 is in the week of Nov 30; WEEK tasks of that week are stored on Nov 30
-    expect(viewRange('day', '2026-12-02', 'MONDAY')).toEqual({
-      from: '2026-11-30',
-      to: '2026-12-31',
-    })
   })
 
   it('shifts by the size of the view', () => {

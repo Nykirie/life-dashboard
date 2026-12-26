@@ -1,0 +1,38 @@
+import { Pencil } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { IconButton } from '@/components/ui/IconButton'
+import { Sprig } from '@/components/ui/Sprig'
+import { ThoughtEditor } from './ThoughtEditor'
+
+/** Today's positive thought: written once, then shown as a quote. */
+export function ThoughtToday({ date, thought }: { date: string; thought: string | null }) {
+  const { t } = useTranslation()
+  const [editing, setEditing] = useState(false)
+
+  return (
+    <section aria-label={t('thoughts.today')}>
+      <div className="mb-1.5 flex justify-between gap-3 text-sm">
+        <h3 className="font-medium">{t('thoughts.today')}</h3>
+        <Link to="/thoughts" className="text-muted hover:underline">
+          {t('thoughts.all')}
+        </Link>
+      </div>
+      {thought && !editing ? (
+        <div className="relative flex min-h-24 items-start gap-2 rounded-xl bg-sage-soft p-4 pb-9">
+          <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{thought}</p>
+          <IconButton icon={Pencil} label={t('thoughts.edit')} onClick={() => setEditing(true)} />
+          <Sprig className="absolute bottom-2 right-3 h-7 text-accent" />
+        </div>
+      ) : (
+        <ThoughtEditor
+          key={date}
+          date={date}
+          initial={thought ?? ''}
+          onDone={editing ? () => setEditing(false) : undefined}
+        />
+      )}
+    </section>
+  )
+}

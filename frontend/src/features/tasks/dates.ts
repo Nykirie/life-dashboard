@@ -12,8 +12,8 @@ import {
 import type { Locale } from 'date-fns'
 import type { WeekStart } from '@/features/auth/api'
 
-export type View = 'day' | 'week' | 'month' | 'inbox'
-export const VIEWS: View[] = ['day', 'week', 'month', 'inbox']
+/** How much a page shows at once. */
+export type Period = 'day' | 'week' | 'month'
 
 const ISO = 'yyyy-MM-dd'
 const iso = (d: Date) => format(d, ISO)
@@ -55,40 +55,17 @@ export function monthGrid(date: string, ws: WeekStart): string[][] {
   return weeks
 }
 
-/** Date range to load for a view. Day also loads its week and month, which hold the WEEK/MONTH tasks. */
-export function viewRange(view: View, date: string, ws: WeekStart): { from: string; to: string } {
+export function shiftDate(period: Period, date: string, by: number): string {
   const d = parseISO(date)
-  const week = {
-    from: iso(startOfWeek(d, weekOptions(ws))),
-    to: iso(endOfWeek(d, weekOptions(ws))),
-  }
-  const month = { from: iso(startOfMonth(d)), to: iso(endOfMonth(d)) }
-  switch (view) {
-    case 'week':
-      return week
-    case 'month': {
-      const grid = monthGrid(date, ws)
-      return { from: grid[0][0], to: grid[grid.length - 1][6] }
-    }
-    default:
-      return {
-        from: week.from < month.from ? week.from : month.from,
-        to: week.to > month.to ? week.to : month.to,
-      }
-  }
+  if (period === 'week') return iso(addWeeks(d, by))
+  if (period === 'month') return iso(addMonths(d, by))
+  return iso(addDays(d, by))
 }
 
-export function shiftDate(view: View, date: string, direction: 1 | -1): string {
+export function periodLabel(period: Period, date: string, ws: WeekStart, locale: Locale): string {
   const d = parseISO(date)
-  if (view === 'week') return iso(addWeeks(d, direction))
-  if (view === 'month') return iso(addMonths(d, direction))
-  return iso(addDays(d, direction))
-}
-
-export function periodLabel(view: View, date: string, ws: WeekStart, locale: Locale): string {
-  const d = parseISO(date)
-  if (view === 'month') return format(d, 'LLLL yyyy', { locale })
-  if (view === 'week') {
+  if (period === 'month') return format(d, 'LLLL yyyy', { locale })
+  if (period === 'week') {
     const days = weekDays(date, ws)
     return `${format(parseISO(days[0]), 'd MMM', { locale })} – ${format(parseISO(days[6]), 'd MMM yyyy', { locale })}`
   }
@@ -100,4 +77,5 @@ export const formatDay = (date: string, pattern: string, locale: Locale) =>
 
 /** Droppable ids of the week view. */
 export const WEEK_STRIP = 'week'
+export const NO_DATE = 'no-date'
 export const dayId = (date: string) => `day:${date}`

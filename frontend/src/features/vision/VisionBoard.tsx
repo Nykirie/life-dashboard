@@ -2,7 +2,7 @@ import { ImagePlus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IMAGE_TYPES, fileUrl } from '@/features/files/api'
-import { useVision, useVisionMutations } from './hooks'
+import { useSetBoardImage, useVision } from './hooks'
 
 const action =
   'inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white/90 px-3 py-1.5 text-sm hover:bg-soft has-focus-visible:outline-2 focus-visible:outline-2 outline-accent'
@@ -11,7 +11,7 @@ const action =
 export function VisionBoard() {
   const { t } = useTranslation()
   const { data } = useVision()
-  const { setBoardImage } = useVisionMutations()
+  const setBoardImage = useSetBoardImage()
   if (!data) return null
   const image = data.boardImageFileId
 

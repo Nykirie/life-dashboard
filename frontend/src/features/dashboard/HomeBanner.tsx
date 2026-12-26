@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { fileUrl } from '@/features/files/api'
 import { useVision } from '@/features/vision/hooks'
 
-/** Shown until there is a picture on the vision board. */
+/** Shown while there is no picture of the user's own. */
 function Landscape() {
   return (
     <svg
@@ -34,24 +34,22 @@ function Landscape() {
   )
 }
 
-/** The user's own vision picture on top of the home screen. */
-export function HomeBanner() {
+/** The picture of the vision board on top of the home screen, when the board is switched on. */
+export function HomeBanner({ board }: { board: boolean }) {
   const { t } = useTranslation()
-  const { data } = useVision()
-  const image = data?.boardImageFileId
+  const { data } = useVision(board)
+  const image = board ? data?.boardImageFileId : null
   return (
     <div className="relative h-32 overflow-hidden rounded-2xl bg-sage-soft md:h-40">
       {image && <img src={fileUrl(image)} alt="" className="h-full w-full object-cover" />}
-      {data && !image && (
-        <>
-          <Landscape />
-          <Link
-            to="/vision-board"
-            className="absolute bottom-3 right-3 rounded-xl bg-white/90 px-3 py-1.5 text-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            {t('dashboard.ownPicture')}
-          </Link>
-        </>
+      {image === null && <Landscape />}
+      {board && (
+        <Link
+          to="/vision-board"
+          className="absolute bottom-3 right-3 rounded-xl bg-white/90 px-3 py-1.5 text-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {t('dashboard.openBoard')}
+        </Link>
       )}
     </div>
   )

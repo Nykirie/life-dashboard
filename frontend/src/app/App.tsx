@@ -21,15 +21,14 @@ import ReflectionsPage from '@/features/reflections/ReflectionsPage'
 import ReviewPage from '@/features/review/ReviewPage'
 import { ImportSettings } from '@/features/settings/ImportSettings'
 import { AccountPage, CategoriesPage, PreferencesPage } from '@/features/settings/SettingsPage'
-import TasksPage from '@/features/tasks/TasksPage'
 import WeekPage from '@/features/tasks/WeekPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
 import VisionBoardPage from '@/features/vision/VisionBoardPage'
-import VisionPage from '@/features/vision/VisionPage'
 import { setUnauthorizedHandler } from '@/lib/apiClient'
 import AppLayout from './AppLayout'
 import ComingSoonPage from './ComingSoonPage'
 import ModuleRoute from './ModuleRoute'
+import MovedPage from './MovedPage'
 import NotFoundPage from './NotFoundPage'
 import RequireAuth from './RequireAuth'
 import { navGroups, routePath } from './navigation'
@@ -43,14 +42,12 @@ setUnauthorizedHandler(() => queryClient.setQueryData(ME_KEY, null))
 
 /** Finished pages; each is reachable only while its module is enabled. */
 const pages = [
-  { path: '/tasks', module: 'tasks', element: <TasksPage /> },
   { path: '/week', module: 'tasks', element: <WeekPage /> },
   { path: '/habits', module: 'habits', element: <HabitsPage /> },
   { path: '/habits/manage', module: 'habits', element: <HabitsManagePage /> },
   { path: '/habits/:id', module: 'habits', element: <HabitDetailPage /> },
   { path: '/thoughts', module: 'thoughts', element: <ThoughtsPage /> },
   { path: '/goals', module: 'goals', element: <GoalsPage /> },
-  { path: '/vision', module: 'vision', element: <VisionPage /> },
   { path: '/vision-board', module: 'vision', element: <VisionBoardPage /> },
   { path: '/mood', module: 'mood', element: <MoodPage /> },
   { path: '/review', module: 'review', element: <ReviewPage /> },
@@ -114,6 +111,9 @@ export default function App() {
                   }
                 />
               ))}
+              {/* Pages that became part of another one. */}
+              <Route path="/tasks" element={<MovedPage to="/week" keeps="date" />} />
+              <Route path="/vision" element={<MovedPage to="/goals" />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>

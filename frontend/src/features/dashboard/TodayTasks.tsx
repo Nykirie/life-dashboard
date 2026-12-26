@@ -9,13 +9,19 @@ import { Input } from '@/components/ui/Field'
 import { TaskDrawer } from '@/features/tasks/TaskDrawer'
 import { TaskRow } from '@/features/tasks/TaskRow'
 import { useCategories, useTaskMutations } from '@/features/tasks/hooks'
+import { formatDay } from '@/features/tasks/dates'
+import type { WeekStart } from '@/features/auth/api'
+import { useDateLocale } from '@/lib/useDateLocale'
+import { MiniCalendar } from './MiniCalendar'
 import type { Task } from '@/features/tasks/types'
 import type { Dashboard } from './types'
 
 const SUBHEADING = 'mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted'
 
-export function TodayTasks({ data }: { data: Dashboard }) {
+/** Everything to do: late, today, this week and this month, with the month below. */
+export function TodayTasks({ data, weekStart }: { data: Dashboard; weekStart: WeekStart }) {
   const { t } = useTranslation()
+  const locale = useDateLocale()
   const { data: categories = [] } = useCategories('TASK')
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
   const { create, update, moveToToday } = useTaskMutations()
@@ -61,15 +67,16 @@ export function TodayTasks({ data }: { data: Dashboard }) {
 
   return (
     <Card
-      title={t('dashboard.todayTasks')}
+      title={t('tasks.title')}
       icon={ListTodo}
+      className="flex flex-col"
       action={
         <Link to="/week" className="text-sm text-muted hover:underline">
           {t('dashboard.openWeek')}
         </Link>
       }
     >
-      <div className="space-y-4">
+      <div className="mb-5 space-y-4">
         {data.overdue.length > 0 && (
           <section aria-label={t('tasks.overdue')}>
             <h3 className={SUBHEADING}>{t('tasks.overdue')}</h3>
@@ -77,24 +84,34 @@ export function TodayTasks({ data }: { data: Dashboard }) {
               {data.overdue.map((task) =>
                 row(
                   task,
-                  <Button
-                    variant="secondary"
-                    className="!px-2 !py-0.5 text-xs"
-                    onClick={() => moveToToday.mutate(task.id)}
-                  >
-                    {t('tasks.moveToToday')}
-                  </Button>,
+                  <>
+                    {task.horizon !== 'DAY' && (
+                      <span className="shrink-0 text-xs text-muted">
+                        {t(task.horizon === 'WEEK' ? 'tasks.lastWeek' : 'tasks.lastMonth')}
+                      </span>
+                    )}
+                    <Button
+                      variant="secondary"
+                      className="shrink-0 !px-2 !py-0.5 text-xs"
+                      onClick={() => moveToToday.mutate(task.id)}
+                    >
+                      {t('tasks.moveToToday')}
+                    </Button>
+                  </>,
                 ),
               )}
             </div>
           </section>
         )}
 
-        {data.today.length === 0 ? (
-          <p className="text-sm text-muted">{t('dashboard.noTasks')}</p>
-        ) : (
-          <div className="space-y-1.5">{data.today.map((task) => row(task))}</div>
-        )}
+        <section aria-label={t('tasks.today')}>
+          <h3 className={SUBHEADING}>{t('tasks.today')}</h3>
+          {data.today.length === 0 ? (
+            <p className="text-sm text-muted">{t('dashboard.noTasks')}</p>
+          ) : (
+            <div className="space-y-1.5">{data.today.map((task) => row(task))}</div>
+          )}
+        </section>
 
         <form onSubmit={add} className="flex gap-2">
           <Input
@@ -114,21 +131,16 @@ export function TodayTasks({ data }: { data: Dashboard }) {
         </form>
         <ErrorNote error={create.error ?? update.error ?? moveToToday.error} />
 
-        {later.length > 0 && (
-          <details className="rounded-xl bg-wash p-3">
-            <summary className="cursor-pointer text-sm">
-              {t('tasks.thisWeek')} / {t('tasks.thisMonth')}
-            </summary>
-            <div className="mt-3 space-y-3">
-              {later.map((group) => (
-                <div key={group.key}>
-                  <h3 className={SUBHEADING}>{t(group.key)}</h3>
-                  <div className="space-y-1.5">{group.tasks.map((task) => row(task))}</div>
-                </div>
-              ))}
-            </div>
-          </details>
-        )}
+        {later.map((group) => (
+          <section key={group.key} aria-label={t(group.key)}>
+            <h3 className={SUBHEADING}>{t(group.key)}</h3>
+            <div className="space-y-1.5">{group.tasks.map((task) => row(task))}</div>
+          </section>
+        ))}
+      </div>
+      <div className="mt-auto border-t border-line pt-4">
+        <h3 className={`${SUBHEADING} text-center`}>{formatDay(data.date, 'LLLL yyyy', locale)}</h3>
+        <MiniCalendar today={data.date} weekStart={weekStart} dots={data.monthDots} />
       </div>
       {open && (
         <TaskDrawer

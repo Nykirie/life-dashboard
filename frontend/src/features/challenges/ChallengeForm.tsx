@@ -11,37 +11,25 @@ import { useChallengeMutations } from './hooks'
 
 /** Starter habits a rule can follow. */
 const HABIT_KEYS = ['WORKOUT', 'STRETCH', 'READ', 'WATER', 'SLEEP']
-const TEMPLATE_RULES = [
-  { id: 'workout', habitKey: 'WORKOUT' },
-  { id: 'read', habitKey: 'READ' },
-  { id: 'water', habitKey: 'WATER' },
-  { id: 'food', habitKey: '' },
-  { id: 'positive', habitKey: '' },
-]
 
 let nextKey = 0
 const row = (text = '', habitKey = '') => ({ key: nextKey++, text, habitKey })
 
 interface Props {
   today: string
-  /** Starts filled in with the "75 days" challenge. */
-  template: boolean
+  onCreated: () => void
   onClose: () => void
 }
 
-export function ChallengeForm({ today, template, onClose }: Props) {
+export function ChallengeForm({ today, onCreated, onClose }: Props) {
   const { t } = useTranslation()
   const { create } = useChallengeMutations()
-  const [name, setName] = useState(template ? t('challenges.template.name') : '')
+  const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [startDate, setStartDate] = useState(today)
-  const [days, setDays] = useState(template ? '75' : '30')
-  const [strict, setStrict] = useState(template)
-  const [rules, setRules] = useState(() =>
-    template
-      ? TEMPLATE_RULES.map((r) => row(t(`challenges.template.${r.id}`), r.habitKey))
-      : [row()],
-  )
+  const [days, setDays] = useState('30')
+  const [strict, setStrict] = useState(false)
+  const [rules, setRules] = useState(() => [row()])
   const change = (key: number, patch: { text?: string; habitKey?: string }) =>
     setRules(rules.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
@@ -56,7 +44,12 @@ export function ChallengeForm({ today, template, onClose }: Props) {
         strict,
         rules: rules.map(({ text, habitKey }) => ({ text, habitKey: habitKey || null })),
       },
-      { onSuccess: onClose },
+      {
+        onSuccess: () => {
+          onCreated()
+          onClose()
+        },
+      },
     )
   }
 

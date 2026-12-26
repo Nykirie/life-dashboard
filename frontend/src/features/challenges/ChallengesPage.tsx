@@ -1,14 +1,13 @@
-import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/Button'
+import { Link } from 'react-router-dom'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { useToday } from '@/lib/useToday'
 import { ChallengeCard } from './ChallengeCard'
-import { ChallengeForm } from './ChallengeForm'
+import { isOpen } from './api'
 import type { Challenge } from './api'
 import { useChallengeMutations, useChallenges } from './hooks'
 
@@ -17,13 +16,11 @@ function ChallengesContent({ me }: { me: Me }) {
   const today = useToday(me.timeZone)
   const { data: challenges = [], isPending, error } = useChallenges()
   const { restart, abandon, remove } = useChallengeMutations()
-  const [form, setForm] = useState<{ template: boolean } | null>(null)
   const [asking, setAsking] = useState<{
     action: 'abandon' | 'delete'
     challenge: Challenge
   } | null>(null)
-  const open = (c: Challenge) => c.status === 'ACTIVE' || c.status === 'UPCOMING'
-  const sorted = [...challenges.filter(open), ...challenges.filter((c) => !open(c))]
+  const sorted = [...challenges.filter(isOpen), ...challenges.filter((c) => !isOpen(c))]
   const busy = restart.isPending || abandon.isPending || remove.isPending
 
   const confirm = () => {
@@ -34,22 +31,14 @@ function ChallengesContent({ me }: { me: Me }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2">
-        <Button
-          className="inline-flex items-center gap-1"
-          onClick={() => setForm({ template: true })}
-        >
-          <Plus size={16} aria-hidden /> {t('challenges.startTemplate')}
-        </Button>
-        <Button variant="secondary" onClick={() => setForm({ template: false })}>
-          {t('challenges.own')}
-        </Button>
-      </div>
       <ErrorNote error={error ?? restart.error ?? abandon.error ?? remove.error} />
       {isPending && <p>{t('common.loading')}</p>}
       {!isPending && !error && challenges.length === 0 && (
         <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
-          {t('challenges.empty')}
+          {t('challenges.empty')}{' '}
+          <Link to="/settings/preferences" className="underline">
+            {t('nav.settings')}
+          </Link>
         </p>
       )}
       <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -65,7 +54,6 @@ function ChallengesContent({ me }: { me: Me }) {
           />
         ))}
       </div>
-      {form && <ChallengeForm {...form} today={today} onClose={() => setForm(null)} />}
       {asking && (
         <ConfirmDialog
           title={t(`challenges.${asking.action}Title`)}

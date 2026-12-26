@@ -9,7 +9,7 @@ import { formatNumber } from '@/lib/numbers'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { MealForm } from './MealForm'
 import { TargetsForm } from './TargetsForm'
-import { MEAL_TYPES } from './api'
+import { MEAL_TYPES, withEaten } from './api'
 import type { Meal } from './api'
 import { useMealMutations, useMealWeek, useRecipes } from './hooks'
 
@@ -26,19 +26,8 @@ export function WeekTab({ weekStart, today }: { weekStart: string; today: string
   const empty = data?.days.every((d) => d.entries.length === 0)
   const goal = data?.targets?.calories ?? null
 
-  const toggle = ({ id, date, mealType, recipeId, name, servings, eaten, macros }: Meal) =>
-    saveMeal.mutate({
-      id,
-      input: {
-        date,
-        mealType,
-        servings,
-        eaten: !eaten,
-        ...(recipeId
-          ? { recipeId, text: null, macros: null }
-          : { recipeId: null, text: name, macros }),
-      },
-    })
+  const toggle = (meal: Meal) =>
+    saveMeal.mutate({ id: meal.id, input: withEaten(meal, !meal.eaten) })
 
   return (
     <div className="space-y-4">

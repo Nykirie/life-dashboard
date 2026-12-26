@@ -13,6 +13,8 @@ export const sampleMe: Me = {
   timeZone: 'Europe/Sofia',
   weekStart: 'MONDAY',
   currency: 'EUR',
+  showChallenges: false,
+  showVisionBoard: false,
   enabledModules: ['tasks', 'habits', 'thoughts'],
 }
 

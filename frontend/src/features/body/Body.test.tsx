@@ -18,6 +18,9 @@ let stored: BodyDay | null
 beforeEach(() => {
   stored = null
   localStorage.clear()
+  vi.spyOn(fitnessApi, 'plans').mockResolvedValue([])
+  vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
+  vi.spyOn(fitnessApi, 'progress').mockResolvedValue([])
   vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, enabledModules: ['fitness'] })
   vi.spyOn(dashboardApi, 'get').mockImplementation(async () =>
     dashboard({ date: today, body: stored }),
@@ -28,7 +31,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-describe('BodyCard', () => {
+describe('the body in My day', () => {
   it('adds up quick taps and keeps the other values', async () => {
     renderWithProviders(<DashboardPage />)
     const add = await screen.findByRole('button', { name: 'Add 250 ml of water' })
@@ -79,7 +82,6 @@ describe('BodyCard', () => {
 describe('BodyPage', () => {
   it('shows the workouts of the day together with water and sleep', async () => {
     vi.spyOn(bodyApi, 'range').mockResolvedValue([])
-    vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
     renderWithProviders(<BodyPage />)
 
     const card = await screen.findByRole('region', { name: 'Water, sleep and trainings' })

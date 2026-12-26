@@ -10,11 +10,23 @@ export interface Me {
   timeZone: string
   weekStart: WeekStart
   currency: string
+  /** The optional pages; `enabledModules` leaves out the ones that are off. */
+  showChallenges: boolean
+  showVisionBoard: boolean
   enabledModules: string[]
 }
 
 export type UpdateMe = Partial<
-  Pick<Me, 'displayName' | 'locale' | 'timeZone' | 'weekStart' | 'currency'>
+  Pick<
+    Me,
+    | 'displayName'
+    | 'locale'
+    | 'timeZone'
+    | 'weekStart'
+    | 'currency'
+    | 'showChallenges'
+    | 'showVisionBoard'
+  >
 >
 
 export const authApi = {

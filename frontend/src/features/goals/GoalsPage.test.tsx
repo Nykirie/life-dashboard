@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
 import { filesApi } from '@/features/files/api'
+import { habitsApi } from '@/features/habits/api'
+import { categoriesApi, tasksApi } from '@/features/tasks/api'
 import { ApiError } from '@/lib/apiClient'
+import { habit, task } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import GoalsPage from './GoalsPage'
 import { goalsApi } from './api'
@@ -17,6 +20,7 @@ const goal = (overrides: Partial<Goal>): Goal => ({
   targetDate: null,
   completedAt: null,
   imageFileId: null,
+  steps: [],
   ...overrides,
 })
 const goals = [
@@ -104,6 +108,72 @@ describe('GoalsPage', () => {
 
     expect(await form.findByRole('alert')).toHaveTextContent('Only JPEG, PNG and WebP')
     expect(save).not.toHaveBeenCalled()
+  })
+})
+
+describe('steps of a goal', () => {
+  const step = { id: 's-1', groupTitle: 'Daily', text: 'Stretch', done: false }
+  beforeEach(() => {
+    vi.spyOn(categoriesApi, 'list').mockResolvedValue([])
+    vi.spyOn(goalsApi, 'list').mockResolvedValue([
+      goal({ steps: [step, { ...step, id: 's-2', text: 'Run', done: true }] }),
+    ])
+  })
+
+  it('ticks a step at once and undoes it when saving fails', async () => {
+    let fail: (error: Error) => void = () => {}
+    const save = vi
+      .spyOn(goalsApi, 'saveStep')
+      .mockReturnValue(new Promise((_, reject) => (fail = reject)))
+    renderWithProviders(<GoalsPage />)
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Stretch' }))
+    expect(screen.getByRole('checkbox', { name: 'Stretch' })).toBeChecked()
+    expect(screen.getByText('2 of 2 done')).toBeInTheDocument()
+    expect(save).toHaveBeenCalledWith('s-1', { groupTitle: 'Daily', text: 'Stretch', done: true })
+
+    fail(new ApiError(404, 'resource.notFound'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('no longer exists')
+    expect(screen.getByRole('checkbox', { name: 'Stretch' })).not.toBeChecked()
+  })
+
+  it('adds a step to a group', async () => {
+    const create = vi.spyOn(goalsApi, 'createStep').mockResolvedValue(step)
+    renderWithProviders(<GoalsPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add step to “Daily”' }))
+    await userEvent.type(screen.getByLabelText('Text'), ' Yoga {Enter}')
+
+    expect(create).toHaveBeenCalledWith('g-1', { text: 'Yoga', groupTitle: 'Daily', done: false })
+  })
+
+  it('opens a prefilled task and habit form, and saves only when asked', async () => {
+    const createTask = vi.spyOn(tasksApi, 'create').mockResolvedValue(task())
+    const createHabit = vi.spyOn(habitsApi, 'create').mockResolvedValue(habit())
+    renderWithProviders(<GoalsPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Make “Stretch” a task' }))
+    expect(createTask).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(createTask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Stretch' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Make “Stretch” a habit' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(createHabit).toHaveBeenCalledWith(expect.objectContaining({ name: 'Stretch' })),
+    )
+  })
+
+  it('deletes a step only after a warning', async () => {
+    const remove = vi.spyOn(goalsApi, 'removeStep').mockResolvedValue(undefined)
+    renderWithProviders(<GoalsPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete “Stretch”' }))
+    expect(remove).not.toHaveBeenCalled()
+    const dialog = within(screen.getByRole('alertdialog', { name: 'Delete step?' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Delete' }))
+    expect(remove.mock.calls[0][0]).toBe('s-1')
   })
 })
 

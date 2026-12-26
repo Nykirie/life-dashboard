@@ -6,7 +6,7 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { ApiError } from '@/lib/apiClient'
 import { importApi } from './importApi'
 
-const COUNTED = ['goals', 'visionSections', 'workoutPlans', 'stretches', 'recipes'] as const
+const COUNTED = ['goals', 'workoutPlans', 'stretches', 'recipes'] as const
 
 async function importFile(file: File) {
   let data: unknown
@@ -18,7 +18,7 @@ async function importFile(file: File) {
   return importApi.run(data)
 }
 
-/** Loads goals, vision, workouts, stretches and recipes from a JSON file. What is already there is left alone. */
+/** Loads goals, workouts, stretches and recipes from a JSON file. What is already there is left alone. */
 export function ImportSettings() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
