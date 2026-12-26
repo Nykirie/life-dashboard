@@ -33,10 +33,15 @@ export function MoodPicker({ date, value, short }: Props) {
               className={
                 short
                   ? 'w-24 shrink-0 text-sm leading-tight'
-                  : 'mb-1.5 flex justify-between text-sm'
+                  : 'mb-1.5 flex justify-between gap-3 text-sm'
               }
             >
-              <span className="font-medium">{t(`mood.${scale}.name`)}</span>
+              <span className="font-medium">
+                {t(`mood.${scale}.name`)}
+                {!short && (
+                  <span className="block font-normal text-muted">{t(`mood.${scale}.hint`)}</span>
+                )}
+              </span>
               <span className={`text-muted ${short ? 'block text-xs' : ''}`}>
                 {chosen ? t(`mood.${scale}.${chosen}`) : t('mood.notRated')}
               </span>
@@ -72,6 +77,12 @@ export function MoodPicker({ date, value, short }: Props) {
                 )
               })}
             </div>
+            {!short && (
+              <div className="mt-1 flex justify-between gap-3 text-xs text-muted" aria-hidden>
+                <span>{t(`mood.${scale}.1`)}</span>
+                <span>{t(`mood.${scale}.5`)}</span>
+              </div>
+            )}
           </div>
         )
       })}

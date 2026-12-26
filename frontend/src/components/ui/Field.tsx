@@ -11,6 +11,8 @@ const control =
 
 interface FieldProps {
   label: string
+  /** A short explanation under the label. */
+  hint?: string
   error?: string
   className?: string
   children: (props: {
@@ -20,18 +22,25 @@ interface FieldProps {
   }) => ReactNode
 }
 
-export function Field({ label, error, className = '', children }: FieldProps) {
+export function Field({ label, hint, error, className = '', children }: FieldProps) {
   const id = useId()
   const errorId = `${id}-error`
+  const hintId = `${id}-hint`
+  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ')
   return (
     <div className={`space-y-1 ${className}`}>
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
+      {hint && (
+        <p id={hintId} className="text-sm text-muted">
+          {hint}
+        </p>
+      )}
       {children({
         id,
         'aria-invalid': Boolean(error),
-        'aria-describedby': error ? errorId : undefined,
+        'aria-describedby': describedBy || undefined,
       })}
       {error && (
         <p id={errorId} role="alert" className="text-sm text-red-700">

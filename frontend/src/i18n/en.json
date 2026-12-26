@@ -547,11 +547,13 @@
     "openYear": "Whole year",
     "howWasIt": "How was the day?",
     "day": "Day",
+    "dayHint": "You can also go back and rate an earlier day.",
     "notRated": "Not rated",
     "average": "Average {{value}} of 5",
     "yearSummary": "{{days}} rated days, average mood {{mood}} and energy {{energy}} of 5",
     "mood": {
       "name": "Mood",
+      "hint": "How did you feel most of the day?",
       "1": "Very bad",
       "2": "Bad",
       "3": "Okay",
@@ -560,6 +562,7 @@
     },
     "energy": {
       "name": "Energy",
+      "hint": "How much strength did you have?",
       "1": "Exhausted",
       "2": "Tired",
       "3": "Normal",
