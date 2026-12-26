@@ -196,7 +196,8 @@
     "openMonth": "Към месеца",
     "habits": "Навици днес",
     "openHabits": "Към навиците",
-    "ownPicture": "Сложи своя снимка"
+    "ownPicture": "Сложи своя снимка",
+    "calendarHint": "Точка под деня значи, че има задачи. Натисни ден, за да ги видиш."
   },
   "settings": {
     "profile": "Профил",
@@ -438,8 +439,12 @@
       "open": "Всички навици",
       "done": "{{done}} от {{planned}} навика до днес"
     },
-    "doneOf": "{{done}} от {{planned}}",
-    "monthlyHint": "От целия месец, като се брои от началото на навика."
+    "daysOf_one": "{{done}} от {{count}} ден",
+    "daysOf_other": "{{done}} от {{count}} дни",
+    "timesOf_one": "{{done}} от {{count}} път",
+    "timesOf_other": "{{done}} от {{count}} пъти",
+    "monthlyHint_one": "От {{from}} до {{to}} има {{count}} ден. Процентът расте с всеки отметнат ден.",
+    "monthlyHint_other": "От {{from}} до {{to}} има {{count}} дни. Процентът расте с всеки отметнат ден."
   },
   "thoughts": {
     "title": "Мисли за деня",
@@ -644,7 +649,8 @@
     "moreBottle": "Добави 1 бутилка вода",
     "lessBottle": "Махни 1 бутилка вода",
     "bottleSize": "Размер на бутилката",
-    "bottleLiters": "{{liters}} л"
+    "bottleLiters": "{{liters}} л",
+    "hoursOf": "{{done}} от {{goal}} ч"
   },
   "fitness": {
     "next": "Следваща по програмата",

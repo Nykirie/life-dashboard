@@ -4,6 +4,12 @@ Personal life dashboard: tasks, habits, goals, a vision page, a daily thought, m
 meals, challenges, money, a weekly review and a monthly reflection. See `SPEC.md`, and
 `DESIGN.md` for how it looks.
 
+Vibe coded with [Claude](https://claude.com/claude-code) from the requirements in `SPEC.md`.
+
+**Stack:** Java 25, Spring Boot 4, PostgreSQL, Liquibase · React, TypeScript, Vite
+
+![Home screen of Life Dashboard with sample data](docs/screenshot.png)
+
 ## Daily use (Mac, Docker Desktop)
 
 First time only: create the settings file and put your own email and password in it. The account is

@@ -11,7 +11,6 @@ import { ChallengeToday } from '@/features/challenges/ChallengeToday'
 import { MoneyCard } from '@/features/finance/MoneyCard'
 import { HabitChecklist } from '@/features/habits/HabitChecklist'
 import { WeekCard } from '@/features/habits/WeekCard'
-import { YearCard } from '@/features/habits/YearCard'
 import { MoodPicker } from '@/features/mood/MoodPicker'
 import { ReflectionPrompt } from '@/features/reflections/ReflectionPrompt'
 import { ReviewPrompt } from '@/features/review/ReviewPrompt'
@@ -50,6 +49,12 @@ function DashboardContent({ me }: { me: Me }) {
   const { data, isPending, error } = useDashboard(today)
   const has = (module: string) => me.enabledModules.includes(module)
   const score = data ? dayScore(data) : null
+  // In the shorter column: the first one, unless challenges fill it.
+  const thought = data && has('thoughts') && (
+    <div className="order-3">
+      <ThoughtCard date={today} thought={data.thought} />
+    </div>
+  )
   const TimeOfDay = hour >= 6 && hour < 18 ? Sun : Moon
 
   return (
@@ -94,6 +99,7 @@ function DashboardContent({ me }: { me: Me }) {
                 <MiniCalendar today={today} weekStart={me.weekStart} dots={data.monthDots} />
               </div>
             )}
+            {data.challenges.length === 0 && thought}
           </div>
           <div className={COLUMN}>
             {has('habits') && (
@@ -115,11 +121,7 @@ function DashboardContent({ me }: { me: Me }) {
                 <MoneyCard today={today} value={data.money} />
               </div>
             )}
-            {has('thoughts') && (
-              <div className="order-3">
-                <ThoughtCard date={today} thought={data.thought} />
-              </div>
-            )}
+            {data.challenges.length > 0 && thought}
           </div>
           <div className={`${COLUMN} lg:max-xl:col-span-2`}>
             {has('habits') && data.habits.length > 0 && (
@@ -149,7 +151,6 @@ function DashboardContent({ me }: { me: Me }) {
           </div>
         </div>
       )}
-      {has('habits') && <YearCard today={today} weekStart={me.weekStart} />}
     </div>
   )
 }

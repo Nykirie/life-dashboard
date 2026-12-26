@@ -15,6 +15,12 @@ export const frequencyLabel = (t: TFunction, habit: Habit): string =>
 export const habitBar = (t: TFunction, { habit, done, planned, rate }: HabitRate): PercentBar => ({
   id: habit.id,
   label: `${habit.icon}\u2002${habitLabel(t, habit)}`,
-  detail: planned > 0 ? t('habits.doneOf', { done, planned }) : undefined,
+  detail:
+    planned > 0
+      ? t(habit.frequency === 'DAILY' ? 'habits.daysOf' : 'habits.timesOf', {
+          done,
+          count: planned,
+        })
+      : undefined,
   value: rate,
 })

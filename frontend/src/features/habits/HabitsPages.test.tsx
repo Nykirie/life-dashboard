@@ -55,7 +55,8 @@ describe('HabitsPage', () => {
     setup('/habits?month=2026-11')
 
     const done = await screen.findByRole('button', { name: 'Read, 2 November' })
-    expect(screen.getByText('12 of 30')).toBeInTheDocument()
+    expect(screen.getByText('12 of 30 days')).toBeInTheDocument()
+    expect(screen.getByText(/From 2 November to 30 November there are 29 days/)).toBeInTheDocument()
     expect(done).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Read, 1 November' })).toBeDisabled()
 

@@ -50,6 +50,10 @@ function HabitsContent({ me }: { me: Me }) {
     end: endOfMonth(parseISO(firstDay)),
   }).map((d) => format(d, 'yyyy-MM-dd'))
 
+  /** The month is counted from the day the first habit began. */
+  const firstStart = data?.habits.map((r) => r.habit.startDate).toSorted()[0]
+  const countedFrom = firstStart && firstStart > firstDay ? firstStart : firstDay
+
   if (habits.data?.length === 0) return <HabitStarterPrompt />
 
   return (
@@ -97,7 +101,13 @@ function HabitsContent({ me }: { me: Me }) {
         </Card>
         {data && data.habits.length > 0 && (
           <Card title={t('habits.monthlySummary')} icon={ChartNoAxesColumn}>
-            <p className="mb-3 text-xs text-muted">{t('habits.monthlyHint')}</p>
+            <p className="mb-3 text-xs text-muted">
+              {t('habits.monthlyHint', {
+                from: formatDay(countedFrom, 'd MMMM', locale),
+                to: formatDay(days[days.length - 1], 'd MMMM', locale),
+                count: days.length - days.indexOf(countedFrom),
+              })}
+            </p>
             <PercentBars
               bars={[
                 { id: 'overall', label: t('habits.overall'), value: data.overallRate },

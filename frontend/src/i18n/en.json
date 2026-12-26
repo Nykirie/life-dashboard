@@ -196,7 +196,8 @@
     "openMonth": "Open month",
     "habits": "Habits today",
     "openHabits": "Open habit tracker",
-    "ownPicture": "Add your own picture"
+    "ownPicture": "Add your own picture",
+    "calendarHint": "A dot under a day means it has tasks. Click a day to see them."
   },
   "settings": {
     "profile": "Profile",
@@ -438,8 +439,12 @@
       "open": "All habits",
       "done": "{{done}} of {{planned}} habits so far"
     },
-    "doneOf": "{{done}} of {{planned}}",
-    "monthlyHint": "Of the whole month, counted from the start of the habit."
+    "daysOf_one": "{{done}} of {{count}} day",
+    "daysOf_other": "{{done}} of {{count}} days",
+    "timesOf_one": "{{done}} of {{count}} time",
+    "timesOf_other": "{{done}} of {{count}} times",
+    "monthlyHint_one": "From {{from}} to {{to}} there is {{count}} day. The percent grows with every day you check.",
+    "monthlyHint_other": "From {{from}} to {{to}} there are {{count}} days. The percent grows with every day you check."
   },
   "thoughts": {
     "title": "Daily thoughts",
@@ -644,7 +649,8 @@
     "moreBottle": "Add 1 bottle of water",
     "lessBottle": "Remove 1 bottle of water",
     "bottleSize": "Bottle size",
-    "bottleLiters": "{{liters}} l"
+    "bottleLiters": "{{liters}} l",
+    "hoursOf": "{{done}} of {{goal}} h"
   },
   "fitness": {
     "next": "Next in your program",

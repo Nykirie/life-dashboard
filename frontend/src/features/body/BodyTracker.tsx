@@ -118,7 +118,10 @@ export function BodyTracker({ day }: { day: BodyDay }) {
           text={
             day.sleepHours === null
               ? t('body.notEntered')
-              : t('body.hours', { hours: formatNumber(day.sleepHours, i18n.language) })
+              : t('body.hoursOf', {
+                  done: formatNumber(day.sleepHours, i18n.language),
+                  goal: SLEEP_GOAL_HOURS,
+                })
           }
           value={day.sleepHours ?? 0}
           target={SLEEP_GOAL_HOURS}

@@ -65,6 +65,7 @@ export function MiniCalendar({ today, weekStart, dots }: Props) {
           ),
         )}
       </div>
+      <p className="mt-3 text-xs text-muted">{t('dashboard.calendarHint')}</p>
     </Card>
   )
 }
