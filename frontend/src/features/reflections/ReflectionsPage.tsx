@@ -6,17 +6,19 @@ import { useMe } from '@/features/auth/useMe'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useToday } from '@/lib/useToday'
+import { TEXT_FIELDS } from './api'
 import { useReflections } from './hooks'
-import { shiftMonth } from './months'
+import { monthToReflectOn } from './months'
 
-/** The written months, and always this one and the previous one, ready to be written. */
+/** This month, the written ones, and the one that has just ended while it is time to look back on it. */
 function ReflectionsContent({ me }: { me: Me }) {
   const { t } = useTranslation()
   const locale = useDateLocale()
-  const current = useToday(me.timeZone).slice(0, 7)
+  const today = useToday(me.timeZone)
+  const current = today.slice(0, 7)
   const { data, isPending, error } = useReflections()
   const previews = new Map(data?.map((r) => [r.month, r.preview]))
-  const months = [...new Set([current, shiftMonth(current, -1), ...previews.keys()])]
+  const months = [...new Set([current, monthToReflectOn(today) ?? current, ...previews.keys()])]
     .toSorted()
     .toReversed()
 
@@ -26,23 +28,38 @@ function ReflectionsContent({ me }: { me: Me }) {
       <ErrorNote error={error} />
       {isPending && <p>{t('common.loading')}</p>}
       {data && (
-        <ul className="space-y-3">
+        <ul className="grid gap-4 md:grid-cols-2">
           {months.map((month) => {
             const preview = previews.get(month)
             return (
-              <li key={month}>
+              <li key={month} className={preview ? undefined : 'md:col-span-2'}>
                 <Link
                   to={`/reflections/${month}`}
-                  className={`block rounded-xl border border-line p-4 hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent ${
-                    preview ? 'bg-white' : 'border-dashed'
+                  className={`block h-full rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-accent ${
+                    preview ? 'border border-line bg-white shadow-xs hover:bg-soft' : 'bg-sage-soft'
                   }`}
                 >
-                  <span className="block font-medium text-lg first-letter:uppercase">
+                  <span className="block text-lg font-medium first-letter:uppercase">
                     {formatDay(`${month}-01`, 'LLLL yyyy', locale)}
                   </span>
-                  <span className="line-clamp-2 break-words text-sm text-muted">
-                    {preview ?? t('reflections.write')}
-                  </span>
+                  {preview ? (
+                    <span className="mt-1 line-clamp-3 break-words text-sm text-muted">
+                      {preview}
+                    </span>
+                  ) : (
+                    <>
+                      <span className="mt-3 block space-y-1 text-sm">
+                        {TEXT_FIELDS.map((field) => (
+                          <span key={field} className="block">
+                            {t(`reflections.hints.${field}`)}
+                          </span>
+                        ))}
+                      </span>
+                      <span className="mt-4 inline-block rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white">
+                        {t('reflections.start')}
+                      </span>
+                    </>
+                  )}
                 </Link>
               </li>
             )

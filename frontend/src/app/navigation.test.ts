@@ -6,7 +6,7 @@ describe('visibleGroups', () => {
     const groups = visibleGroups(['tasks', 'habits'])
 
     expect(groups.map((g) => g.id)).toEqual(['lifestyle'])
-    expect(groups[0].items.map((i) => i.id)).toEqual(['planner', 'habits'])
+    expect(groups[0].items.map((i) => i.id)).toEqual(['planner', 'tasks', 'habits'])
   })
 
   it('shows every fitness item when the fitness module is enabled', () => {
@@ -22,9 +22,9 @@ describe('visibleGroups', () => {
 
 describe('routePath', () => {
   it('strips the query string', () => {
-    const planner = navGroups[0].items.find((i) => i.id === 'planner')!
+    const planner = { ...navGroups[0].items[0], to: '/week?date=2026-12-26' }
 
-    expect(routePath(planner)).toBe('/tasks')
+    expect(routePath(planner)).toBe('/week')
   })
 })
 

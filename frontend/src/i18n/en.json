@@ -173,7 +173,9 @@
     "mood": "Mood and energy",
     "reflections": "Monthly reflection",
     "body": "Body today",
-    "review": "Weekly review"
+    "review": "Weekly review",
+    "visionBoard": "Vision board",
+    "tasks": "Tasks"
   },
   "dashboard": {
     "greeting": {
@@ -307,7 +309,6 @@
     "markDone": "Mark “{{title}}” as done",
     "drag": "Drag “{{title}}”",
     "addForDay": "Add a task on {{date}}",
-    "addForWeek": "Add a task for this week",
     "addForMonth": "Add a task for this month",
     "more": "+{{count}} more",
     "minutes": "{{count}} min",
@@ -339,6 +340,13 @@
       "delete": "Delete",
       "deleteTitle": "Delete task?",
       "deleteBody": "“{{title}}” will be deleted permanently."
+    },
+    "week": {
+      "goals": "What matters this week",
+      "progress": "{{done}} of {{total}} tasks done",
+      "empty": "Which one to three things would make this a good week?",
+      "add": "Add something that matters this week…",
+      "addButton": "Add to the week"
     }
   },
   "charts": {
@@ -425,7 +433,9 @@
       "title": "This week",
       "open": "All habits",
       "done": "{{done}} of {{planned}} habits so far"
-    }
+    },
+    "doneOf": "{{done}} of {{planned}}",
+    "monthlyHint": "Of the whole month, counted from the start of the habit."
   },
   "thoughts": {
     "title": "Daily thoughts",
@@ -514,7 +524,9 @@
     "deleteSectionTitle": "Delete section?",
     "deleteSectionBody": "“{{name}}” and all its items will be deleted permanently.",
     "deleteItemTitle": "Delete item?",
-    "deleteItemBody": "“{{name}}” will be deleted permanently."
+    "deleteItemBody": "“{{name}}” will be deleted permanently.",
+    "progress": "{{done}} of {{total}} things are already part of your life",
+    "intro": "The life you want, part by part."
   },
   "import": {
     "title": "Import",
@@ -562,12 +574,12 @@
       "5": "Full of energy"
     },
     "low": "Low",
-    "high": "High"
+    "high": "High",
+    "recent": "The last 7 days"
   },
   "reflections": {
     "intro": "A few minutes a month to see how far you have come.",
     "all": "All months",
-    "write": "Not written yet",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "yourWords": "In your words",
@@ -589,7 +601,8 @@
     "goalsDone": "goals completed",
     "averageMood": "average mood of 5",
     "averageEnergy": "average energy of 5",
-    "prompt": "Time to look back: write your reflection for {{month}}"
+    "prompt": "Time to look back: write your reflection for {{month}}",
+    "start": "Write the reflection"
   },
   "body": {
     "today": "Body today",

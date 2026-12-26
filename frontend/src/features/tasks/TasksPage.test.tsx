@@ -1,11 +1,13 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import { categoriesApi, tasksApi } from './api'
 import { todayIn } from './dates'
 import TasksPage from './TasksPage'
+import WeekPage from './WeekPage'
 import type { Category, Task } from './types'
 
 const today = todayIn(sampleMe.timeZone)
@@ -174,18 +176,46 @@ describe('TasksPage – other views', () => {
 
   it('shows seven day columns and the week strip in the week view', async () => {
     mockApi({ range: [task({ title: 'Weekly goal', horizon: 'WEEK', plannedDate: '2026-12-07' })] })
-    renderWithProviders(<TasksPage />, { route: '/tasks?view=week&date=2026-12-09' })
+    renderWithProviders(<WeekPage />, { route: '/week?date=2026-12-09' })
 
     expect(await screen.findByRole('button', { name: 'Weekly goal' })).toBeInTheDocument()
+    expect(screen.getByText('0 of 1 tasks done')).toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Mon 7' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Sun 13' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'This week' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'What matters this week' })).toBeInTheDocument()
+  })
+
+  it('adds a goal of the week from its own line', async () => {
+    mockApi()
+    const create = vi.spyOn(tasksApi, 'create').mockResolvedValue(task({}))
+    renderWithProviders(<WeekPage />, { route: '/week?date=2026-12-09' })
+
+    const line = await screen.findByLabelText('Add something that matters this week…')
+    await userEvent.type(line, ' Rest {Enter}')
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Rest', horizon: 'WEEK', plannedDate: '2026-12-07' }),
+    )
+    await waitFor(() => expect(line).toHaveValue(''))
+  })
+
+  it('sends old addresses of the week to its page', async () => {
+    mockApi()
+    renderWithProviders(
+      <Routes>
+        <Route path="/tasks" element={<TasksPage />} />
+        <Route path="/week" element={<WeekPage />} />
+      </Routes>,
+      { route: '/tasks?view=week&date=2026-12-09' },
+    )
+    expect(await screen.findByRole('heading', { name: 'Mon 7' })).toBeInTheDocument()
   })
 
   it('opens a new task for the clicked day in the week view', async () => {
     mockApi()
     const create = vi.spyOn(tasksApi, 'create').mockResolvedValue(task({}))
-    renderWithProviders(<TasksPage />, { route: '/tasks?view=week&date=2026-12-09' })
+    renderWithProviders(<WeekPage />, { route: '/week?date=2026-12-09' })
 
     await userEvent.click(await screen.findByRole('button', { name: 'Add a task on 11 December' }))
     await userEvent.type(screen.getByLabelText('Title'), 'Dinner')

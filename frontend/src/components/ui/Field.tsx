@@ -12,6 +12,7 @@ const control =
 interface FieldProps {
   label: string
   error?: string
+  className?: string
   children: (props: {
     id: string
     'aria-invalid': boolean
@@ -19,11 +20,11 @@ interface FieldProps {
   }) => ReactNode
 }
 
-export function Field({ label, error, children }: FieldProps) {
+export function Field({ label, error, className = '', children }: FieldProps) {
   const id = useId()
   const errorId = `${id}-error`
   return (
-    <div className="space-y-1">
+    <div className={`space-y-1 ${className}`}>
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>

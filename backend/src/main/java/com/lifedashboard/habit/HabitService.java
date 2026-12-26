@@ -190,8 +190,8 @@ public class HabitService {
         Map<UUID, Set<LocalDate>> doneDays = logs.doneDaysOf(userId);
         return repository.findByUserIdOrderBySortOrderAscCreatedAtAsc(userId).stream()
                 .filter(habit -> overlaps(habit, first, last))
-                .map(habit -> new HabitRateResponse(HabitResponse.of(habit),
-                        statsOf(habit, doneDays, calendar).rate(first, last)))
+                .map(habit -> HabitRateResponse.of(habit,
+                        statsOf(habit, doneDays, calendar).share(first, last)))
                 .toList();
     }
 
@@ -227,9 +227,12 @@ public class HabitService {
                 .forEach(habit -> stats.put(habit, statsOf(habit, doneDays, calendar)));
 
         List<HabitMonthResponse.Row> rows = new ArrayList<>();
-        stats.forEach((habit, s) -> rows.add(new HabitMonthResponse.Row(HabitResponse.of(habit),
-                List.copyOf(s.doneDays().subSet(first, true, last, true)), s.currentStreak(), s.longestStreak(),
-                s.rate(first, last))));
+        stats.forEach((habit, s) -> {
+            HabitStats.Share share = s.share(first, last);
+            rows.add(new HabitMonthResponse.Row(HabitResponse.of(habit),
+                    List.copyOf(s.doneDays().subSet(first, true, last, true)), s.currentStreak(), s.longestStreak(),
+                    share.done(), share.planned(), share.percent()));
+        });
 
         List<HabitMonthResponse.Week> weeks = new ArrayList<>();
         for (LocalDate week = calendar.weekStart().startOfWeek(first); !week.isAfter(last); week = week.plusWeeks(1)) {

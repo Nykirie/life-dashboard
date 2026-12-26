@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
 import { filesApi } from '@/features/files/api'
-import { visionApi } from '@/features/vision/api'
 import { ApiError } from '@/lib/apiClient'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import GoalsPage from './GoalsPage'
@@ -105,17 +104,6 @@ describe('GoalsPage', () => {
 
     expect(await form.findByRole('alert')).toHaveTextContent('Only JPEG, PNG and WebP')
     expect(save).not.toHaveBeenCalled()
-  })
-
-  it('shows the vision board image only while the vision module is on', async () => {
-    vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, enabledModules: ['goals', 'vision'] })
-    vi.spyOn(visionApi, 'get').mockResolvedValue({ boardImageFileId: 'board', sections: [] })
-    renderWithProviders(<GoalsPage />)
-
-    expect(await screen.findByRole('img', { name: 'Vision board' })).toHaveAttribute(
-      'src',
-      '/api/v1/files/board',
-    )
   })
 })
 

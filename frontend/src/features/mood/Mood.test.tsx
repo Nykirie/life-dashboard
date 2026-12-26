@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import { dashboardApi } from '@/features/dashboard/api'
-import { todayIn } from '@/features/tasks/dates'
+import { shiftDate, todayIn } from '@/features/tasks/dates'
 import { ApiError } from '@/lib/apiClient'
 import { dashboard } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
@@ -64,6 +64,15 @@ describe('mood on the home screen', () => {
 })
 
 describe('MoodPage', () => {
+  it('opens a day of the last week for rating', async () => {
+    const yesterday = shiftDate('day', today, -1)
+    vi.spyOn(moodApi, 'year').mockResolvedValue([{ date: yesterday, mood: 5, energy: null }])
+    renderWithProviders(<MoodPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: /: Great, Not rated/ }))
+    expect(screen.getByLabelText('Day')).toHaveValue(yesterday)
+  })
+
   it('shows the year with its average and rates a past day', async () => {
     const year = vi.spyOn(moodApi, 'year').mockResolvedValue([
       { date: '2025-03-01', mood: 5, energy: null },

@@ -25,16 +25,16 @@ export function ReviewEditor({ week, ahead, initial }: Props) {
   useLeaveWarning(unsaved || save.isError)
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-1 flex-col gap-4">
       {REVIEW_FIELDS.map((field) => (
-        <Field key={field} label={t(`review.${field}`)}>
+        <Field key={field} label={t(`review.${field}`)} className="flex flex-1 flex-col">
           {(p) => (
             <Textarea
               {...p}
               rows={3}
               maxLength={20000}
               placeholder={t(`review.hints.${field}`)}
-              className="field-sizing-content min-h-20 leading-relaxed"
+              className="field-sizing-content min-h-20 flex-1 leading-relaxed"
               value={value[field]}
               onChange={(e) => change({ ...value, [field]: e.target.value })}
               onBlur={flush}

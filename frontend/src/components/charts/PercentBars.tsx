@@ -3,6 +3,8 @@ export interface PercentBar {
   label: string
   /** Whole percent, or null when nothing was planned. */
   value: number | null
+  /** Written before the percent, such as "1 of 6". */
+  detail?: string
 }
 
 /** Horizontal bars with the name and the value written out, so no axis or legend is needed. */
@@ -13,7 +15,10 @@ export function PercentBars({ bars }: { bars: PercentBar[] }) {
         <li key={bar.id} className="text-sm">
           <div className="mb-1 flex justify-between gap-3">
             <span className="truncate">{bar.label}</span>
-            <span className="tabular-nums">{bar.value === null ? '—' : `${bar.value}%`}</span>
+            <span className="shrink-0 tabular-nums">
+              {bar.detail && <span className="mr-2 text-muted">{bar.detail}</span>}
+              {bar.value === null ? '—' : `${bar.value}%`}
+            </span>
           </div>
           <div className="h-1.5 rounded-full bg-soft" aria-hidden>
             <div className="h-1.5 rounded-full bg-heat-3" style={{ width: `${bar.value ?? 0}%` }} />

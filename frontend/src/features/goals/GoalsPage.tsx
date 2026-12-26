@@ -7,7 +7,6 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
-import { VisionBoard } from '@/features/vision/VisionBoard'
 import { useToday } from '@/lib/useToday'
 import { GoalCard } from './GoalCard'
 import { GoalForm } from './GoalForm'
@@ -40,8 +39,6 @@ function GoalsContent({ me }: { me: Me }) {
 
   return (
     <div className="space-y-5">
-      {me.enabledModules.includes('vision') && <VisionBoard />}
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-medium text-lg">
           {goals.length > 0 && t('goals.progress', { done, total: goals.length })}

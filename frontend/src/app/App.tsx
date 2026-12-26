@@ -21,7 +21,9 @@ import ReflectionsPage from '@/features/reflections/ReflectionsPage'
 import ReviewPage from '@/features/review/ReviewPage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import TasksPage from '@/features/tasks/TasksPage'
+import WeekPage from '@/features/tasks/WeekPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
+import VisionBoardPage from '@/features/vision/VisionBoardPage'
 import VisionPage from '@/features/vision/VisionPage'
 import { setUnauthorizedHandler } from '@/lib/apiClient'
 import AppLayout from './AppLayout'
@@ -41,12 +43,14 @@ setUnauthorizedHandler(() => queryClient.setQueryData(ME_KEY, null))
 /** Finished pages; each is reachable only while its module is enabled. */
 const pages = [
   { path: '/tasks', module: 'tasks', element: <TasksPage /> },
+  { path: '/week', module: 'tasks', element: <WeekPage /> },
   { path: '/habits', module: 'habits', element: <HabitsPage /> },
   { path: '/habits/manage', module: 'habits', element: <HabitsManagePage /> },
   { path: '/habits/:id', module: 'habits', element: <HabitDetailPage /> },
   { path: '/thoughts', module: 'thoughts', element: <ThoughtsPage /> },
   { path: '/goals', module: 'goals', element: <GoalsPage /> },
   { path: '/vision', module: 'vision', element: <VisionPage /> },
+  { path: '/vision-board', module: 'vision', element: <VisionBoardPage /> },
   { path: '/mood', module: 'mood', element: <MoodPage /> },
   { path: '/review', module: 'review', element: <ReviewPage /> },
   { path: '/body', module: 'fitness', element: <BodyPage /> },

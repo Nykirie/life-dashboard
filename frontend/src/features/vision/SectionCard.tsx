@@ -88,23 +88,20 @@ export function SectionCard({
   return (
     <section
       aria-label={name}
-      className="overflow-hidden rounded-xl border border-line bg-white md:flex"
+      className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-xs"
     >
       {imageFileId && (
-        // The text sets the height of the card; the image fills it.
-        <div className="relative h-48 md:h-auto md:min-h-48 md:w-56 md:shrink-0">
-          <img
-            src={fileUrl(imageFileId)}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover"
-          />
-        </div>
+        <img
+          src={fileUrl(imageFileId)}
+          alt=""
+          loading="lazy"
+          className="h-44 w-full object-cover"
+        />
       )}
       <div className="min-w-0 flex-1 p-4 md:p-5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="min-w-0 break-words font-medium text-xl">{name}</h2>
-          <span className="flex items-center">
+        <div className="mb-3 flex items-start justify-between gap-2 border-b border-line pb-3">
+          <h2 className="min-w-0 break-words pt-0.5 text-lg font-medium leading-snug">{name}</h2>
+          <span className="flex shrink-0 items-center">
             {items.length > 0 && (
               <span className="mr-2 text-sm tabular-nums text-muted">
                 {done}/{items.length}

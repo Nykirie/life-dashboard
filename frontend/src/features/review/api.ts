@@ -1,4 +1,4 @@
-import type { Habit } from '@/features/habits/types'
+import type { HabitRate } from '@/features/habits/types'
 import { apiRequest } from '@/lib/apiClient'
 
 export const REVIEW_FIELDS = ['wentWell', 'toImprove', 'focus'] as const
@@ -11,7 +11,7 @@ export interface WeeklyReview {
   previousFocus: string
   /** Averages are null when no day has a value. */
   summary: {
-    habitRates: { habit: Habit; rate: number | null }[]
+    habitRates: HabitRate[]
     tasksDone: number
     averageMood: number | null
     averageEnergy: number | null

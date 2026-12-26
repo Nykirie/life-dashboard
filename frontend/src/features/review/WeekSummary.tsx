@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PercentBars } from '@/components/charts/PercentBars'
 import { Card } from '@/components/ui/Card'
 import { useMoney } from '@/features/finance/money'
-import { habitLabel } from '@/features/habits/labels'
+import { habitBar } from '@/features/habits/labels'
 import { formatNumber } from '@/lib/numbers'
 import type { WeeklyReview } from './api'
 
@@ -41,13 +41,7 @@ export function WeekSummary({ summary, enabledModules }: Props) {
             ))}
         </dl>
         {enabledModules.includes('habits') && summary.habitRates.length > 0 && (
-          <PercentBars
-            bars={summary.habitRates.map(({ habit, rate }) => ({
-              id: habit.id,
-              label: `${habit.icon}\u2002${habitLabel(t, habit)}`,
-              value: rate,
-            }))}
-          />
+          <PercentBars bars={summary.habitRates.map((x) => habitBar(t, x))} />
         )}
       </div>
     </Card>

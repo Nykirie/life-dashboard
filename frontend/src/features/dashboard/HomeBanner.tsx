@@ -46,7 +46,7 @@ export function HomeBanner() {
         <>
           <Landscape />
           <Link
-            to="/vision"
+            to="/vision-board"
             className="absolute bottom-3 right-3 rounded-xl bg-white/90 px-3 py-1.5 text-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-accent"
           >
             {t('dashboard.ownPicture')}

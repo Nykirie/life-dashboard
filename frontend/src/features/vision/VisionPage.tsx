@@ -55,6 +55,7 @@ function VisionContent({ me }: { me: Me }) {
   const close = () => setOpen(null)
   const has = (module: string) => me.enabledModules.includes(module)
   const sections = data?.sections ?? []
+  const items = sections.flatMap((s) => s.items)
 
   const mover = (index: number, delta: -1 | 1) => {
     const target = index + delta
@@ -68,7 +69,15 @@ function VisionContent({ me }: { me: Me }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          {items.length > 0
+            ? t('vision.progress', {
+                done: items.filter((i) => i.done).length,
+                total: items.length,
+              })
+            : sections.length > 0 && t('vision.intro')}
+        </p>
         <Button
           className="inline-flex items-center gap-1"
           onClick={() => setOpen({ kind: 'section' })}
@@ -91,24 +100,26 @@ function VisionContent({ me }: { me: Me }) {
           {t('vision.empty')}
         </p>
       )}
-      {sections.map((section, index) => (
-        <SectionCard
-          key={section.id}
-          section={section}
-          actions={{
-            onMoveUp: mover(index, -1),
-            onMoveDown: mover(index, 1),
-            onEdit: () => setOpen({ kind: 'section', section }),
-            onDelete: () => setOpen({ kind: 'deleteSection', section }),
-            onAddItem: (group) => setOpen({ kind: 'item', section, group }),
-            onToggleItem: (item) => toggleItem.mutate(item),
-            onEditItem: (item) => setOpen({ kind: 'item', section, item }),
-            onDeleteItem: (item) => setOpen({ kind: 'deleteItem', item }),
-            onMakeTask: has('tasks') ? (item) => setOpen({ kind: 'task', item }) : undefined,
-            onMakeHabit: has('habits') ? (item) => setOpen({ kind: 'habit', item }) : undefined,
-          }}
-        />
-      ))}
+      <div className="grid gap-5 xl:grid-cols-2">
+        {sections.map((section, index) => (
+          <SectionCard
+            key={section.id}
+            section={section}
+            actions={{
+              onMoveUp: mover(index, -1),
+              onMoveDown: mover(index, 1),
+              onEdit: () => setOpen({ kind: 'section', section }),
+              onDelete: () => setOpen({ kind: 'deleteSection', section }),
+              onAddItem: (group) => setOpen({ kind: 'item', section, group }),
+              onToggleItem: (item) => toggleItem.mutate(item),
+              onEditItem: (item) => setOpen({ kind: 'item', section, item }),
+              onDeleteItem: (item) => setOpen({ kind: 'deleteItem', item }),
+              onMakeTask: has('tasks') ? (item) => setOpen({ kind: 'task', item }) : undefined,
+              onMakeHabit: has('habits') ? (item) => setOpen({ kind: 'habit', item }) : undefined,
+            }}
+          />
+        ))}
+      </div>
 
       {open?.kind === 'section' && <SectionForm section={open.section} onClose={close} />}
       {open?.kind === 'item' && (

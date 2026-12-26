@@ -17,7 +17,7 @@ const march: Reflection = {
   month: '2026-03',
   text: { highlights: 'Sea', challenges: '', reflection: '' },
   summary: {
-    habitRates: [{ habit: habit(), rate: 80 }],
+    habitRates: [{ habit: habit(), done: 4, planned: 5, rate: 80 }],
     tasksDone: 12,
     goalsCompleted: [],
     averageMood: 4.3,
@@ -113,6 +113,9 @@ describe('ReflectionPage', () => {
     expect(await screen.findByRole('link', { name: /March 2026.*Sea/ })).toBeInTheDocument()
     const current = todayIn(sampleMe.timeZone).slice(0, 7)
     expect(screen.getAllByRole('link')[0]).toHaveAttribute('href', `/reflections/${current}`)
+    // Months without a text are not listed, except the one it is time to look back on.
+    const looksBack = monthToReflectOn(todayIn(sampleMe.timeZone))
+    expect(screen.getAllByRole('link')).toHaveLength(looksBack && looksBack !== current ? 3 : 2)
   })
 })
 

@@ -48,26 +48,25 @@ function ReviewContent({ me }: { me: Me }) {
       <ErrorNote error={error} />
       {isPending && <div className="h-64 animate-pulse rounded-xl bg-soft" />}
       {data && (
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <div className="space-y-5">
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="flex flex-col gap-5">
             {data.previousFocus.trim() && (
               <Card title={t('review.previousFocus')} icon={Target}>
                 <p className="whitespace-pre-wrap break-words text-sm">{data.previousFocus}</p>
               </Card>
             )}
             <WeekSummary summary={data.summary} enabledModules={me.enabledModules} />
-          </div>
-          <div className="space-y-5">
             {planner && <UnfinishedTasks week={week} ahead={ahead} weekStart={me.weekStart} />}
-            <Card title={t('reflections.yourWords')} icon={PencilLine}>
-              <ReviewEditor
-                key={week}
-                week={week}
-                ahead={planner ? ahead : null}
-                initial={data.text}
-              />
-            </Card>
           </div>
+          {/* The text fields grow, so both columns end at the same place. */}
+          <Card title={t('reflections.yourWords')} icon={PencilLine} className="flex flex-col">
+            <ReviewEditor
+              key={week}
+              week={week}
+              ahead={planner ? ahead : null}
+              initial={data.text}
+            />
+          </Card>
         </div>
       )}
     </div>

@@ -40,6 +40,8 @@ describe('toggleInMonth', () => {
     doneDates: ['2026-12-01'],
     currentStreak: 0,
     longestStreak: 1,
+    done: 3,
+    planned: 30,
     monthRate: 10,
   }
   const month = habitMonth({ habits: [row] })

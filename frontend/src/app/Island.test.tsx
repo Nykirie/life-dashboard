@@ -25,7 +25,7 @@ describe('Island', () => {
     show()
     expect(screen.getByRole('link', { name: 'Finances' })).toHaveAttribute('href', '/finance')
     const current = screen.getByRole('link', { name: 'Lifestyle' })
-    expect(current).toHaveAttribute('href', '/tasks?view=week')
+    expect(current).toHaveAttribute('href', '/week')
     expect(current).toHaveAttribute('aria-current', 'true')
   })
 

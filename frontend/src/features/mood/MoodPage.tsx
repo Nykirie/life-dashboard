@@ -13,6 +13,7 @@ import type { Me, WeekStart } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { useToday } from '@/lib/useToday'
 import { MoodPicker } from './MoodPicker'
+import { RecentDays } from './RecentDays'
 import { SCALES } from './api'
 import type { MoodDay, Scale } from './api'
 import { average, formatAverage } from './average'
@@ -82,28 +83,39 @@ function MoodContent({ me }: { me: Me }) {
 
   return (
     <div className="space-y-5">
-      <Card title={t('mood.howWasIt')} icon={Smile} className="max-w-lg">
-        <div className="space-y-4">
-          <Field label={t('mood.day')}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                min="2000-01-01"
-                max={today}
-                value={date}
-                onChange={(e) => {
-                  const day = e.target.value
-                  if (day >= '2000-01-01' && day <= today) setPicked(day === today ? null : day)
-                }}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card title={t('mood.howWasIt')} icon={Smile}>
+          <div className="space-y-4">
+            <Field label={t('mood.day')}>
+              {(p) => (
+                <Input
+                  {...p}
+                  type="date"
+                  min="2000-01-01"
+                  max={today}
+                  value={date}
+                  onChange={(e) => {
+                    const day = e.target.value
+                    if (day >= '2000-01-01' && day <= today) setPicked(day === today ? null : day)
+                  }}
+                />
+              )}
+            </Field>
+            {data && (
+              <MoodPicker
+                key={date}
+                date={date}
+                value={data.find((d) => d.date === date) ?? null}
               />
             )}
-          </Field>
-          {data && (
-            <MoodPicker key={date} date={date} value={data.find((d) => d.date === date) ?? null} />
-          )}
-        </div>
-      </Card>
+          </div>
+        </Card>
+        <RecentDays
+          today={today}
+          date={date}
+          onPick={(day) => setPicked(day === today ? null : day)}
+        />
+      </div>
 
       <div className="flex items-center gap-2">
         <IconButton

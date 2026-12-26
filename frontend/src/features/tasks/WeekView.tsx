@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import type { Locale } from 'date-fns'
 import { WEEK_STRIP, dayId, formatDay } from './dates'
 import { dropPatch } from './dnd'
+import { WeekGoals } from './WeekGoals'
 import { TaskRow } from './TaskRow'
 import type { Category, Task, TaskPatch } from './types'
 
@@ -26,7 +27,7 @@ interface Props {
   onOpen: (task: Task) => void
   onMove: (task: Task, patch: TaskPatch) => void
   onCreate: (date: string) => void
-  onCreateWeek: () => void
+  onAddGoal: (title: string) => Promise<unknown>
 }
 
 function DraggableRow({
@@ -34,17 +35,22 @@ function DraggableRow({
   categories,
   onToggle,
   onOpen,
-}: Pick<Props, 'categories' | 'onToggle' | 'onOpen'> & { task: Task }) {
+  goal,
+}: Pick<Props, 'categories' | 'onToggle' | 'onOpen'> & { task: Task; goal?: boolean }) {
   const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: task.id,
     data: { task },
   })
   return (
-    <div ref={setNodeRef} className={isDragging ? 'opacity-40' : undefined}>
+    <div
+      ref={setNodeRef}
+      className={`rounded-lg ${goal ? 'bg-white' : 'bg-sage-soft'} ${isDragging ? 'opacity-40' : ''}`}
+    >
       <TaskRow
         task={task}
         compact
+        stacked={!goal}
         category={task.categoryId ? categories.get(task.categoryId) : undefined}
         onToggle={onToggle}
         onOpen={onOpen}
@@ -94,7 +100,7 @@ export function WeekView({
   onOpen,
   onMove,
   onCreate,
-  onCreateWeek,
+  onAddGoal,
 }: Props) {
   const { t } = useTranslation()
   const sensors = useSensors(
@@ -113,10 +119,12 @@ export function WeekView({
   }
 
   const weekTasks = tasks.filter((x) => x.horizon === 'WEEK' && x.plannedDate === weekStart)
-  const row = (task: Task) => (
+  const planned = [...weekTasks, ...tasks.filter((x) => x.horizon === 'DAY')]
+  const row = (task: Task, goal = false) => (
     <DraggableRow
       key={task.id}
       task={task}
+      goal={goal}
       categories={categories}
       onToggle={onToggle}
       onOpen={onOpen}
@@ -126,25 +134,23 @@ export function WeekView({
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <DropZone id={WEEK_STRIP} className="mb-4 rounded-2xl bg-sage-soft p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
-            {t('tasks.thisWeek')}
-          </h3>
-          <button
-            type="button"
-            onClick={onCreateWeek}
-            aria-label={t('tasks.addForWeek')}
-            className="rounded p-1 hover:bg-line"
-          >
-            <Plus size={16} aria-hidden />
-          </button>
-        </div>
-        <div className="space-y-1.5">{weekTasks.map(row)}</div>
+        <WeekGoals
+          done={planned.filter((x) => x.status === 'DONE').length}
+          total={planned.length}
+          empty={weekTasks.length === 0}
+          onAdd={onAddGoal}
+        >
+          {weekTasks.map((task) => row(task, true))}
+        </WeekGoals>
       </DropZone>
 
       <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line xl:grid-cols-7">
         {days.map((date) => (
-          <DropZone key={date} id={dayId(date)} className="min-h-24 bg-white p-2 xl:min-h-72">
+          <DropZone
+            key={date}
+            id={dayId(date)}
+            className={`min-h-24 p-2 xl:min-h-72 ${date === today ? 'bg-wash' : 'bg-white'}`}
+          >
             <div className="mb-2 flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm">
                 <span className="text-muted">{formatDay(date, 'EEE', locale)}</span>{' '}
@@ -164,7 +170,9 @@ export function WeekView({
               </button>
             </div>
             <div className="space-y-1.5">
-              {tasks.filter((x) => x.horizon === 'DAY' && x.plannedDate === date).map(row)}
+              {tasks
+                .filter((x) => x.horizon === 'DAY' && x.plannedDate === date)
+                .map((x) => row(x))}
             </div>
           </DropZone>
         ))}

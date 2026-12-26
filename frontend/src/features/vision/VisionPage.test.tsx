@@ -7,6 +7,7 @@ import { categoriesApi, tasksApi } from '@/features/tasks/api'
 import { ApiError } from '@/lib/apiClient'
 import { habit, task } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
+import VisionBoardPage from './VisionBoardPage'
 import VisionPage from './VisionPage'
 import { visionApi } from './api'
 import type { Vision } from './api'
@@ -26,6 +27,17 @@ beforeEach(() => {
   vi.spyOn(visionApi, 'get').mockResolvedValue(vision)
 })
 afterEach(() => vi.restoreAllMocks())
+
+describe('VisionBoardPage', () => {
+  it('shows the picture', async () => {
+    vi.spyOn(visionApi, 'get').mockResolvedValue({ boardImageFileId: 'board', sections: [] })
+    renderWithProviders(<VisionBoardPage />)
+    expect(await screen.findByRole('img', { name: 'Vision board' })).toHaveAttribute(
+      'src',
+      '/api/v1/files/board',
+    )
+  })
+})
 
 describe('VisionPage', () => {
   it('checks an item at once and undoes it when saving fails', async () => {

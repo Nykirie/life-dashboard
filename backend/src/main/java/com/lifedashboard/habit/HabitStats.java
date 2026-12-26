@@ -18,6 +18,8 @@ final class HabitStats {
     private final LocalDate startDate;
     /** Today, or the day the habit was archived if that came first. */
     private final LocalDate lastDay;
+    /** {@code null} while the habit is active. */
+    private final LocalDate archivedAt;
     private final WeekStart weekStart;
     private final NavigableSet<LocalDate> done;
     /** Done days per week, keyed by the first day of the week. */
@@ -29,6 +31,7 @@ final class HabitStats {
         this.startDate = habit.getStartDate();
         this.lastDay = habit.getArchivedAt() != null && habit.getArchivedAt().isBefore(calendar.today())
                 ? habit.getArchivedAt() : calendar.today();
+        this.archivedAt = habit.getArchivedAt();
         this.weekStart = calendar.weekStart();
         this.done = new TreeSet<>();
         for (LocalDate day : doneDays) {
@@ -118,25 +121,42 @@ final class HabitStats {
         return longest;
     }
 
+    /** Done out of planned; {@code planned} is 0 when there was nothing to do. */
+    record Share(int done, int planned) {
+
+        private static final Share NONE = new Share(0, 0);
+
+        Integer percent() {
+            return planned == 0 ? null : (int) Math.round(100.0 * done / planned);
+        }
+    }
+
     /**
-     * BR-HAB-6: whole percent of the plan done in the period, cut to the days the habit was active, or
-     * {@code null} when nothing was planned. Weekly habits count every week the period touches in full.
+     * BR-HAB-6: how much of the plan for the period is done. The plan starts with the habit, ends when it is
+     * archived and includes the days still to come, so one done day is not a whole month. A period that has not
+     * started has no plan yet. Weekly habits count every week the period touches in full.
      */
-    Integer rate(LocalDate from, LocalDate to) {
+    Share share(LocalDate from, LocalDate to) {
         LocalDate start = from.isBefore(startDate) ? startDate : from;
-        LocalDate end = to.isAfter(lastDay) ? lastDay : to;
-        if (start.isAfter(end)) {
-            return null;
+        LocalDate end = archivedAt != null && archivedAt.isBefore(to) ? archivedAt : to;
+        if (start.isAfter(end) || start.isAfter(lastDay)) {
+            return Share.NONE;
         }
         if (frequency == HabitFrequency.DAILY) {
-            return percent(done.subSet(start, true, end, true).size(), ChronoUnit.DAYS.between(start, end) + 1);
+            return new Share(done.subSet(start, true, end, true).size(),
+                    (int) ChronoUnit.DAYS.between(start, end) + 1);
         }
         LocalDate firstWeek = weekStart.startOfWeek(start);
         LocalDate lastWeek = weekStart.startOfWeek(end);
-        long weeks = ChronoUnit.WEEKS.between(firstWeek, lastWeek) + 1;
-        long reached = doneByWeek.subMap(firstWeek, true, lastWeek, true).values().stream()
-                .mapToLong(count -> Math.min(count, weeklyTarget)).sum();
-        return percent(reached, weeklyTarget * weeks);
+        int weeks = (int) ChronoUnit.WEEKS.between(firstWeek, lastWeek) + 1;
+        int reached = doneByWeek.subMap(firstWeek, true, lastWeek, true).values().stream()
+                .mapToInt(count -> Math.min(count, weeklyTarget)).sum();
+        return new Share(reached, weeklyTarget * weeks);
+    }
+
+    /** Whole percent, or {@code null} when nothing was planned. */
+    Integer rate(LocalDate from, LocalDate to) {
+        return share(from, to).percent();
     }
 
     private boolean isComplete(LocalDate unit) {
@@ -147,9 +167,5 @@ final class HabitStats {
 
     private LocalDate previous(LocalDate unit) {
         return frequency == HabitFrequency.DAILY ? unit.minusDays(1) : unit.minusWeeks(1);
-    }
-
-    private static int percent(long part, long whole) {
-        return (int) Math.round(100.0 * part / whole);
     }
 }

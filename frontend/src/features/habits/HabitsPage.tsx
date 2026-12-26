@@ -23,7 +23,7 @@ import { HabitChecklist, HabitStarterPrompt } from './HabitChecklist'
 import { MonthGrid } from './MonthGrid'
 import { YearCard } from './YearCard'
 import { useHabitMonth, useHabits } from './hooks'
-import { habitLabel } from './labels'
+import { habitBar, habitLabel } from './labels'
 
 function HabitsContent({ me }: { me: Me }) {
   const { t } = useTranslation()
@@ -97,14 +97,11 @@ function HabitsContent({ me }: { me: Me }) {
         </Card>
         {data && data.habits.length > 0 && (
           <Card title={t('habits.monthlySummary')} icon={ChartNoAxesColumn}>
+            <p className="mb-3 text-xs text-muted">{t('habits.monthlyHint')}</p>
             <PercentBars
               bars={[
                 { id: 'overall', label: t('habits.overall'), value: data.overallRate },
-                ...data.habits.map((r) => ({
-                  id: r.habit.id,
-                  label: `${r.habit.icon}\u2002${habitLabel(t, r.habit)}`,
-                  value: r.monthRate,
-                })),
+                ...data.habits.map((r) => habitBar(t, { ...r, rate: r.monthRate })),
               ]}
             />
           </Card>

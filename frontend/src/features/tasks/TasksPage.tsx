@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { bg, enUS } from 'date-fns/locale'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Field'
 import type { Me } from '@/features/auth/api'
@@ -38,7 +38,11 @@ interface DrawerState {
   defaults?: Partial<TaskInput>
 }
 
-function TasksContent({ me }: { me: Me }) {
+/** Tabs of the tasks page; the week has a page of its own. */
+const TABS: View[] = VIEWS.filter((v) => v !== 'week')
+
+/** The week page and the tasks page: one list of tasks, seen in different ways. */
+export function TasksContent({ me, week = false }: { me: Me; week?: boolean }) {
   const { t, i18n } = useTranslation()
   const [params, setParams] = useSearchParams()
   const [statusFilter, setStatusFilter] = useState<'' | TaskStatus>('')
@@ -46,7 +50,7 @@ function TasksContent({ me }: { me: Me }) {
   const [drawer, setDrawer] = useState<DrawerState | null>(null)
 
   const requested = params.get('view') as View | null
-  const view: View = requested && VIEWS.includes(requested) ? requested : 'day'
+  const view: View = week ? 'week' : requested && TABS.includes(requested) ? requested : 'day'
   const today = useToday(me.timeZone)
   const requestedDate = params.get('date')
   const date = isIsoDate(requestedDate) ? requestedDate : today
@@ -71,7 +75,13 @@ function TasksContent({ me }: { me: Me }) {
   const overdue = (overdueQuery.data ?? []).filter(matches)
 
   const go = (nextView: View, nextDate = date) =>
-    setParams(nextView === 'inbox' ? { view: nextView } : { view: nextView, date: nextDate })
+    setParams(
+      week
+        ? { date: nextDate }
+        : nextView === 'inbox'
+          ? { view: nextView }
+          : { view: nextView, date: nextDate },
+    )
   const openDrawer = (state: Omit<DrawerState, 'key'>) => setDrawer({ key: Date.now(), ...state })
   const weekStart = weekStartOf(date, ws)
   const monthStart = monthStartOf(date)
@@ -90,36 +100,44 @@ function TasksContent({ me }: { me: Me }) {
     })
   const move = (task: Task, patch: TaskPatch) => mutations.update.mutate({ id: task.id, patch })
   const open = (task: Task) => openDrawer({ task })
+  const addGoal = (title: string) =>
+    mutations.create.mutateAsync({
+      title,
+      notes: null,
+      horizon: 'WEEK',
+      plannedDate: weekStart,
+      startTime: null,
+      status: 'TODO',
+      priority: null,
+      estimatedMinutes: null,
+      categoryId: null,
+    })
 
   const failed = [...Object.values(mutations), source, categoriesQuery].find((m) => m.isError)
   const loading = source.isPending || categoriesQuery.isPending
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t('tasks.title')}</h1>
-        <Button
-          onClick={() => openDrawer({ defaults: newTaskDefaults() })}
-          className="inline-flex items-center gap-1"
+      {!week && (
+        <div
+          role="tablist"
+          aria-label={t('tasks.title')}
+          className="flex gap-1 border-b border-line"
         >
-          <Plus size={16} aria-hidden /> {t('tasks.newTask')}
-        </Button>
-      </div>
-
-      <div role="tablist" aria-label={t('tasks.title')} className="flex gap-1 border-b border-line">
-        {VIEWS.map((v) => (
-          <button
-            key={v}
-            role="tab"
-            type="button"
-            aria-selected={v === view}
-            onClick={() => go(v)}
-            className={`-mb-px border-b-2 px-3 py-1.5 text-sm font-medium ${v === view ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}
-          >
-            {t(`tasks.tabs.${v}`)}
-          </button>
-        ))}
-      </div>
+          {TABS.map((v) => (
+            <button
+              key={v}
+              role="tab"
+              type="button"
+              aria-selected={v === view}
+              onClick={() => go(v)}
+              className={`-mb-px border-b-2 px-3 py-1.5 text-sm font-medium ${v === view ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}
+            >
+              {t(`tasks.tabs.${v}`)}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         {view !== 'inbox' && (
@@ -187,6 +205,12 @@ function TasksContent({ me }: { me: Me }) {
               </option>
             ))}
           </Select>
+          <Button
+            onClick={() => openDrawer({ defaults: newTaskDefaults() })}
+            className="inline-flex items-center gap-1"
+          >
+            <Plus size={16} aria-hidden /> {t('tasks.newTask')}
+          </Button>
         </div>
       </div>
 
@@ -223,7 +247,7 @@ function TasksContent({ me }: { me: Me }) {
           onOpen={open}
           onMove={move}
           onCreate={createOn}
-          onCreateWeek={() => openDrawer({ defaults: { horizon: 'WEEK', plannedDate: weekStart } })}
+          onAddGoal={addGoal}
         />
       ) : view === 'month' ? (
         <MonthView
@@ -269,5 +293,11 @@ function TasksContent({ me }: { me: Me }) {
 
 export default function TasksPage() {
   const { data: me } = useMe()
+  const [params] = useSearchParams()
+  // Addresses from before the week had its own page.
+  if (params.get('view') === 'week') {
+    const date = params.get('date')
+    return <Navigate to={date ? `/week?date=${date}` : '/week'} replace />
+  }
   return me ? <TasksContent me={me} /> : null
 }

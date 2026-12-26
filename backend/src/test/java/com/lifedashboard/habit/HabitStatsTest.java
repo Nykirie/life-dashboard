@@ -101,13 +101,13 @@ class HabitStatsTest {
     }
 
     @Test
-    void rate_daily_countsOnlyDaysUpToToday() {
-        assertThat(stats(daily(LONG_AGO), days(1, 2, 3)).rate(dec(1), dec(31))).isEqualTo(33);
+    void rate_daily_isOfTheWholePeriod() {
+        assertThat(stats(daily(LONG_AGO), days(1, 2, 3)).rate(dec(1), dec(31))).isEqualTo(10);
     }
 
     @Test
     void rate_startsOnTheStartDate() {
-        assertThat(stats(daily(dec(6)), days(6, 7)).rate(dec(1), dec(31))).isEqualTo(50);
+        assertThat(stats(daily(dec(6)), days(6, 7)).share(dec(1), dec(31))).isEqualTo(new HabitStats.Share(2, 26));
     }
 
     @Test
@@ -127,7 +127,8 @@ class HabitStatsTest {
     @Test
     void rate_weekly_capsEachWeekAtTheTarget() {
         // Week of 30 November: 4 done, capped at 2. Week of 7 December: 1 of 2.
-        assertThat(stats(weekly(LONG_AGO, 2), days(1, 2, 3, 4, 7)).rate(dec(1), dec(31))).isEqualTo(75);
+        assertThat(stats(weekly(LONG_AGO, 2), days(1, 2, 3, 4, 7)).share(dec(1), dec(31)))
+                .isEqualTo(new HabitStats.Share(3, 10));
     }
 
     @Test

@@ -1,5 +1,7 @@
 import {
   Apple,
+  Image,
+  ListTodo,
   GraduationCap,
   Leaf,
   Shapes,
@@ -48,8 +50,10 @@ export const navGroups: NavGroup[] = [
     icon: Leaf,
     items: [
       { id: 'vision', to: '/vision', icon: Sparkles, module: 'vision' },
+      { id: 'visionBoard', to: '/vision-board', icon: Image, module: 'vision' },
       { id: 'goals', to: '/goals', icon: Target, module: 'goals' },
-      { id: 'planner', to: '/tasks?view=week', icon: CalendarDays, module: 'tasks' },
+      { id: 'planner', to: '/week', icon: CalendarDays, module: 'tasks' },
+      { id: 'tasks', to: '/tasks', icon: ListTodo, module: 'tasks' },
       { id: 'habits', to: '/habits', icon: CheckCheck, module: 'habits' },
       { id: 'mood', to: '/mood', icon: Smile, module: 'mood' },
       { id: 'review', to: '/review', icon: CalendarCheck, module: 'review' },

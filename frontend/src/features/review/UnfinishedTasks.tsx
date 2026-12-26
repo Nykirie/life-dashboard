@@ -24,10 +24,10 @@ export function UnfinishedTasks({ week, ahead, weekStart }: Props) {
   )
 
   return (
-    <Card title={t('review.unfinished')} icon={ListTodo}>
+    <Card title={t('review.unfinished')} icon={ListTodo} className="flex-1">
       <ErrorNote error={error ?? update.error ?? remove.error} />
       {open?.length === 0 && <p className="text-sm">{t('review.allDone')}</p>}
-      <ul className="divide-y divide-line text-sm">
+      <ul className="max-h-80 divide-y divide-line overflow-y-auto text-sm">
         {open?.map(({ id, title }) => (
           <li key={id} className="flex items-center gap-1 py-1.5">
             <span className="min-w-0 flex-1 break-words">{title}</span>

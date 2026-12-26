@@ -15,6 +15,8 @@ interface TaskRowProps {
   /** Extra action or label shown at the end (Move to today, Schedule). */
   trailing?: ReactNode
   compact?: boolean
+  /** In a narrow column the title goes under the checkbox and is written in full. */
+  stacked?: boolean
 }
 
 export function TaskRow({
@@ -25,13 +27,14 @@ export function TaskRow({
   handle,
   trailing,
   compact,
+  stacked,
 }: TaskRowProps) {
   const { t } = useTranslation()
   const done = task.status === 'DONE'
 
   return (
     <div
-      className={`flex items-center gap-2.5 text-sm ${compact ? 'rounded-lg bg-sage-soft px-2 py-1.5' : 'border-b border-line py-2 last:border-0'}`}
+      className={`flex items-center gap-2.5 text-sm ${stacked ? 'xl:flex-wrap xl:gap-y-1' : ''} ${compact ? 'px-2 py-1.5' : 'border-b border-line py-2 last:border-0'}`}
     >
       {handle}
       <input
@@ -51,7 +54,7 @@ export function TaskRow({
       <button
         type="button"
         onClick={() => onOpen(task)}
-        className={`min-w-0 flex-1 truncate text-left hover:underline ${done ? 'text-muted line-through' : ''}`}
+        className={`min-w-0 flex-1 text-left hover:underline ${stacked ? 'break-words xl:basis-full' : 'truncate'} ${done ? 'text-muted line-through' : ''}`}
       >
         {task.startTime && <span className="mr-1 text-muted">{task.startTime.slice(0, 5)}</span>}
         {task.title}

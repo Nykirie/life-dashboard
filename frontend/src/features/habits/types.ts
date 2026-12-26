@@ -31,11 +31,22 @@ export interface HabitToday {
   weekCount: number | null
 }
 
+export interface HabitRate {
+  habit: Habit
+  done: number
+  planned: number
+  /** Whole percent, or null when nothing was planned. */
+  rate: number | null
+}
+
 export interface HabitMonthRow {
   habit: Habit
   doneDates: string[]
   currentStreak: number
   longestStreak: number
+  /** Of the whole month, from the start of the habit. */
+  done: number
+  planned: number
   monthRate: number | null
 }
 

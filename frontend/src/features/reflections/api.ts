@@ -1,5 +1,5 @@
 import type { Goal } from '@/features/goals/api'
-import type { Habit } from '@/features/habits/types'
+import type { HabitRate } from '@/features/habits/types'
 import { apiRequest } from '@/lib/apiClient'
 
 export const TEXT_FIELDS = ['highlights', 'challenges', 'reflection'] as const
@@ -11,7 +11,7 @@ export interface Reflection {
   text: ReflectionText
   summary: {
     /** Whole percent, or null when nothing was planned. */
-    habitRates: { habit: Habit; rate: number | null }[]
+    habitRates: HabitRate[]
     tasksDone: number
     goalsCompleted: Goal[]
     averageMood: number | null

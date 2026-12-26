@@ -59,3 +59,5 @@
 | 2026-12-26 | The font is Avenir Next from macOS | The app runs only on the owner's Mac; it has Cyrillic and nothing has to be downloaded |
 | 2026-12-26 | The banner on the home screen is the picture from the vision board | One picture to set, and the vision is seen every day |
 | 2026-12-26 | Areas are in a floating bar at the top, the pages of an area in a panel on the left | Asked for by the owner; the side menu had 12 pages in one list |
+| 2026-12-26 | A habit percent is of the whole month or week, with the days still to come, and shows the count beside it | One done day read as 100%, which the owner found confusing; it now grows to 100% |
+| 2026-12-26 | The weekly planner is a page of its own (`/week`); day, month and inbox stay on `/tasks` | Asked for by the owner: the planner should be only about the week |

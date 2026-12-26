@@ -1,27 +1,9 @@
-import {
-  Angry,
-  BatteryFull,
-  BatteryLow,
-  BatteryMedium,
-  BatteryWarning,
-  Frown,
-  Laugh,
-  Meh,
-  Smile,
-  Zap,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { RATINGS, SCALES } from './api'
-import type { Ratings, Scale } from './api'
+import type { Ratings } from './api'
 import { useSaveMood } from './hooks'
-
-/** From 1 to 5. */
-const ICONS: Record<Scale, LucideIcon[]> = {
-  mood: [Angry, Frown, Meh, Smile, Laugh],
-  energy: [BatteryWarning, BatteryLow, BatteryMedium, BatteryFull, Zap],
-}
+import { ICONS } from './icons'
 
 /** One tap rates the day; tapping the same choice again clears it. */
 export function MoodPicker({ date, value }: { date: string; value: Ratings | null }) {

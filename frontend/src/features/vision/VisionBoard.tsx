@@ -7,7 +7,7 @@ import { useVision, useVisionMutations } from './hooks'
 const action =
   'inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white/90 px-3 py-1.5 text-sm hover:bg-soft has-focus-visible:outline-2 focus-visible:outline-2 outline-accent'
 
-/** The big picture above the goals (SPEC 3.6). */
+/** The big picture, on a page of its own (SPEC 3.6); the home screen shows it too. */
 export function VisionBoard() {
   const { t } = useTranslation()
   const { data } = useVision()
@@ -36,11 +36,11 @@ export function VisionBoard() {
   return (
     <section aria-label={t('vision.board')} className="space-y-2">
       {image ? (
-        <div className="relative overflow-hidden rounded-xl border border-line bg-white">
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-white">
           <img
             src={fileUrl(image)}
             alt={t('vision.board')}
-            className="max-h-80 w-full object-cover"
+            className="max-h-[75vh] w-full object-contain"
           />
           <div className="absolute bottom-3 right-3 flex gap-2">
             {picker}
@@ -56,7 +56,7 @@ export function VisionBoard() {
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl border border-dashed border-line p-6 text-sm">
+        <div className="flex min-h-[55vh] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line bg-white p-6 text-center">
           <span>{t('vision.boardHint')}</span>
           {picker}
         </div>

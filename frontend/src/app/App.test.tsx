@@ -25,6 +25,7 @@ function setup(route: string) {
               </ModuleRoute>
             }
           />
+          <Route path="/week" element={<p>week content</p>} />
           <Route
             path="/books"
             element={
@@ -70,7 +71,7 @@ describe('route protection', () => {
     expect(scroll).not.toHaveBeenCalled()
 
     await userEvent.click(area)
-    expect(await screen.findByText('tasks content')).toBeInTheDocument()
+    expect(await screen.findByText('week content')).toBeInTheDocument()
     expect(scroll).toHaveBeenCalledWith(0, 0)
   })
 

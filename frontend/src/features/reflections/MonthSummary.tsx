@@ -2,7 +2,7 @@ import { ChartNoAxesColumn, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PercentBars } from '@/components/charts/PercentBars'
 import { Card } from '@/components/ui/Card'
-import { habitLabel } from '@/features/habits/labels'
+import { habitBar } from '@/features/habits/labels'
 import { formatAverage } from '@/features/mood/average'
 import type { Reflection } from './api'
 
@@ -51,13 +51,7 @@ export function MonthSummary({ summary, enabledModules }: Props) {
         )}
         {has('habits') && summary.habitRates.length > 0 && (
           <section aria-label={t('nav.habits')}>
-            <PercentBars
-              bars={summary.habitRates.map(({ habit, rate }) => ({
-                id: habit.id,
-                label: `${habit.icon}\u2002${habitLabel(t, habit)}`,
-                value: rate,
-              }))}
-            />
+            <PercentBars bars={summary.habitRates.map((x) => habitBar(t, x))} />
           </section>
         )}
       </div>

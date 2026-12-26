@@ -64,7 +64,7 @@ export function TodayTasks({ data }: { data: Dashboard }) {
       title={t('dashboard.todayTasks')}
       icon={ListTodo}
       action={
-        <Link to="/tasks?view=week" className="text-sm text-muted hover:underline">
+        <Link to="/week" className="text-sm text-muted hover:underline">
           {t('dashboard.openWeek')}
         </Link>
       }
