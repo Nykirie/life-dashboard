@@ -12,7 +12,7 @@ export function ThoughtToday({ date, thought }: { date: string; thought: string 
   const [editing, setEditing] = useState(false)
 
   return (
-    <section aria-label={t('thoughts.today')}>
+    <section aria-label={t('thoughts.today')} className="flex flex-1 flex-col">
       <div className="mb-1.5 flex justify-between gap-3 text-sm">
         <h3 className="font-medium">{t('thoughts.today')}</h3>
         <Link to="/thoughts" className="text-muted hover:underline">
@@ -20,7 +20,7 @@ export function ThoughtToday({ date, thought }: { date: string; thought: string 
         </Link>
       </div>
       {thought && !editing ? (
-        <div className="relative flex min-h-24 items-start gap-2 rounded-xl bg-sage-soft p-4 pb-9">
+        <div className="relative flex min-h-24 flex-1 items-start gap-2 rounded-xl bg-sage-soft p-4 pb-9">
           <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{thought}</p>
           <IconButton icon={Pencil} label={t('thoughts.edit')} onClick={() => setEditing(true)} />
           <Sprig className="absolute bottom-2 right-3 h-7 text-accent" />

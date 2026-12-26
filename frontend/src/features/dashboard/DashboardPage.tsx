@@ -93,7 +93,7 @@ function DashboardContent({ me }: { me: Me }) {
                   <Card
                     title={t('mood.howWasIt')}
                     icon={Smile}
-                    className="flex-1"
+                    className="flex flex-1 flex-col"
                     action={
                       has('mood') && (
                         <Link to="/mood" className="shrink-0 text-sm text-muted hover:underline">
@@ -102,7 +102,7 @@ function DashboardContent({ me }: { me: Me }) {
                       )
                     }
                   >
-                    <div className="space-y-4">
+                    <div className="flex flex-1 flex-col gap-4">
                       {has('mood') && <MoodPicker date={today} value={data.mood} />}
                       {has('thoughts') && <ThoughtToday date={today} thought={data.thought} />}
                     </div>

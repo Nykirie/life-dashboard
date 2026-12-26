@@ -7,7 +7,8 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Goal } from './api'
 import { useGoals, useStepMutations } from './hooks'
 
-const SHOWN = 3
+/** Two rows on a wide screen. */
+const SHOWN = 6
 
 /** One goal on the home screen: how far it is and what comes next. */
 function NextStep({ goal }: { goal: Goal }) {

@@ -232,7 +232,7 @@ export function PreferencesPage() {
   const { data: me } = useMe()
   if (!me) return null
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid gap-5 lg:grid-cols-2">
       <OptionalPages me={me} />
       <PreferencesForm key={me.locale} me={me} />
     </div>
@@ -243,7 +243,7 @@ export function CategoriesPage() {
   const { data: me } = useMe()
   if (!me) return null
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid gap-5 lg:grid-cols-2">
       {/* The two short lists share a column beside the long one. */}
       <div className="min-w-0 space-y-5">
         {me.enabledModules.includes('tasks') && <CategoriesSettings />}

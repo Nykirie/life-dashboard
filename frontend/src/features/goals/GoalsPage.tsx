@@ -136,7 +136,7 @@ function GoalsContent({ me }: { me: Me }) {
           </div>
         )
       ) : (
-        <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((goal) => (
             <GoalCard
               key={goal.id}

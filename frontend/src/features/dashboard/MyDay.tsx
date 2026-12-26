@@ -58,40 +58,50 @@ export function MyDay({ data, has }: Props) {
         )
       }
     >
-      <div className="flex flex-1 flex-col justify-between gap-4">
+      {/* The rows share the height of the card, so it ends level with the ones beside it. */}
+      <div className="-mt-3 flex flex-1 flex-col divide-y divide-line *:flex *:flex-auto *:flex-col *:justify-center *:py-3">
         {body && (
           <>
-            <WaterRow day={day} end={check('WATER')} short />
-            <SleepRow day={day} end={check('SLEEP')} />
-            <WorkoutRow today={date} end={check('WORKOUT')} />
-            <StretchRow day={day} end={check('STRETCH')} />
+            <div>
+              <WaterRow day={day} end={check('WATER')} short />
+            </div>
+            <div>
+              <SleepRow day={day} end={check('SLEEP')} />
+            </div>
+            <div>
+              <WorkoutRow today={date} end={check('WORKOUT')} />
+            </div>
+            <div>
+              <StretchRow day={day} end={check('STRETCH')} />
+            </div>
           </>
         )}
-        {has('habits') && habits.length === 0 && <HabitStarterPrompt />}
+        {has('habits') && habits.length === 0 && (
+          <div>
+            <HabitStarterPrompt />
+          </div>
+        )}
         {others.map((item) => (
-          <HabitCheck
-            key={item.habit.id}
-            item={item}
-            onToggle={() => onToggle(item)}
-            className="rounded-xl text-sm"
-          >
-            <span aria-hidden className="w-7 shrink-0 text-center text-xl leading-none">
-              {item.habit.icon}
-            </span>
-            <HabitName item={item} />
-          </HabitCheck>
+          <div key={item.habit.id}>
+            <HabitCheck item={item} onToggle={() => onToggle(item)} className="rounded-xl text-sm">
+              <span aria-hidden className="w-7 shrink-0 text-center text-xl leading-none">
+                {item.habit.icon}
+              </span>
+              <HabitName item={item} />
+            </HabitCheck>
+          </div>
         ))}
-        <ErrorNote error={toggle.error} />
-        {has('challenges') &&
-          data.challenges.map((challenge) => (
-            <ChallengeToday
-              key={challenge.id}
-              challenge={challenge}
-              today={date}
-              listedKeys={habits.flatMap((h) => h.habit.systemKey ?? [])}
-            />
-          ))}
       </div>
+      <ErrorNote error={toggle.error} />
+      {has('challenges') &&
+        data.challenges.map((challenge) => (
+          <ChallengeToday
+            key={challenge.id}
+            challenge={challenge}
+            today={date}
+            listedKeys={habits.flatMap((h) => h.habit.systemKey ?? [])}
+          />
+        ))}
     </Card>
   )
 }

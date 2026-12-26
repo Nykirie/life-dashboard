@@ -18,7 +18,7 @@ export function ThoughtEditor({ date, initial, onDone }: Props) {
 
   return (
     <form
-      className="space-y-2"
+      className="flex flex-1 flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault()
         save.mutate({ date, text }, { onSuccess: onDone })
@@ -31,7 +31,7 @@ export function ThoughtEditor({ date, initial, onDone }: Props) {
         maxLength={1000}
         rows={3}
         onChange={(e) => setText(e.target.value)}
-        className="w-full resize-y rounded-xl border border-line bg-white p-3 text-sm focus-visible:outline-2 focus-visible:outline-accent"
+        className="min-h-20 w-full flex-1 resize-y rounded-xl border border-line bg-white p-3 text-sm focus-visible:outline-2 focus-visible:outline-accent"
       />
       <div className="flex gap-2">
         <Button type="submit" disabled={unchanged || save.isPending}>

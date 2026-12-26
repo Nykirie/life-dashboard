@@ -1,4 +1,5 @@
 import { StretchHorizontal } from 'lucide-react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AmountBar } from '@/components/charts/AmountBar'
@@ -29,6 +30,7 @@ export function WaterRow({ day, end, short }: RowProps & { short?: boolean }) {
   const { t, i18n } = useTranslation()
   const save = useSaveBody()
   const [bottle, chooseBottle] = useBottle()
+  const [open, setOpen] = useState(false)
   const liters = (ml: number) => new Intl.NumberFormat(i18n.language).format(ml / 1000)
   const add = (by: number) =>
     save.mutate({ ...day, waterMl: Math.min(MAX_WATER_ML, Math.max(0, day.waterMl + by)) })
@@ -88,16 +90,18 @@ export function WaterRow({ day, end, short }: RowProps & { short?: boolean }) {
       />
       {short ? (
         <>
-          <div className="flex flex-wrap gap-2">{bottles}</div>
-          <details>
-            <summary className="w-fit cursor-pointer text-sm text-muted hover:underline focus-visible:outline-2 focus-visible:outline-accent">
+          <div className="flex flex-wrap gap-2">
+            {bottles}
+            <Pill aria-expanded={open} onClick={() => setOpen(!open)}>
               {t('body.otherAmount')}
-            </summary>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+            </Pill>
+          </div>
+          {open && (
+            <div className="flex flex-wrap items-center gap-2">
               {amounts}
               {size}
             </div>
-          </details>
+          )}
         </>
       ) : (
         <>

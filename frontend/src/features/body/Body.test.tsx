@@ -34,7 +34,8 @@ afterEach(() => vi.restoreAllMocks())
 describe('the body in My day', () => {
   it('adds up quick taps and keeps the other values', async () => {
     renderWithProviders(<DashboardPage />)
-    const add = await screen.findByRole('button', { name: 'Add 250 ml of water' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Other amount' }))
+    const add = screen.getByRole('button', { name: 'Add 250 ml of water' })
 
     await userEvent.click(add)
     await userEvent.click(add)
@@ -53,6 +54,7 @@ describe('the body in My day', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add 1 bottle of water' }))
     await waitFor(() => expect(stored?.waterMl).toBe(1180))
 
+    await userEvent.click(screen.getByRole('button', { name: 'Other amount' }))
     await userEvent.selectOptions(screen.getByLabelText('Bottle size'), '1.4 l')
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 bottle of water' }))
     await waitFor(() => expect(stored?.waterMl).toBe(2580))
@@ -63,7 +65,8 @@ describe('the body in My day', () => {
 
     unmount()
     renderWithProviders(<DashboardPage />)
-    expect(await screen.findByLabelText('Bottle size')).toHaveValue('1400')
+    await userEvent.click(await screen.findByRole('button', { name: 'Other amount' }))
+    expect(screen.getByLabelText('Bottle size')).toHaveValue('1400')
   })
 
   it('goes back to what is saved when saving fails', async () => {
