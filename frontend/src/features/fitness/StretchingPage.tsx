@@ -75,7 +75,7 @@ function StretchingContent({ me }: { me: Me }) {
           {t('stretching.empty')}
         </p>
       )}
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {visible.map((stretch) => (
           <li
             key={stretch.id}

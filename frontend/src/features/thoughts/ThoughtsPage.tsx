@@ -22,7 +22,7 @@ export default function ThoughtsPage() {
   const pages = data ? Math.ceil(data.totalElements / data.size) : 0
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <Input
         type="search"
         aria-label={t('thoughts.search')}

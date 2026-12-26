@@ -67,7 +67,7 @@ before making anything new.
 
 ## Layout
 
-- Content is at most 1152px wide. Home has three columns from 1280px, two from 1024px, one below. Nothing scrolls
+- Content fills the screen with 40px left on both sides (24px below 1280px), at most 1680px wide. Home has three columns from 1280px, two from 1024px, one below. Nothing scrolls
   sideways at 375px.
 - Amounts use tabular figures. Bulgarian texts are longer: let them wrap, and shorten only titles.
 - Visible focus outline, a label for every control, and no animation when reduced motion is asked for.

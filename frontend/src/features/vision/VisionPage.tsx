@@ -103,7 +103,7 @@ function VisionContent({ me }: { me: Me }) {
           {t('vision.empty')}
         </p>
       )}
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-2 2xl:grid-cols-3">
         {sections.map((section, index) => (
           <SectionCard
             key={section.id}

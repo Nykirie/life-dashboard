@@ -98,7 +98,7 @@ export function RecipesTab() {
           {t('meals.noRecipes')}
         </p>
       )}
-      <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {recipes.map((recipe) => (
           <RecipeCard
             key={recipe.id}

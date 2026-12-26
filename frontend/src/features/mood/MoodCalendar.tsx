@@ -36,6 +36,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
     <Card
       title={periodLabel('month', date, weekStart, locale)}
       icon={CalendarHeart}
+      className="flex flex-col"
       action={
         <div className="flex">
           <IconButton
@@ -73,7 +74,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
           </span>
         )}
       </div>
-      <div className="grid grid-cols-7 gap-y-1.5 text-center text-xs">
+      <div className="grid flex-1 grid-cols-7 content-between gap-y-1.5 text-center text-xs">
         {weeks[0].map((day) => (
           <span key={day} aria-hidden className="pb-1 text-muted">
             {formatDay(day, 'EEEEEE', locale)}
@@ -91,7 +92,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
           if (day > today)
             return (
               <span key={day} className={box}>
-                <RatingDisc scale={scale} rating={null} faint />
+                <RatingDisc scale={scale} rating={null} faint large />
                 {number}
               </span>
             )
@@ -107,7 +108,7 @@ export function MoodCalendar({ today, date, weekStart, entries, onPick, onMonth 
               onClick={() => onPick(day)}
               className={`${box} focus-visible:outline-2 focus-visible:outline-accent ${day === date ? 'bg-sage-soft' : 'hover:bg-soft'}`}
             >
-              <RatingDisc scale={scale} rating={rating} />
+              <RatingDisc scale={scale} rating={rating} large />
               {number}
             </button>
           )

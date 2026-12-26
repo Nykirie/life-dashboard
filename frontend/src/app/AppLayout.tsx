@@ -88,7 +88,7 @@ export default function AppLayout() {
       <div className="pointer-events-none sticky top-2 z-30 mt-2 md:top-4 md:mt-4 flex h-14 items-start justify-center px-2">
         <Island groups={groups} currentId={currentId} title={title} />
       </div>
-      <header className="mx-auto w-full max-w-7xl flex h-16 md:-mt-15.5 items-center justify-between gap-3 px-4 md:px-6">
+      <header className="mx-auto w-full max-w-[110rem] flex h-16 md:-mt-15.5 items-center justify-between gap-3 px-4 md:px-6 xl:px-10">
         {/* The island is wider in Bulgarian and leaves less room. */}
         <span
           className={`whitespace-nowrap font-logo text-2xl font-bold !leading-normal text-accent md:text-3xl ${i18n.language === 'bg' ? '' : 'xl:text-4xl'}`}
@@ -118,7 +118,7 @@ export default function AppLayout() {
           </button>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10">
+      <div className="mx-auto flex w-full max-w-[110rem] flex-1 flex-col gap-5 px-4 pb-6 pt-5 md:flex-row md:gap-8 md:px-6 md:pt-10 xl:px-10">
         {menu && menu.items.length > 1 && <AreaMenu group={menu} />}
         {/* A page marked with data-fill takes the height that is left on the screen. */}
         <main className="w-full min-w-0 flex-1 has-[>[data-fill]]:flex has-[>[data-fill]]:flex-col">
