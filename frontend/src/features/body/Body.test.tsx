@@ -8,9 +8,11 @@ import { shiftDate, todayIn } from '@/features/tasks/dates'
 import { dashboard } from '@/test/habitData'
 import { renderWithProviders, sampleMe } from '@/test/renderApp'
 import { fitnessApi } from '@/features/fitness/api'
+import { weekdayOf } from '@/features/fitness/weekdays'
 import BodyPage from './BodyPage'
 import { bodyApi } from './api'
 import type { BodyDay } from './api'
+import { measurementsApi } from './measurements'
 
 const today = todayIn(sampleMe.timeZone)
 let stored: BodyDay | null
@@ -18,6 +20,7 @@ let stored: BodyDay | null
 beforeEach(() => {
   stored = null
   localStorage.clear()
+  vi.spyOn(measurementsApi, 'all').mockResolvedValue([])
   vi.spyOn(fitnessApi, 'plans').mockResolvedValue([])
   vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
   vi.spyOn(fitnessApi, 'progress').mockResolvedValue([])
@@ -121,6 +124,101 @@ describe('BodyPage', () => {
 
     expect(screen.getByText('1.5 of 2 l')).toBeInTheDocument()
     expect(screen.queryByText('Loading…')).not.toBeInTheDocument()
+  })
+
+  it('shows how the little person felt on a day that is over', async () => {
+    const yesterday = shiftDate('day', today, -1)
+    vi.spyOn(bodyApi, 'range').mockResolvedValue([
+      { date: yesterday, waterMl: 500, sleepHours: 5, stretchMinutes: 0 },
+    ])
+    vi.spyOn(fitnessApi, 'plans').mockResolvedValue([
+      { id: 'p', name: 'Legs', exercises: [], weekdays: [weekdayOf(yesterday)] },
+    ])
+    renderWithProviders(<BodyPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Previous day' }))
+
+    const card = within(await screen.findByRole('region', { name: 'Little me' }))
+    expect(await card.findByText('I was sleepy and thirsty.')).toBeInTheDocument()
+    expect(card.getByText("I was ready for Legs, but we didn't train.")).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Previous day' }))
+    expect(await card.findByText('Nothing is written down for this day.')).toBeInTheDocument()
+    expect(card.queryByText(/ready/)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Today', pressed: false }))
+    expect(screen.getByRole('button', { name: 'Today', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next day' })).toBeDisabled()
+  })
+
+  it('gives the little person what it needs today', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${today}T12:00:00`) })
+    stored = { date: today, waterMl: 0, sleepHours: 8, stretchMinutes: 0 }
+    vi.spyOn(bodyApi, 'range').mockImplementation(async () => (stored ? [stored] : []))
+    vi.spyOn(fitnessApi, 'plans').mockResolvedValue([
+      { id: 'p', name: 'Legs', exercises: [], weekdays: [weekdayOf(today)] },
+    ])
+    renderWithProviders(<BodyPage />)
+    const card = within(await screen.findByRole('region', { name: 'Little me' }))
+    expect(card.getByText("I'm thirsty.")).toBeInTheDocument()
+    expect(screen.getByText('2 bottles of water')).toBeInTheDocument()
+
+    await userEvent.click(card.getByRole('button', { name: '+1 bottle' }))
+    expect(await card.findByText('I feel great!')).toBeInTheDocument()
+    expect(screen.getByText('1 bottle of water')).toBeInTheDocument()
+    expect(card.queryByRole('button', { name: '+1 bottle' })).not.toBeInTheDocument()
+
+    await userEvent.click(card.getByRole('button', { name: 'Log it' }))
+    expect(await screen.findByDisplayValue('Legs')).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('keeps the measurements and shows how they changed', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, heightCm: 165 })
+    const before = shiftDate('day', today, -7)
+    const none = { weightKg: null, bustCm: null, waistCm: null, hipsCm: null }
+    const all = vi
+      .spyOn(measurementsApi, 'all')
+      .mockResolvedValue([{ ...none, date: before, weightKg: 62, waistCm: 70 }])
+    const save = vi.spyOn(measurementsApi, 'save').mockResolvedValue(undefined)
+    vi.spyOn(bodyApi, 'range').mockResolvedValue([])
+    renderWithProviders(<BodyPage />)
+    const card = within(await screen.findByRole('region', { name: 'Body measurements' }))
+    expect(await card.findByText('62 kg')).toBeInTheDocument()
+
+    await userEvent.click(card.getByRole('button', { name: 'Update' }))
+    const weight = card.getByRole('spinbutton', { name: /Weight/ })
+    expect(weight).toHaveValue(null)
+    expect(weight).toHaveAttribute('placeholder', '62')
+    await userEvent.type(weight, '61.4')
+    all.mockResolvedValue([
+      { ...none, date: before, weightKg: 62, waistCm: 70 },
+      { ...none, date: today, weightKg: 61.4 },
+    ])
+    await userEvent.click(card.getByRole('button', { name: 'Save measurements' }))
+
+    expect(save).toHaveBeenCalledWith(today, { ...none, weightKg: 61.4 })
+    expect(await card.findByText('61.4 kg')).toBeInTheDocument()
+    expect(card.getByText(/^-0\.6 since/)).toBeInTheDocument()
+    expect(card.getByText('70 cm')).toBeInTheDocument()
+    expect(card.getByText('22.6')).toBeInTheDocument()
+  })
+
+  it('opens a day of the last week from its column', async () => {
+    vi.spyOn(bodyApi, 'range').mockResolvedValue([])
+    renderWithProviders(<BodyPage />)
+    const table = within(await screen.findByRole('table'))
+    const columns = table.getAllByRole('button')
+    expect(columns).toHaveLength(7)
+
+    await userEvent.click(columns[3])
+
+    expect(table.getAllByRole('button').map((b) => b.getAttribute('aria-pressed'))).toEqual(
+      columns.map((_, i) => String(i === 3)),
+    )
+    expect(screen.getByRole('button', { name: 'Today', pressed: false })).toBeInTheDocument()
+    expect(screen.queryByText('Left for today')).not.toBeInTheDocument()
+    expect(screen.getByText('Was left')).toBeInTheDocument()
   })
 
   it('only shows the day when past days are locked', async () => {

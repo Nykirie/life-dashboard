@@ -8,6 +8,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -38,6 +39,10 @@ class MealEntry extends BaseEntity {
     @Column(nullable = false)
     private boolean eaten;
 
+    /** When it was ticked, null while it is not eaten. */
+    @Column(name = "eaten_at")
+    private Instant eatenAt;
+
     @Embedded
     private Macros macros;
 
@@ -55,6 +60,9 @@ class MealEntry extends BaseEntity {
         this.text = request.recipeId() == null ? request.text().strip() : null;
         this.macros = request.recipeId() == null ? Macros.orUnknown(request.macros()) : Macros.UNKNOWN;
         this.servings = request.servings();
+        if (request.eaten() != eaten) {
+            this.eatenAt = request.eaten() ? Instant.now() : null;
+        }
         this.eaten = request.eaten();
     }
 
@@ -98,6 +106,10 @@ class MealEntry extends BaseEntity {
 
     boolean isEaten() {
         return eaten;
+    }
+
+    Instant getEatenAt() {
+        return eatenAt;
     }
 
     Macros getMacros() {

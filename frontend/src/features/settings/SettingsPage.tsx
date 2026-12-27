@@ -12,6 +12,7 @@ import type { Me } from '@/features/auth/api'
 import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { errorMessage } from '@/lib/errors'
 import { CategoriesSettings } from './CategoriesSettings'
+import { Height } from './Height'
 import { OptionalPages } from './OptionalPages'
 import { PastDays } from './PastDays'
 
@@ -237,6 +238,7 @@ export function PreferencesPage() {
       <div className="min-w-0 space-y-5">
         <OptionalPages me={me} />
         <PastDays me={me} />
+        <Height me={me} />
       </div>
       <PreferencesForm key={me.locale} me={me} />
     </div>

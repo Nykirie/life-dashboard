@@ -92,6 +92,18 @@ describe('SettingsPage', () => {
     expect(screen.getByText(/only on the Dashboard and only for today/)).toBeInTheDocument()
   })
 
+  it('saves the height for the BMI', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, heightCm: 167 })
+    renderWithProviders(<PreferencesPage />)
+
+    await userEvent.type(await screen.findByLabelText('Height, cm'), '167')
+    await userEvent.click(screen.getByRole('button', { name: 'Save height' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(update.mock.calls[0][0]).toEqual({ heightCm: 167 })
+  })
+
   it('switches the vision board on', async () => {
     vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
     const update = vi

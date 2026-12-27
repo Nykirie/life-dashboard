@@ -22,6 +22,7 @@ const banana: Meal = {
   name: 'Banana',
   servings: 2,
   eaten: false,
+  eatenAt: null,
   macros: macros(100),
   total: macros(200),
 }

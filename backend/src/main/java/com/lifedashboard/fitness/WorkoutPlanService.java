@@ -30,7 +30,7 @@ public class WorkoutPlanService {
     @Transactional
     WorkoutPlanResponse save(UUID userId, UUID id, WorkoutPlanRequest request) {
         WorkoutPlan plan = find(userId, id);
-        plan.write(request.name().strip(), request.exercises());
+        plan.write(request);
         return WorkoutPlanResponse.of(plan);
     }
 
@@ -58,7 +58,7 @@ public class WorkoutPlanService {
 
     private WorkoutPlanResponse add(UUID userId, WorkoutPlanRequest request, int sortOrder) {
         WorkoutPlan plan = new WorkoutPlan(userId, sortOrder);
-        plan.write(request.name().strip(), request.exercises());
+        plan.write(request);
         return WorkoutPlanResponse.of(repository.save(plan));
     }
 

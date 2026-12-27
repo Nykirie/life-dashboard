@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-workout-weekdays
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE workout_plan_weekdays (
+                plan_id UUID NOT NULL REFERENCES workout_plans(id) ON DELETE CASCADE,
+                weekday VARCHAR(9) NOT NULL,
+                PRIMARY KEY (plan_id, weekday));
+      rollback:
+        - dropTable: { tableName: workout_plan_weekdays }

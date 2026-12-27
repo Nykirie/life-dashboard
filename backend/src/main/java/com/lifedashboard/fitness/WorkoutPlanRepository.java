@@ -12,6 +12,6 @@ interface WorkoutPlanRepository extends JpaRepository<WorkoutPlan, UUID> {
 
     boolean existsByIdAndUserId(UUID id, UUID userId);
 
-    @EntityGraph(attributePaths = "exercises")
+    @EntityGraph(attributePaths = {"exercises", "weekdays"})
     List<WorkoutPlan> findByUserIdOrderBySortOrder(UUID userId);
 }

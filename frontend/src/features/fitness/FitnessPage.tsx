@@ -20,6 +20,7 @@ import { WorkoutForm } from './WorkoutForm'
 import type { Plan, Workout, WorkoutExercise, WorkoutInput } from './api'
 import { usePlanMutations, usePlans, useProgress, useWorkoutMutations, useWorkouts } from './hooks'
 import { HISTORY_DAYS, knownExercises, newWorkout, nextPlan } from './suggest'
+import { sampleDate, weekdaysFrom } from './weekdays'
 
 function useSetsText() {
   const { t, i18n } = useTranslation()
@@ -113,7 +114,15 @@ function FitnessContent({ me }: { me: Me }) {
                 {plans.data.map((plan) => (
                   <li key={plan.id} className="flex items-start gap-1 py-2">
                     <details className="min-w-0 flex-1">
-                      <summary className="cursor-pointer break-words">{plan.name}</summary>
+                      <summary className="cursor-pointer break-words">
+                        {plan.name}{' '}
+                        <span className="text-sm text-muted">
+                          {weekdaysFrom(me.weekStart)
+                            .filter((day) => plan.weekdays.includes(day))
+                            .map((day) => formatDay(sampleDate(day), 'EEE', locale))
+                            .join(', ')}
+                        </span>
+                      </summary>
                       <ul className="mt-2 space-y-1 text-sm">
                         {plan.exercises.map((e, i) => (
                           <li key={i} className="flex justify-between gap-3">
@@ -208,7 +217,12 @@ function FitnessContent({ me }: { me: Me }) {
       )}
 
       {planForm && (
-        <PlanForm {...planForm} knownNames={knownNames} onClose={() => setPlanForm(null)} />
+        <PlanForm
+          {...planForm}
+          weekStart={me.weekStart}
+          knownNames={knownNames}
+          onClose={() => setPlanForm(null)}
+        />
       )}
       {workoutForm && (
         <WorkoutForm

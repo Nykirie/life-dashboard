@@ -58,6 +58,26 @@ class MealIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void eatenAt_isKeptOnAnEdit_andGoneWhenUnticked() throws Exception {
+        Cookie session = newSession();
+        String url = "/api/v1/meal-plan/entries";
+        String body = "{\"date\":\"2026-03-02\",\"mealType\":\"LUNCH\",\"text\":\"%s\",\"servings\":1,\"eaten\":%s}";
+        call(POST, url, session, body.formatted("Soup", false)).andExpect(status().isCreated());
+        String entry = JsonPath.read(week(session, WEEK)
+                .andExpect(jsonPath("$.days[0].entries[0].eatenAt").value(nullValue()))
+                .andReturn().getResponse().getContentAsString(), "$.days[0].entries[0].id");
+
+        call(PUT, url + "/" + entry, session, body.formatted("Soup", true)).andExpect(status().isNoContent());
+        String eatenAt = JsonPath.read(week(session, WEEK).andReturn().getResponse().getContentAsString(),
+                "$.days[0].entries[0].eatenAt");
+        call(PUT, url + "/" + entry, session, body.formatted("Big soup", true));
+        week(session, WEEK).andExpect(jsonPath("$.days[0].entries[0].eatenAt").value(eatenAt));
+
+        call(PUT, url + "/" + entry, session, body.formatted("Soup", false));
+        week(session, WEEK).andExpect(jsonPath("$.days[0].entries[0].eatenAt").value(nullValue()));
+    }
+
+    @Test
     void copyPreviousWeek_addsUneatenCopies_andClearRemovesOnlyThatWeek() throws Exception {
         Cookie session = newSession();
         String soup = id(call(POST, "/api/v1/recipes", session, SOUP));

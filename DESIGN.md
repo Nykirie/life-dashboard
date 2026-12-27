@@ -63,6 +63,7 @@ before making anything new.
 - **Note:** a saved thought on sage, warm or grey paper, without a border; the month stands before its notes as a dark sage tile.
 - **Drawer:** adding and editing opens from the right. Every deletion asks first in a dialog.
 - **Switch:** olive when on; for pages that can be turned off in Settings.
+- **Little person:** on Body today only; flat shapes in sage and cream with a sprout on the head, skin and hair in warm tones. Needs show on the face, the clothes and in the hands, and always in words too. What to do about a need is a pill below its bubble. It waves when touched and cheers among leaves, never confetti; no movement with reduced motion.
 - **Empty state:** one sentence and what to do next.
 
 ## Charts

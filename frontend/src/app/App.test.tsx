@@ -8,6 +8,7 @@ import AppLayout from './AppLayout'
 import ModuleRoute from './ModuleRoute'
 import MovedPage from './MovedPage'
 import RequireAuth from './RequireAuth'
+import { ErrorBoundary } from './ErrorBoundary'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -54,6 +55,31 @@ describe('route protection', () => {
     setup('/planner')
 
     expect(await screen.findByText('login page')).toBeInTheDocument()
+  })
+
+  it('waits for a server that does not answer and opens by itself', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const get = vi.spyOn(meApi, 'get').mockRejectedValue(new Error('offline'))
+    setup('/')
+    expect(await screen.findByRole('alert')).toHaveTextContent("This can't be opened right now")
+
+    get.mockResolvedValue(sampleMe)
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(await screen.findByText('dashboard content')).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('shows the same page when something breaks while it is drawn', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Broken = () => {
+      throw new Error('broken')
+    }
+    renderWithProviders(
+      <ErrorBoundary>
+        <Broken />
+      </ErrorBoundary>,
+    )
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 
   it('renders the layout with navigation for enabled modules only', async () => {

@@ -56,6 +56,22 @@ class FitnessIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void plans_haveWeekdays_thatCanChange() throws Exception {
+        Cookie session = newSession();
+        String body = "{\"name\":\"Legs\",\"exercises\":[{\"name\":\"Lunge\",\"sets\":2,\"reps\":10},{\"name\":\"Squat\",\"sets\":4,\"reps\":12}],\"weekdays\":[%s]}";
+        String plan = id(call(POST, "/api/v1/workout-plans", session, body.formatted("\"THURSDAY\",\"MONDAY\""))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.weekdays", contains("MONDAY", "THURSDAY"))));
+        call(PUT, "/api/v1/workout-plans/" + plan, session, body.formatted("\"THURSDAY\",\"SUNDAY\""))
+                .andExpect(status().isOk());
+
+        call(GET, "/api/v1/workout-plans", session, null)
+                .andExpect(jsonPath("$[0].weekdays", contains("THURSDAY", "SUNDAY")))
+                .andExpect(jsonPath("$[0].exercises", hasSize(2)));
+        call(PUT, "/api/v1/workout-plans/" + plan, session, body.formatted("\"SOMEDAY\""))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void workout_ticksTheHabitUntilTheLastOneOfTheDayIsGone() throws Exception {
         Cookie session = newSession();
         String a = id(call(POST, "/api/v1/workouts", session, workout(TODAY, null, "")).andExpect(status().isCreated()));

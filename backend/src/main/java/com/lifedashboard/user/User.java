@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.ZoneId;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -46,6 +47,10 @@ public class User extends BaseEntity {
     @Column(name = "edit_past_days", nullable = false)
     private boolean editPastDays = true;
 
+    /** For the body mass index; null until it is entered. */
+    @Column(name = "height_cm")
+    private BigDecimal heightCm;
+
     protected User() {
     }
 
@@ -56,7 +61,8 @@ public class User extends BaseEntity {
     }
 
     public void updatePreferences(String displayName, String locale, String timeZone, WeekStart weekStart,
-            String currency, Boolean showChallenges, Boolean showVisionBoard, Boolean editPastDays) {
+            String currency, Boolean showChallenges, Boolean showVisionBoard, Boolean editPastDays,
+            BigDecimal heightCm) {
         if (displayName != null) {
             this.displayName = displayName.strip();
         }
@@ -80,6 +86,9 @@ public class User extends BaseEntity {
         }
         if (editPastDays != null) {
             this.editPastDays = editPastDays;
+        }
+        if (heightCm != null) {
+            this.heightCm = heightCm;
         }
     }
 
@@ -125,5 +134,9 @@ public class User extends BaseEntity {
 
     public boolean isEditPastDays() {
         return editPastDays;
+    }
+
+    public BigDecimal getHeightCm() {
+        return heightCm;
     }
 }

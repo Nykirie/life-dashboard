@@ -44,6 +44,8 @@ export interface Meal {
   name: string
   servings: number
   eaten: boolean
+  /** When it was ticked, null while it is not eaten. */
+  eatenAt: string | null
   macros: Macros
   /** For all the servings. */
   total: Macros

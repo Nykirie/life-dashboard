@@ -15,6 +15,8 @@ export interface Me {
   showVisionBoard: boolean
   /** When off, habits and ratings are filled in only on the home screen, for today. */
   editPastDays: boolean
+  /** For the BMI; null until it is entered. */
+  heightCm: number | null
   enabledModules: string[]
 }
 
@@ -29,6 +31,7 @@ export type UpdateMe = Partial<
     | 'showChallenges'
     | 'showVisionBoard'
     | 'editPastDays'
+    | 'heightCm'
   >
 >
 
