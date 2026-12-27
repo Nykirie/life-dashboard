@@ -200,21 +200,21 @@
     "openBoard": "Open vision board",
     "lighten": {
       "title": "Lighten my day",
-      "hint": "Choose what stays for today. The rest moves to this week, nothing is deleted.",
-      "hintNext": "Choose what stays for today. The rest moves to next week, nothing is deleted.",
+      "hint": "Choose what stays for today. Nothing is deleted.",
       "nextWeek": "Next week",
-      "keep": "Keep “{{title}}” for today",
       "move_one": "Move {{count}} task",
       "move_other": "Move {{count}} tasks",
       "keepAll": "Keep all for today",
       "moved_zero": "Everything stays for today.",
-      "moved_one": "{{count}} task moved to this week.",
-      "moved_other": "{{count}} tasks moved to this week.",
+      "moved_one": "{{count}} task moved to another day this week.",
+      "moved_other": "{{count}} tasks are spread over this week.",
       "movedNext_zero": "Everything stays for today.",
       "movedNext_one": "{{count}} task moved to next week.",
-      "movedNext_other": "{{count}} tasks moved to next week.",
+      "movedNext_other": "{{count}} tasks are spread over next week.",
       "undo": "Undo",
-      "nothing": "Nothing is left to do today."
+      "nothing": "Nothing is left to do today.",
+      "spread": "The rest is spread over the days left this week.",
+      "spreadNext": "Today is {{day}}, so the rest is spread over next week."
     },
     "emptyHead": {
       "title": "Empty my head",

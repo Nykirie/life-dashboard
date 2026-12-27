@@ -4,9 +4,11 @@ import { Button } from '@/components/ui/Button'
 import { Drawer } from '@/components/ui/Drawer'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { WeekStart } from '@/features/auth/api'
-import { shiftDate, weekDays } from '@/features/tasks/dates'
-import { useTaskMutations } from '@/features/tasks/hooks'
+import { formatDay } from '@/features/tasks/dates'
+import { useTaskMutations, useTasksRange } from '@/features/tasks/hooks'
 import type { Task } from '@/features/tasks/types'
+import { useDateLocale } from '@/lib/useDateLocale'
+import { daysAhead, spread } from './spread'
 
 interface Props {
   /** What is still to do today, the late tasks too. */
@@ -16,9 +18,10 @@ interface Props {
   onClose: () => void
 }
 
-/** Chooses what stays for today; the rest waits for later in the week. Nothing is deleted. */
+/** Chooses what stays for today; the rest is spread over the days ahead. Nothing is deleted. */
 export function LightenDay({ tasks: current, today, weekStart, onClose }: Props) {
   const { t } = useTranslation()
+  const locale = useDateLocale()
   const { reschedule } = useTaskMutations()
   // The list stays as it was on opening, so that it can be put back.
   const [tasks] = useState(current)
@@ -32,19 +35,21 @@ export function LightenDay({ tasks: current, today, weekStart, onClose }: Props)
   )
   const [moved, setMoved] = useState<number | null>(null)
 
-  // On the last day nothing is left of this week.
-  const nextWeek = weekDays(today, weekStart)[6] === today
-  const week = nextWeek ? shiftDate('day', today, 1) : today
+  const days = daysAhead(today, weekStart)
+  const nextWeek = days.length === 7
   const later = nextWeek ? t('dashboard.lighten.nextWeek') : t('tasks.thisWeek')
+  const planned = useTasksRange(days[0], days[days.length - 1])
 
   const isToday = (task: Task) => task.horizon === 'DAY' && task.plannedDate === today
   const toMove = tasks.filter((x) => !kept.has(x.id))
+  const newDay = spread(toMove, days, planned.data ?? [])
   const changed = tasks.filter((x) => !kept.has(x.id) || !isToday(x))
 
-  const toggle = (id: string) =>
+  const choose = (id: string, forToday: boolean) =>
     setKept((old) => {
       const next = new Set(old)
-      if (!next.delete(id)) next.add(id)
+      if (forToday) next.add(id)
+      else next.delete(id)
       return next
     })
 
@@ -54,7 +59,7 @@ export function LightenDay({ tasks: current, today, weekStart, onClose }: Props)
         id,
         patch: kept.has(id)
           ? { horizon: 'DAY', plannedDate: today }
-          : { horizon: 'WEEK', plannedDate: week, startTime: null },
+          : { horizon: 'DAY', plannedDate: newDay.get(id) },
       })),
       { onSuccess: () => setMoved(toMove.length) },
     )
@@ -91,8 +96,11 @@ export function LightenDay({ tasks: current, today, weekStart, onClose }: Props)
         </div>
       ) : (
         <div className="space-y-4">
-          <p className="text-sm text-muted">
-            {t(nextWeek ? 'dashboard.lighten.hintNext' : 'dashboard.lighten.hint')}
+          <p className="text-sm text-muted">{t('dashboard.lighten.hint')}</p>
+          <p className="rounded-xl bg-sage-soft px-3 py-2 text-sm">
+            {nextWeek
+              ? t('dashboard.lighten.spreadNext', { day: formatDay(today, 'EEEE', locale) })
+              : t('dashboard.lighten.spread')}
           </p>
           <ul className="divide-y divide-line">
             {tasks.map((task) => {
@@ -104,30 +112,46 @@ export function LightenDay({ tasks: current, today, weekStart, onClose }: Props)
                       <span className="mr-1 text-muted">{task.startTime.slice(0, 5)}</span>
                     )}
                     {task.title}
-                    {!isToday(task) && (
-                      <span className="ml-2 text-xs text-muted">{t('tasks.overdue')}</span>
-                    )}
+                    <span className="flex gap-2 text-xs text-muted">
+                      {!isToday(task) && <span>{t('tasks.overdue')}</span>}
+                      {!stays && !planned.isPending && (
+                        <span className="font-medium text-accent">
+                          {formatDay(newDay.get(task.id)!, 'EEE, d MMM', locale)}
+                        </span>
+                      )}
+                    </span>
                   </span>
-                  <button
-                    type="button"
-                    aria-pressed={stays}
-                    aria-label={t('dashboard.lighten.keep', { title: task.title })}
-                    onClick={() => toggle(task.id)}
-                    className={`w-32 shrink-0 rounded-xl border px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-accent ${
-                      stays
-                        ? 'border-sage bg-sage-soft font-medium text-accent-strong'
-                        : 'border-line bg-white hover:bg-soft'
-                    }`}
+                  <div
+                    role="group"
+                    aria-label={task.title}
+                    className="grid shrink-0 grid-cols-2 rounded-xl border border-line p-0.5"
                   >
-                    {stays ? t('tasks.today') : later}
-                  </button>
+                    {[true, false].map((forToday) => (
+                      <button
+                        key={String(forToday)}
+                        type="button"
+                        aria-pressed={stays === forToday}
+                        onClick={() => choose(task.id, forToday)}
+                        className={`rounded-lg px-2.5 py-1 focus-visible:outline-2 focus-visible:outline-accent ${
+                          stays === forToday
+                            ? 'bg-sage-soft font-medium text-accent-strong'
+                            : 'text-muted hover:bg-soft'
+                        }`}
+                      >
+                        {forToday ? t('tasks.today') : later}
+                      </button>
+                    ))}
+                  </div>
                 </li>
               )
             })}
           </ul>
           <ErrorNote error={reschedule.error} />
           <div className="flex gap-2">
-            <Button disabled={reschedule.isPending} onClick={changed.length > 0 ? save : onClose}>
+            <Button
+              disabled={reschedule.isPending || planned.isPending}
+              onClick={changed.length > 0 ? save : onClose}
+            >
               {toMove.length > 0
                 ? t('dashboard.lighten.move', { count: toMove.length })
                 : t('dashboard.lighten.keepAll')}
