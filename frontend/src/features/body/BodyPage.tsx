@@ -8,7 +8,6 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
-import { FillInLink } from '@/features/dashboard/FillInLink'
 import type { Workout } from '@/features/fitness/api'
 import { useWorkoutsAround } from '@/features/fitness/hooks'
 import { FoodToday } from '@/features/meals/FoodToday'
@@ -57,7 +56,7 @@ function BodyContent({ me }: { me: Me }) {
       </div>
       <ErrorNote error={body.error ?? workouts.error} />
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t('body.trackerTitle')} icon={HeartPulse} action={readOnly && <FillInLink />}>
+        <Card title={t('body.trackerTitle')} icon={HeartPulse}>
           <div className="-my-3 divide-y divide-line *:py-3">
             {body.data ? (
               <>

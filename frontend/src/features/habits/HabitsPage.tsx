@@ -15,7 +15,6 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
-import { FillInLink } from '@/features/dashboard/FillInLink'
 import { useDashboard } from '@/features/dashboard/hooks'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
@@ -92,7 +91,7 @@ function HabitsContent({ me }: { me: Me }) {
       <ErrorNote error={monthQuery.error ?? dashboard.error ?? habits.error} />
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t('habits.today')} icon={CheckCheck} action={readOnly && <FillInLink />}>
+        <Card title={t('habits.today')} icon={CheckCheck}>
           {dashboard.data ? (
             <HabitChecklist habits={dashboard.data.habits} date={today} readOnly={readOnly} />
           ) : (

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { IconButton } from '@/components/ui/IconButton'
-import { FillInLink } from '@/features/dashboard/FillInLink'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { RuleChecklist } from './RuleChecklist'
@@ -118,11 +117,6 @@ export function ChallengeCard({
               date={date}
               readOnly={readOnly}
             />
-            {readOnly && (
-              <p className="mt-3">
-                <FillInLink />
-              </p>
-            )}
           </div>
         )}
         {status === 'UPCOMING' && (

@@ -137,9 +137,5 @@ describe('BodyPage', () => {
     expect(await screen.findByText('1.18 of 2 l')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /bottle|stretching/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Fill in on the Dashboard' })).toHaveAttribute(
-      'href',
-      '/',
-    )
   })
 })
