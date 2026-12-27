@@ -14,6 +14,9 @@ describe('ImportSettings', () => {
     const run = vi.spyOn(importApi, 'run').mockResolvedValue({
       goals: 23,
       workoutPlans: 5,
+      trainingSlots: 0,
+      trainingNames: 0,
+      exercises: 0,
       stretches: 1,
       recipes: 0,
       nutritionTargets: true,

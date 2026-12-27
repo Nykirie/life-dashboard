@@ -50,7 +50,7 @@ class ChallengeIntegrationTest extends ApiTestSupport {
         Cookie session = newSession();
         String challenge = create(session, TODAY, 75, true);
         call(PUT, check(challenge, 1, TODAY), session, null).andExpect(status().isNoContent());
-        call(POST, "/api/v1/workouts", session, "{\"date\":\"%s\",\"title\":\"Run\",\"exercises\":[]}".formatted(TODAY));
+        call(POST, "/api/v1/workouts", session, "{\"kind\":\"RUN\",\"date\":\"%s\",\"title\":\"Run\",\"exercises\":[]}".formatted(TODAY));
 
         call(GET, "/api/v1/dashboard", session, null).andExpect(jsonPath("$.challenges[0].completedDays").value(1))
                 .andExpect(jsonPath("$.challenges[0].dayNumber").value(1))

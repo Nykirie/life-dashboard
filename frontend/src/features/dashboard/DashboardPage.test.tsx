@@ -142,9 +142,14 @@ describe('DashboardPage', () => {
     const water = habitToday({ id: 'h-water', systemKey: 'WATER' })
     const rule = { countsFrom: null, doneDates: [] }
     vi.spyOn(fitnessApi, 'plans').mockResolvedValue([
-      { id: 'p', name: 'Legs', exercises: [], weekdays: [] },
+      { id: 'p', programId: 'g', name: 'Legs', exercises: [], weekdays: [] },
     ])
     vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
+    vi.spyOn(fitnessApi, 'programs').mockResolvedValue([
+      { id: 'g', name: 'Coach', notes: null, enabled: true },
+    ])
+    vi.spyOn(fitnessApi, 'slots').mockResolvedValue([])
+    vi.spyOn(fitnessApi, 'days').mockResolvedValue([])
     vi.spyOn(fitnessApi, 'progress').mockResolvedValue([])
     mockApi(
       {

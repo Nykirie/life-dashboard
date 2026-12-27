@@ -9,7 +9,6 @@ import ChallengesPage from '@/features/challenges/ChallengesPage'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import FinancePage from '@/features/finance/FinancePage'
 import FitnessPage from '@/features/fitness/FitnessPage'
-import StretchingPage from '@/features/fitness/StretchingPage'
 import GoalsPage from '@/features/goals/GoalsPage'
 import HabitDetailPage from '@/features/habits/HabitDetailPage'
 import HabitsManagePage from '@/features/habits/HabitsManagePage'
@@ -20,6 +19,8 @@ import ReflectionPage from '@/features/reflections/ReflectionPage'
 import ReflectionsPage from '@/features/reflections/ReflectionsPage'
 import ReviewPage from '@/features/review/ReviewPage'
 import { ImportSettings } from '@/features/settings/ImportSettings'
+import { ExerciseSettings } from '@/features/fitness/ExerciseSettings'
+import { SavedPrograms } from '@/features/fitness/SavedPrograms'
 import { AccountPage, CategoriesPage, PreferencesPage } from '@/features/settings/SettingsPage'
 import WeekPage from '@/features/tasks/WeekPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
@@ -62,7 +63,6 @@ const pages = [
   { path: '/review', module: 'review', element: <ReviewPage /> },
   { path: '/body', module: 'fitness', element: <BodyPage /> },
   { path: '/fitness', module: 'fitness', element: <FitnessPage /> },
-  { path: '/fitness/stretching', module: 'fitness', element: <StretchingPage /> },
   { path: '/meals', module: 'meals', element: <MealsPage /> },
   { path: '/meals/recipes', module: 'meals', element: <MealsPage tab="recipes" /> },
   { path: '/meals/shopping', module: 'meals', element: <MealsPage tab="shopping" /> },
@@ -101,6 +101,8 @@ export default function App() {
               <Route path="/settings" element={<AccountPage />} />
               <Route path="/settings/preferences" element={<PreferencesPage />} />
               <Route path="/settings/categories" element={<CategoriesPage />} />
+              <Route path="/settings/exercises" element={<ExerciseSettings />} />
+              <Route path="/settings/programs" element={<SavedPrograms />} />
               <Route path="/settings/import" element={<ImportSettings />} />
               {pages.map(({ path, module, element }) => (
                 <Route
@@ -122,6 +124,7 @@ export default function App() {
               ))}
               {/* Pages that became part of another one. */}
               <Route path="/tasks" element={<MovedPage to="/week" keeps="date" />} />
+              <Route path="/fitness/stretching" element={<MovedPage to="/fitness" />} />
               <Route path="/vision" element={<MovedPage to="/goals" />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>

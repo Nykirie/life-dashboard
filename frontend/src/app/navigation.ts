@@ -27,9 +27,9 @@ import {
   Trophy,
   Utensils,
   Wallet,
-  Activity,
   Dumbbell,
   FileUp,
+  PersonStanding,
   Settings,
   SlidersHorizontal,
   Tags,
@@ -72,7 +72,6 @@ export const navGroups: NavGroup[] = [
     items: [
       { id: 'body', to: '/body', icon: HeartPulse, module: 'fitness' },
       { id: 'fitnessPlanner', to: '/fitness', icon: Dumbbell, module: 'fitness' },
-      { id: 'stretching', to: '/fitness/stretching', icon: Activity, module: 'fitness' },
       { id: 'meals', to: '/meals', icon: Utensils, module: 'meals', keeps: 'week' },
       { id: 'recipes', to: '/meals/recipes', icon: ChefHat, module: 'meals', keeps: 'week' },
       {
@@ -134,7 +133,7 @@ export const navGroups: NavGroup[] = [
 
 export const routePath = (item: NavItem) => item.to.split('?')[0]
 
-/** The page an address belongs to; the longest match wins, since "/fitness/stretching" is its own page. */
+/** The page an address belongs to; the longest match wins, since "/meals/recipes" is its own page. */
 export const navItemOf = (pathname: string): NavItem | undefined =>
   navGroups
     .flatMap((g) => g.items)
@@ -161,6 +160,12 @@ export function settingsGroup(enabledModules: string[]): NavGroup {
       item('account', '/settings', UserRound),
       item('preferences', '/settings/preferences', SlidersHorizontal),
       ...(hasOne('tasks', 'finance') ? [item('categories', '/settings/categories', Tags)] : []),
+      ...(enabledModules.includes('fitness')
+        ? [
+            item('programs', '/settings/programs', Dumbbell),
+            item('exercises', '/settings/exercises', PersonStanding),
+          ]
+        : []),
       ...(enabledModules.includes('goals') ? [item('import', '/settings/import', FileUp)] : []),
     ],
   }

@@ -1,39 +1,65 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Chip } from '@/components/ui/Chip'
 import { Drawer } from '@/components/ui/Drawer'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Field, Input } from '@/components/ui/Field'
 import { FormActions } from '@/components/ui/FormActions'
 import type { WeekStart } from '@/features/auth/api'
-import { formatDay } from '@/features/tasks/dates'
-import { useDateLocale } from '@/lib/useDateLocale'
 import { ExerciseRows } from './ExerciseRows'
+import { WeekdayChips } from './WeekdayChips'
 import { fromDrafts, toDraft } from './exerciseDraft'
 import type { Plan } from './api'
-import { usePlanMutations } from './hooks'
-import { sampleDate, weekdaysFrom } from './weekdays'
+import { useNames, usePlanMutations, useSaveName } from './hooks'
+import { otherLanguage, translationOf } from './names'
 
 interface Props {
   /** The training day being edited; absent when creating. */
   plan?: Plan
+  programId: string
   knownNames: string[]
   weekStart: WeekStart
   onClose: () => void
+  onSaved?: (plan: Plan) => void
 }
 
-export function PlanForm({ plan, knownNames, weekStart, onClose }: Props) {
+export function PlanForm({
+  plan,
+  programId,
+  knownNames,
+  weekStart,
+  onClose,
+  onSaved = onClose,
+}: Props) {
   const { t } = useTranslation()
-  const locale = useDateLocale()
   const { save } = usePlanMutations()
+  const saveName = useSaveName()
+  const { names, show, keep } = useNames()
   const [name, setName] = useState(plan?.name ?? '')
+  const before = translationOf(plan?.name ?? '', names) ?? ''
+  const [translation, setTranslation] = useState(before)
   const [weekdays, setWeekdays] = useState(plan?.weekdays ?? [])
-  const [rows, setRows] = useState(() => (plan ? plan.exercises.map(toDraft) : [toDraft()]))
+  const [rows, setRows] = useState(() =>
+    plan ? plan.exercises.map((e) => toDraft(e, show)) : [toDraft()],
+  )
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const exercises = fromDrafts(rows).map(({ name, sets, reps }) => ({ name, sets, reps }))
-    save.mutate({ id: plan?.id, input: { name, exercises, weekdays } }, { onSuccess: onClose })
+    if (translation.trim() !== before || (translation.trim() && name.trim() !== plan?.name)) {
+      try {
+        // A renamed day takes its translation along.
+        if (before && plan && plan.name !== name.trim()) {
+          await saveName.mutateAsync({ name: plan.name, translation: '' })
+        }
+        await saveName.mutateAsync({ name, translation })
+      } catch {
+        return
+      }
+    }
+    const exercises = fromDrafts(rows, keep).map(({ name, sets, reps }) => ({ name, sets, reps }))
+    save.mutate(
+      { id: plan?.id, input: { programId, name, exercises, weekdays } },
+      { onSuccess: onSaved },
+    )
   }
 
   return (
@@ -52,28 +78,24 @@ export function PlanForm({ plan, knownNames, weekStart, onClose }: Props) {
             />
           )}
         </Field>
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-medium">{t('fitness.weekdays')}</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {weekdaysFrom(weekStart).map((day) => {
-              const on = weekdays.includes(day)
-              return (
-                <Chip
-                  key={day}
-                  on={on}
-                  onClick={() =>
-                    setWeekdays(on ? weekdays.filter((d) => d !== day) : [...weekdays, day])
-                  }
-                >
-                  {formatDay(sampleDate(day), 'EEE', locale)}
-                </Chip>
-              )
-            })}
-          </div>
-        </fieldset>
+        <Field label={t(`fitness.nameIn.${otherLanguage(name)}`)} hint={t('fitness.optional')}>
+          {(p) => (
+            <Input
+              {...p}
+              maxLength={120}
+              value={translation}
+              onChange={(e) => setTranslation(e.target.value)}
+            />
+          )}
+        </Field>
+        <WeekdayChips weekStart={weekStart} value={weekdays} onChange={setWeekdays} />
         <ExerciseRows rows={rows} onChange={setRows} knownNames={knownNames} />
-        <ErrorNote error={save.error} />
-        <FormActions save={t('save.plan')} busy={save.isPending} onCancel={onClose} />
+        <ErrorNote error={saveName.error ?? save.error} />
+        <FormActions
+          save={t('save.plan')}
+          busy={save.isPending || saveName.isPending}
+          onCancel={onClose}
+        />
       </form>
     </Drawer>
   )

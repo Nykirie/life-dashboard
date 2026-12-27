@@ -2,7 +2,9 @@ import { Sprout } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
-import type { Plan } from '@/features/fitness/api'
+import type { TrainingItem } from '@/features/fitness/api'
+import { useNames } from '@/features/fitness/hooks'
+import { itemInText } from '@/features/fitness/schedule'
 import type { MealWeek } from '@/features/meals/api'
 import { useMealWeek } from '@/features/meals/hooks'
 import { useNow } from '@/lib/useToday'
@@ -14,8 +16,8 @@ import { foodShare, isGreatDay, justAte, needsOf } from './needs'
 interface Props {
   today: string
   body: BodyDay
-  /** The workouts that the program has for the day. */
-  planned: Plan[]
+  /** Where I am going on the day, without the stretching. */
+  planned: TrainingItem[]
   workedOut: boolean
 }
 
@@ -48,6 +50,7 @@ function useWave() {
 
 function Buddy({ today, body, planned, workedOut, food: foodDay, calorieGoal = null }: BuddyProps) {
   const { t, i18n } = useTranslation()
+  const { show } = useNames()
   const now = useNow()
   const [waving, wave] = useWave()
   const isToday = body.date === today
@@ -73,7 +76,9 @@ function Buddy({ today, body, planned, workedOut, food: foodDay, calorieGoal = n
   const training = workedOut
     ? t('body.buddy.workedOut')
     : needs.workout &&
-      t(`body.buddy.${when}.ready`, { name: list(planned.map((plan) => plan.name)) })
+      t(`body.buddy.${when}.ready`, {
+        name: list(planned.map((item) => itemInText(t, item, show))),
+      })
   return (
     <Card title={t('body.buddy.title')} icon={Sprout} className="flex flex-col">
       <div className="grid flex-1 content-center justify-items-center gap-x-4 gap-y-3 sm:grid-cols-[1fr_auto_1fr]">
@@ -85,7 +90,7 @@ function Buddy({ today, body, planned, workedOut, food: foodDay, calorieGoal = n
             <p className={`${BUBBLE} sm:before:-right-1.5`}>
               <span className="relative">{training}</span>
             </p>
-            {isToday && needs.workout && <TrainAction plan={planned[0]} today={today} />}
+            {isToday && needs.workout && <TrainAction item={planned[0]} today={today} />}
           </div>
         )}
         <button

@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 023-exercises
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              -- The list to choose from; the muscles and the second name are kept by name, as for any other exercise.
+              CREATE TABLE exercises (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(120) NOT NULL,
+                main_muscle VARCHAR(12) NOT NULL,
+                equipment VARCHAR(10) NOT NULL CHECK (equipment IN ('BARBELL', 'DUMBBELL', 'MACHINE', 'CABLE',
+                  'BODYWEIGHT', 'OTHER')),
+                sets INTEGER NOT NULL CHECK (sets BETWEEN 1 AND 50),
+                reps INTEGER NOT NULL CHECK (reps BETWEEN 1 AND 1000),
+                unit VARCHAR(7) NOT NULL CHECK (unit IN ('REPS', 'SECONDS')),
+                how_to VARCHAR(1000),
+                how_to_en VARCHAR(1000),
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE UNIQUE INDEX exercises_name_key ON exercises (user_id, lower(name));
+      rollback:
+        - dropTable: { tableName: exercises }

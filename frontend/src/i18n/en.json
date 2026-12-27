@@ -30,7 +30,9 @@
     "workout": "Save workout",
     "category": "Save category",
     "profile": "Save profile",
-    "preferences": "Save settings"
+    "preferences": "Save settings",
+    "program": "Save program",
+    "exercise": "Save exercise"
   },
   "auth": {
     "login": "Log in",
@@ -151,6 +153,12 @@
       "amount": {
         "zero": "Enter an amount"
       }
+    },
+    "trainingName": {
+      "taken": "Another exercise or day already has this name"
+    },
+    "exercise": {
+      "taken": "This exercise is already in the list"
     }
   },
   "layout": {
@@ -175,7 +183,6 @@
     "planner": "Weekly planner",
     "habits": "Habit tracker",
     "fitnessPlanner": "Fitness planner",
-    "stretching": "Stretching",
     "meals": "Meal planner",
     "books": "Book tracker",
     "travel": "Travel planner",
@@ -201,7 +208,9 @@
     "savings": "Savings and debts",
     "financeYear": "Year",
     "recipes": "Recipes",
-    "shopping": "Shopping list"
+    "shopping": "Shopping list",
+    "programs": "Saved programs",
+    "exercises": "Exercises"
   },
   "dashboard": {
     "greeting": {
@@ -591,7 +600,7 @@
   },
   "import": {
     "title": "From a file",
-    "hint": "Load goals, training days, stretches, recipes and food targets from a JSON file. Anything with a name you already have is skipped.",
+    "hint": "Load goals, training days, your training week, stretches, recipes and food targets from a JSON file. Anything with a name you already have is skipped.",
     "choose": "Choose file",
     "done": "Added: {{list}}.",
     "nothing": "Nothing new to add.",
@@ -605,7 +614,13 @@
       "stretches_other": "{{count}} stretches",
       "recipes_one": "{{count}} recipe",
       "recipes_other": "{{count}} recipes",
-      "nutritionTargets": "daily food targets"
+      "nutritionTargets": "daily food targets",
+      "trainingSlots_one": "{{count}} training of the week",
+      "trainingSlots_other": "{{count}} trainings of the week",
+      "trainingNames_one": "{{count}} translated name",
+      "trainingNames_other": "{{count}} translated names",
+      "exercises_one": "{{count}} exercise",
+      "exercises_other": "{{count}} exercises"
     }
   },
   "mood": {
@@ -754,24 +769,23 @@
     }
   },
   "fitness": {
-    "next": "Next in your program",
     "log": "Log it",
     "other": "Another workout",
-    "empty": "Log your first workout, or make your own program.",
-    "program": "Your program",
-    "noPlans": "No training days yet.",
     "newPlan": "New training day",
     "editPlan": "Edit training day",
     "planName": "Name",
     "logNamed": "Log {{name}}",
     "editNamed": "Edit {{name}}",
     "deleteNamed": "Delete {{name}}",
-    "history": "Last 90 days",
-    "noWorkouts": "No workouts yet.",
     "newWorkout": "New workout",
     "editWorkout": "Edit workout",
     "title": "What",
-    "titleHint": "For example: Run",
+    "titleHint": {
+      "GYM": "For example: Lower body",
+      "CLASS": "Who leads it, or its name",
+      "STRETCH": "For example: Mobility",
+      "RUN": "For example: Run in the park"
+    },
     "date": "Date",
     "duration": "Minutes",
     "notes": "Notes",
@@ -784,23 +798,166 @@
     "reps": "Reps",
     "weight": "Weight, kg",
     "kg": "{{value}} kg",
-    "progress": "Progress",
-    "noProgress": "Log a workout with weights to see how you get stronger.",
-    "measure": {
-      "weight": "Heaviest weight",
-      "volume": "Volume"
-    },
-    "volumeHint": "Volume is sets × reps × weight.",
     "deleteTitle": "Delete it?",
     "deletePlanBody": "“{{name}}” will be deleted from your program. Workouts you have already logged stay.",
     "deleteWorkoutBody": "The workout “{{name}}” will be deleted permanently.",
     "nextNamed": "Next: {{name}}",
     "addPlan": "Add a training day",
-    "addWorkout": "Log a workout",
-    "weekdays": "On which days?"
+    "weekdays": "On which days?",
+    "kind": "Kind",
+    "kinds": {
+      "GYM": "Fitness",
+      "CLASS": "Class",
+      "STRETCH": "Stretching",
+      "RUN": "Running"
+    },
+    "inText": {
+      "GYM": "the gym",
+      "CLASS": "a class",
+      "STRETCH": "stretching",
+      "RUN": "a run"
+    },
+    "classWith": "a class with {{name}}",
+    "slotTitle": {
+      "GYM": "What",
+      "CLASS": "With whom",
+      "STRETCH": "With whom or what",
+      "RUN": "Where or what"
+    },
+    "optional": "can stay empty",
+    "time": "Time",
+    "timeHint": "empty means any time",
+    "howOften": "How often?",
+    "usually": "Usually",
+    "sometimes": "Sometimes",
+    "editSlot": "Edit this training",
+    "newSlot": "New training in the week",
+    "removeSlot": "Remove from the week",
+    "addSlot": "Add to the week",
+    "myWeek": "My week",
+    "noSlots": "Write down your usual hours once. After that you only choose where you are going today.",
+    "sure": "I am going",
+    "maybe": "Sometimes",
+    "done": "Done",
+    "whereToday": "Today, {{day}}: where are you going?",
+    "anyTime": "any time",
+    "rest": "Rest",
+    "notToday": "not today",
+    "restDay": "A day for rest. It does not count as missed.",
+    "chooseToday": "Nothing is chosen for today yet. Tap where you are going.",
+    "fromProgram": "Training day from a program",
+    "noProgram": "Without a program",
+    "newProgram": "New program",
+    "editProgram": "Edit program",
+    "programNotesHint": "For example: from which coach it is",
+    "programThen": "Next you will add its first training day.",
+    "programsHint": "Your programs for the gym, also those from a coach. When you choose Fitness, you pick a training day from here.",
+    "noPrograms": "No saved programs yet.",
+    "deleteProgramBody": "“{{name}}” and its training days will be deleted. Workouts you have already logged stay.",
+    "distance": "Distance, km",
+    "km": "{{value}} km",
+    "paceValue": "{{pace}} min/km",
+    "trained": "What I trained",
+    "noExercises": "There are no exercises yet. They come from your programs and workouts.",
+    "noMuscles": "no muscles chosen",
+    "period": {
+      "week": "This week",
+      "month": "30 days"
+    },
+    "nothing": "Nothing",
+    "aLot": "A lot",
+    "side": {
+      "front": "Front",
+      "back": "Back"
+    },
+    "muscle": {
+      "CHEST": "Chest",
+      "SHOULDERS": "Shoulders",
+      "TRICEPS": "Triceps",
+      "TRAPS": "Traps",
+      "MID_BACK": "Middle back",
+      "LATS": "Lats",
+      "BICEPS": "Biceps",
+      "GLUTES": "Glutes",
+      "FRONT_THIGH": "Front and inner thigh",
+      "BACK_THIGH": "Back of the thigh",
+      "CALVES": "Calves",
+      "CORE": "Abs",
+      "LOWER_BACK": "Lower back",
+      "NECK": "Neck",
+      "FEET": "Feet"
+    },
+    "longAgo": "over 90 days ago",
+    "lastWith": "last on {{day}}, {{name}}",
+    "notLately": "not trained in the last 90 days",
+    "whatTrained": "What did I train?",
+    "trainedHint": {
+      "GYM": "Chosen by the exercises. Tap to change it.",
+      "CLASS": "The whole body, if nothing else is chosen. A change is remembered for the next time with the same person.",
+      "STRETCH": "Remembered for the next time.",
+      "RUN": "Remembered for the next run."
+    },
+    "nextGym": "Next time in the gym",
+    "waiting": "Waiting the longest: {{muscles}}.",
+    "pickToday": "Choose for today",
+    "pickedToday": "Chosen for today",
+    "heavier": "Heavier than before",
+    "notHeavier": "When you lift more than before in an exercise, it shows here.",
+    "month": "Trainings, {{month}}",
+    "trainedOn": "{{day}}, trained",
+    "noneOn": "No workout on {{day}}.",
+    "noneInMonth": "No workouts in this month.",
+    "nameIn": {
+      "en": "Name in English",
+      "bg": "Name in Bulgarian"
+    },
+    "group": {
+      "push": "Chest, shoulders and triceps",
+      "pull": "Back and biceps",
+      "legs": "Legs and glutes",
+      "core": "Abs and lower back"
+    },
+    "fullBody": "Full body",
+    "programOn": "Use this program",
+    "programOnHint": "Its training days are offered for the gym.",
+    "programOffHint": "It is kept here, but its training days are not offered.",
+    "programsOff": "Your programs are off.",
+    "openPrograms": "Saved programs",
+    "exercisesHint": "You choose from these when you train. Delete what you do not like.",
+    "newExercise": "New exercise",
+    "mainMuscle": "Main muscle",
+    "chooseMuscle": "Choose a muscle",
+    "otherMuscles": "Other muscles that help",
+    "equipmentLabel": "With what",
+    "equipment": {
+      "BARBELL": "Barbell",
+      "DUMBBELL": "Dumbbells",
+      "MACHINE": "Machine",
+      "CABLE": "Cable",
+      "BODYWEIGHT": "Body weight",
+      "OTHER": "Other"
+    },
+    "seconds": "Seconds",
+    "secondsValue": "{{value}} sec",
+    "timed": "It is held for a time, not counted",
+    "howTo": "How to do it",
+    "noneForMuscle": "Nothing for this muscle.",
+    "onlyInPrograms": "Only in your programs",
+    "onlyInProgramsHint": "They are changed in Saved programs. Here you can choose their muscles and second name.",
+    "exerciseRemoved": "Deleted: {{name}}",
+    "putBack": "Put it back",
+    "pickExercise": "Choose from my exercises",
+    "moreExercises": "More exercises",
+    "moreFor": "More exercises: {{muscle}}",
+    "editExercises": "Change my list",
+    "moreHint": "From your list. What you have already done has a tick.",
+    "doneIn": {
+      "week": "Done this week",
+      "month": "Done in the last 30 days"
+    },
+    "stretches": "Stretching"
   },
   "stretching": {
-    "today": "Stretching today:",
     "log": "I stretched {{minutes}} minutes",
     "new": "New stretch",
     "edit": "Edit stretch",
@@ -821,7 +978,11 @@
       "HIPS": "Hips",
       "LEGS": "Legs",
       "FEET": "Feet"
-    }
+    },
+    "after": "For what you trained today.",
+    "only": "Only for stretching",
+    "notTrained": "stretched, not trained",
+    "general": "A few for the whole body."
   },
   "meals": {
     "previousWeek": "Previous week",

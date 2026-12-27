@@ -13,6 +13,8 @@ interface WorkoutRepository extends JpaRepository<Workout, UUID> {
 
     boolean existsByUserIdAndDate(UUID userId, LocalDate date);
 
+    boolean existsByUserIdAndDateAndKind(UUID userId, LocalDate date, WorkoutKind kind);
+
     @EntityGraph(attributePaths = "exercises")
     List<Workout> findByUserIdAndDateBetweenOrderByDateDescCreatedAtDesc(UUID userId, LocalDate from, LocalDate to);
 

@@ -3,6 +3,9 @@ import { apiRequest } from '@/lib/apiClient'
 export interface ImportResult {
   goals: number
   workoutPlans: number
+  trainingSlots: number
+  trainingNames: number
+  exercises: number
   stretches: number
   recipes: number
   nutritionTargets: boolean

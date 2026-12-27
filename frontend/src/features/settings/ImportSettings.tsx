@@ -6,7 +6,15 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { ApiError } from '@/lib/apiClient'
 import { importApi } from './importApi'
 
-const COUNTED = ['goals', 'workoutPlans', 'stretches', 'recipes'] as const
+const COUNTED = [
+  'goals',
+  'workoutPlans',
+  'trainingSlots',
+  'trainingNames',
+  'exercises',
+  'stretches',
+  'recipes',
+] as const
 
 async function importFile(file: File) {
   let data: unknown

@@ -18,7 +18,6 @@ describe('visibleGroups', () => {
     expect(groups[0].items.map((i) => i.id)).toEqual([
       'body',
       'fitnessPlanner',
-      'stretching',
       'meals',
       'recipes',
       'shopping',
@@ -40,7 +39,7 @@ describe('routePath', () => {
 
 describe('navItemOf', () => {
   it('finds the page of an address, also of the pages below it', () => {
-    expect(navItemOf('/fitness/stretching')?.id).toBe('stretching')
+    expect(navItemOf('/meals/recipes')?.id).toBe('recipes')
     expect(navItemOf('/fitness')?.id).toBe('fitnessPlanner')
     expect(navItemOf('/habits/manage')?.id).toBe('habits')
     expect(navItemOf('/settings')).toBeUndefined()

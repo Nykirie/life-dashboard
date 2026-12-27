@@ -5,6 +5,8 @@ import com.lifedashboard.body.BodyService;
 import com.lifedashboard.common.error.ApiException;
 import com.lifedashboard.finance.FinanceService;
 import com.lifedashboard.finance.SpendingResponse;
+import com.lifedashboard.fitness.WorkoutKind;
+import com.lifedashboard.fitness.WorkoutResponse;
 import com.lifedashboard.fitness.WorkoutService;
 import com.lifedashboard.habit.HabitService;
 import com.lifedashboard.mood.MoodResponse;
@@ -77,14 +79,20 @@ class ReviewService {
     private ReviewResponse.Summary summary(UUID userId, LocalDate first, LocalDate last) {
         List<MoodResponse> rated = moods.range(userId, first, last);
         List<BodyDayResponse> days = body.range(userId, first, last);
+        List<WorkoutResponse> trained = workouts.range(userId, first, last);
         SpendingResponse spending = finance.spending(userId, first, last);
         return new ReviewResponse.Summary(habits.rates(userId, first, last),
                 tasks.countCompleted(userId, first, last),
                 average(rated.stream().map(MoodResponse::mood)), average(rated.stream().map(MoodResponse::energy)),
-                workouts.range(userId, first, last).size(),
-                days.stream().mapToInt(BodyDayResponse::stretchMinutes).sum(),
+                trained.size(),
+                days.stream().mapToInt(BodyDayResponse::stretchMinutes).sum() + stretchClassMinutes(trained),
                 average(days.stream().map(BodyDayResponse::waterMl).filter(ml -> ml > 0).map(ml -> ml / 1000.0)),
                 average(days.stream().map(BodyDayResponse::sleepHours)), spending.spent(), spending.noSpendDays());
+    }
+
+    private static int stretchClassMinutes(List<WorkoutResponse> workouts) {
+        return workouts.stream().filter(w -> w.kind() == WorkoutKind.STRETCH && w.durationMinutes() != null)
+                .mapToInt(WorkoutResponse::durationMinutes).sum();
     }
 
     /** Rounded to one decimal. */

@@ -17,13 +17,16 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** A training day of the program, repeated every week. */
+/** A training day of a program. */
 @Entity
 @Table(name = "workout_plans")
 class WorkoutPlan extends BaseEntity {
 
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
+
+    @Column(name = "program_id", nullable = false)
+    private UUID programId;
 
     @Column(nullable = false)
     private String name;
@@ -46,8 +49,9 @@ class WorkoutPlan extends BaseEntity {
     protected WorkoutPlan() {
     }
 
-    WorkoutPlan(UUID userId, int sortOrder) {
+    WorkoutPlan(UUID userId, UUID programId, int sortOrder) {
         this.userId = userId;
+        this.programId = programId;
         this.sortOrder = sortOrder;
     }
 
@@ -57,6 +61,10 @@ class WorkoutPlan extends BaseEntity {
         this.exercises.addAll(request.exercises());
         this.weekdays.retainAll(request.weekdays());
         this.weekdays.addAll(request.weekdays());
+    }
+
+    UUID getProgramId() {
+        return programId;
     }
 
     String getName() {

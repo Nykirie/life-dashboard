@@ -105,7 +105,10 @@ export function TodayTasks({ data, weekStart }: { data: Dashboard; weekStart: We
         </Button>
       </form>
       <ErrorNote error={create.error ?? update.error ?? moveToToday.error} />
-      <FitList className="mt-3" more={(count) => t('dashboard.more', { count })}>
+      <FitList
+        className="mt-3"
+        more={(count) => <Link to="/week">{t('dashboard.more', { count })}</Link>}
+      >
         <div className="space-y-3">
           {(data.today.length > 0 || !hasOther) && (
             <section data-fit-group aria-label={t('tasks.today')}>

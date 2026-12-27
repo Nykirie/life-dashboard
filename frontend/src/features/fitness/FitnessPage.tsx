@@ -1,247 +1,118 @@
 import { format, parseISO, subDays } from 'date-fns'
-import { Dumbbell, History, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import { EmptyNote } from '@/components/ui/EmptyNote'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
-import { formatDay } from '@/features/tasks/dates'
-import { formatNumber } from '@/lib/numbers'
-import { useDateLocale } from '@/lib/useDateLocale'
+import { weekDays } from '@/features/tasks/dates'
 import { useToday } from '@/lib/useToday'
-import { PlanForm } from './PlanForm'
-import { ProgressCard } from './ProgressCard'
+import { BodyCard } from './BodyCard'
+import { HeavierCard } from './HeavierCard'
+import { MonthCard } from './MonthCard'
+import { NextGymCard } from './NextGymCard'
+import { TodayCard } from './TodayCard'
+import { WeekCard } from './WeekCard'
 import { WorkoutForm } from './WorkoutForm'
-import type { Plan, Workout, WorkoutExercise, WorkoutInput } from './api'
-import { usePlanMutations, usePlans, useProgress, useWorkoutMutations, useWorkouts } from './hooks'
-import { HISTORY_DAYS, knownExercises, newWorkout, nextPlan } from './suggest'
-import { sampleDate, weekdaysFrom } from './weekdays'
-
-function useSetsText() {
-  const { t, i18n } = useTranslation()
-  return ({ sets, reps, weightKg }: Omit<WorkoutExercise, 'name'>) =>
-    `${sets} × ${reps}` +
-    (weightKg === null
-      ? ''
-      : ` · ${t('fitness.kg', { value: formatNumber(weightKg, i18n.language) })}`)
-}
+import type { Workout } from './api'
+import {
+  useAllPlans,
+  useKnowledge,
+  useExercises,
+  useNames,
+  usePrograms,
+  useProgress,
+  useSchedule,
+  useWorkoutMutations,
+  useWorkouts,
+} from './hooks'
+import { HISTORY_DAYS, knownExercises } from './suggest'
 
 function FitnessContent({ me }: { me: Me }) {
   const { t } = useTranslation()
-  const locale = useDateLocale()
-  const setsText = useSetsText()
   const today = useToday(me.timeZone)
-  const plans = usePlans()
-  const workouts = useWorkouts(format(subDays(parseISO(today), HISTORY_DAYS), 'yyyy-MM-dd'), today)
+  const from = format(subDays(parseISO(today), HISTORY_DAYS), 'yyyy-MM-dd')
+  const week = weekDays(today, me.weekStart)
+  const { data: schedule, error: scheduleError } = useSchedule(week[0], week[6])
+  const programs = usePrograms()
+  const allPlans = useAllPlans()
+  const workouts = useWorkouts(from, today)
   const progress = useProgress()
-  const removePlan = usePlanMutations().remove
+  const { data: exercises } = useExercises()
   const removeWorkout = useWorkoutMutations().remove
-  const [planForm, setPlanForm] = useState<{ plan?: Plan } | null>(null)
-  const [workoutForm, setWorkoutForm] = useState<{ id?: string; initial: WorkoutInput } | null>(
-    null,
-  )
-  const [deleting, setDeleting] = useState<{ plan: Plan } | { workout: Workout } | null>(null)
+  const [editing, setEditing] = useState<Workout | null>(null)
+  const [deleting, setDeleting] = useState<Workout | null>(null)
 
-  const ready = plans.data && workouts.data && progress.data
-  const suggested = ready && nextPlan(plans.data, workouts.data)
-  const knownNames = knownExercises(plans.data ?? [], progress.data ?? [])
+  const { show } = useNames()
+  const knowledge = useKnowledge(today)
+  const names = knownExercises(allPlans.data ?? [], progress.data ?? [], exercises)
 
-  const start = (plan?: Plan) =>
-    setWorkoutForm({ initial: newWorkout(today, plan, progress.data ?? []) })
-  const confirmDelete = () => {
-    if (!deleting) return
-    const onSettled = () => setDeleting(null)
-    if ('plan' in deleting) removePlan.mutate(deleting.plan.id, { onSettled })
-    else removeWorkout.mutate(deleting.workout.id, { onSettled })
-  }
+  const ready = schedule && allPlans.data && programs.data && workouts.data && progress.data
+  const error = scheduleError ?? programs.error ?? workouts.error ?? progress.error
+  const confirmDelete = () =>
+    deleting && removeWorkout.mutate(deleting.id, { onSettled: () => setDeleting(null) })
 
   return (
     <div className="space-y-5">
-      <ErrorNote
-        error={
-          plans.error ?? workouts.error ?? progress.error ?? removePlan.error ?? removeWorkout.error
-        }
-      />
-      {!ready && !plans.error && <p>{t('common.loading')}</p>}
+      <ErrorNote error={error ?? removeWorkout.error} />
+      {!ready && !error && <p>{t('common.loading')}</p>}
       {ready && (
         <>
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-soft p-4">
-            <p className="min-w-48 flex-1">
-              {suggested ? (
-                <>
-                  <span className="block text-sm text-muted">{t('fitness.next')}</span>
-                  <span className="font-medium text-xl">{suggested.name}</span>
-                </>
-              ) : (
-                t('fitness.empty')
-              )}
-            </p>
-            {suggested && (
-              <Button className="inline-flex items-center gap-1.5" onClick={() => start(suggested)}>
-                <Play size={16} aria-hidden /> {t('fitness.log')}
-              </Button>
-            )}
-            <Button variant="secondary" onClick={() => start()}>
-              {t('fitness.other')}
-            </Button>
-          </div>
+          <TodayCard
+            today={today}
+            weekStart={me.weekStart}
+            schedule={schedule}
+            programs={programs.data}
+            progress={progress.data}
+            workouts={workouts.data}
+            knowledge={knowledge}
+          />
+          <WeekCard
+            today={today}
+            weekStart={me.weekStart}
+            schedule={schedule}
+            workouts={workouts.data}
+          />
 
-          <div className="grid items-start gap-5 lg:grid-cols-2">
-            <Card
-              title={t('fitness.program')}
-              icon={Dumbbell}
-              action={
-                <IconButton
-                  icon={Plus}
-                  label={t('fitness.newPlan')}
-                  onClick={() => setPlanForm({})}
-                />
-              }
-            >
-              {plans.data.length === 0 && (
-                <EmptyNote
-                  text={t('fitness.noPlans')}
-                  action={t('fitness.addPlan')}
-                  onAction={() => setPlanForm({})}
-                />
-              )}
-              <ul className="divide-y divide-line">
-                {plans.data.map((plan) => (
-                  <li key={plan.id} className="flex items-start gap-1 py-2">
-                    <details className="min-w-0 flex-1">
-                      <summary className="cursor-pointer break-words">
-                        {plan.name}{' '}
-                        <span className="text-sm text-muted">
-                          {weekdaysFrom(me.weekStart)
-                            .filter((day) => plan.weekdays.includes(day))
-                            .map((day) => formatDay(sampleDate(day), 'EEE', locale))
-                            .join(', ')}
-                        </span>
-                      </summary>
-                      <ul className="mt-2 space-y-1 text-sm">
-                        {plan.exercises.map((e, i) => (
-                          <li key={i} className="flex justify-between gap-3">
-                            <span className="min-w-0 break-words">{e.name}</span>
-                            <span className="shrink-0 tabular-nums text-muted">
-                              {e.sets} × {e.reps}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                    <IconButton
-                      icon={Play}
-                      label={t('fitness.logNamed', { name: plan.name })}
-                      onClick={() => start(plan)}
-                    />
-                    <IconButton
-                      icon={Pencil}
-                      label={t('fitness.editNamed', { name: plan.name })}
-                      onClick={() => setPlanForm({ plan })}
-                    />
-                    <IconButton
-                      icon={Trash2}
-                      label={t('fitness.deleteNamed', { name: plan.name })}
-                      onClick={() => setDeleting({ plan })}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Card>
-
-            <div className="min-w-0 space-y-5">
-              <ProgressCard progress={progress.data} />
-              <Card title={t('fitness.history')} icon={History}>
-                {workouts.data.length === 0 && (
-                  <EmptyNote
-                    text={t('fitness.noWorkouts')}
-                    action={t('fitness.addWorkout')}
-                    onAction={() => start()}
-                  />
-                )}
-                <ul className="divide-y divide-line">
-                  {workouts.data.map((workout) => {
-                    const { id, ...initial } = workout
-                    const day = formatDay(workout.date, 'd MMM', locale)
-                    const name = `${workout.title}, ${day}`
-                    return (
-                      <li key={id} className="flex items-start gap-1 py-2">
-                        <details className="min-w-0 flex-1">
-                          <summary className="cursor-pointer break-words">
-                            {workout.title}{' '}
-                            <span className="text-sm text-muted">
-                              {day}
-                              {workout.durationMinutes !== null &&
-                                ` · ${t('body.minutes', { count: workout.durationMinutes })}`}
-                            </span>
-                          </summary>
-                          <ul className="mt-2 space-y-1 text-sm">
-                            {workout.exercises.map((e, i) => (
-                              <li key={i} className="flex justify-between gap-3">
-                                <span className="min-w-0 break-words">{e.name}</span>
-                                <span className="shrink-0 tabular-nums text-muted">
-                                  {setsText(e)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                          {workout.notes && (
-                            <p className="mt-2 whitespace-pre-wrap break-words text-sm">
-                              {workout.notes}
-                            </p>
-                          )}
-                        </details>
-                        <IconButton
-                          icon={Pencil}
-                          label={t('fitness.editNamed', { name })}
-                          onClick={() => setWorkoutForm({ id, initial })}
-                        />
-                        <IconButton
-                          icon={Trash2}
-                          label={t('fitness.deleteNamed', { name })}
-                          onClick={() => setDeleting({ workout })}
-                        />
-                      </li>
-                    )
-                  })}
-                </ul>
-              </Card>
+          <div className="grid items-stretch gap-5 lg:grid-cols-2">
+            <BodyCard today={today} weekStart={me.weekStart} knowledge={knowledge} />
+            <div className="flex min-w-0 flex-col gap-5">
+              <NextGymCard
+                today={today}
+                schedule={schedule}
+                knowledge={knowledge}
+                hasPrograms={programs.data.length > 0}
+              />
+              <HeavierCard progress={progress.data} from={from} />
+              <MonthCard
+                today={today}
+                weekStart={me.weekStart}
+                onEdit={setEditing}
+                onDelete={setDeleting}
+              />
             </div>
           </div>
         </>
       )}
 
-      {planForm && (
-        <PlanForm
-          {...planForm}
-          weekStart={me.weekStart}
-          knownNames={knownNames}
-          onClose={() => setPlanForm(null)}
-        />
-      )}
-      {workoutForm && (
+      {editing && ready && (
         <WorkoutForm
-          {...workoutForm}
+          id={editing.id}
+          initial={editing}
+          plans={allPlans.data}
+          programs={programs.data}
+          progress={progress.data}
           today={today}
-          knownNames={knownNames}
-          onClose={() => setWorkoutForm(null)}
+          knownNames={names}
+          onClose={() => setEditing(null)}
         />
       )}
       {deleting && (
         <ConfirmDialog
           title={t('fitness.deleteTitle')}
-          message={
-            'plan' in deleting
-              ? t('fitness.deletePlanBody', { name: deleting.plan.name })
-              : t('fitness.deleteWorkoutBody', { name: deleting.workout.title })
-          }
+          message={t('fitness.deleteWorkoutBody', { name: show(deleting.title) })}
           confirmLabel={t('common.delete')}
-          busy={removePlan.isPending || removeWorkout.isPending}
+          busy={removeWorkout.isPending}
           onCancel={() => setDeleting(null)}
           onConfirm={confirmDelete}
         />

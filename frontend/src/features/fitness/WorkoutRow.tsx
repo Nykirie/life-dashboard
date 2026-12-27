@@ -6,40 +6,49 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Pill } from '@/components/ui/Pill'
 import { BodyLine, BodyRow } from '@/features/body/BodyRow'
 import { shiftDate } from '@/features/tasks/dates'
-import { WorkoutForm } from './WorkoutForm'
-import { usePlans, useProgress, useWorkouts } from './hooks'
-import { HISTORY_DAYS, knownExercises, newWorkout, nextPlan } from './suggest'
+import { LogWorkout } from './LogWorkout'
+import { useNames, useSchedule, useWorkouts } from './hooks'
+import { doneAs, itemName, plannedOn } from './schedule'
+import { HISTORY_DAYS, nextPlan } from './suggest'
 
-/** The workout of today on the home screen: what is next, or what is done. */
+/** The training of today on the home screen: what is done and what is next. */
 export function WorkoutRow({ today, end }: { today: string; end?: ReactNode }) {
   const { t } = useTranslation()
-  const plans = usePlans()
+  const schedule = useSchedule(today, today)
   const workouts = useWorkouts(shiftDate('day', today, -HISTORY_DAYS), today)
-  const progress = useProgress()
+  const { show } = useNames()
   const [logging, setLogging] = useState(false)
   const done = workouts.data?.filter((w) => w.date === today) ?? []
-  const next = plans.data && workouts.data && nextPlan(plans.data, workouts.data)
+  const planned = schedule.data && plannedOn(schedule.data, today)
+  const next = planned?.find((item) => !doneAs(item, done))
+  const resting = planned?.length === 0 && schedule.data?.days.some((day) => day.date === today)
+  const plan = schedule.data && workouts.data && nextPlan(schedule.data.plans, workouts.data)
+  const nextName = next
+    ? [next.startTime, itemName(t, next, show)].filter(Boolean).join(' ')
+    : done.length === 0 && !resting && plan && show(plan.name)
+  const text = [
+    ...done.map((w) => show(w.title)),
+    ...(nextName ? [t('fitness.nextNamed', { name: nextName })] : []),
+  ]
 
   return (
     <BodyRow icon={<Dumbbell size={22} className="text-accent" aria-hidden />} end={end}>
       <BodyLine
         label={t('body.workout')}
-        text={
-          done.length > 0
-            ? done.map((w) => w.title).join(', ')
-            : next && t('fitness.nextNamed', { name: next.name })
-        }
+        text={text.length > 0 ? text.join(' · ') : resting && t('fitness.rest')}
       >
-        <Pill disabled={!progress.data || !plans.data} onClick={() => setLogging(true)}>
-          {t(done.length > 0 ? 'fitness.other' : 'fitness.log')}
+        <Pill disabled={!schedule.data || !workouts.data} onClick={() => setLogging(true)}>
+          {t(nextName ? 'fitness.log' : 'fitness.other')}
         </Pill>
       </BodyLine>
-      <ErrorNote error={plans.error ?? workouts.error ?? progress.error} />
+      <ErrorNote error={schedule.error ?? workouts.error} />
       {logging && (
-        <WorkoutForm
-          initial={newWorkout(today, done.length > 0 ? undefined : next, progress.data ?? [])}
+        <LogWorkout
           today={today}
-          knownNames={knownExercises(plans.data ?? [], progress.data ?? [])}
+          item={
+            next ??
+            (nextName && plan ? { kind: 'GYM', title: plan.name, startTime: null } : undefined)
+          }
           onClose={() => setLogging(false)}
         />
       )}

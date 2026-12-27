@@ -25,6 +25,7 @@
   --color-medium: #faecc8;
 
   /* One hue, light to dark: how much of a day was done. */
+  --color-idle: #d2d2c4;
   --color-heat-0: #f1f0ea;
   --color-heat-1: #a9b596;
   --color-heat-2: #839269;

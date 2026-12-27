@@ -91,7 +91,7 @@ class PastDaysIntegrationTest extends ApiTestSupport {
         editPastDays(session, false);
 
         call(POST, "/api/v1/workouts", session,
-                "{\"date\":\"%s\",\"title\":\"Run\",\"exercises\":[]}".formatted(YESTERDAY)).andExpect(status().isCreated());
+                "{\"kind\":\"RUN\",\"date\":\"%s\",\"title\":\"Run\",\"exercises\":[]}".formatted(YESTERDAY)).andExpect(status().isCreated());
 
         call(GET, "/api/v1/dashboard?date=" + YESTERDAY, session, null)
                 .andExpect(jsonPath("$.habits[?(@.done == true)]", hasSize(0)));

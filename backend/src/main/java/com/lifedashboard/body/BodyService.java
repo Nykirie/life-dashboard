@@ -1,6 +1,7 @@
 package com.lifedashboard.body;
 
 import com.lifedashboard.common.error.ApiException;
+import com.lifedashboard.fitness.StretchClasses;
 import com.lifedashboard.habit.HabitKeys;
 import com.lifedashboard.habit.HabitService;
 import com.lifedashboard.user.UserCalendars;
@@ -26,11 +27,14 @@ public class BodyService {
     private final BodyRepository repository;
     private final HabitService habits;
     private final UserCalendars calendars;
+    private final StretchClasses stretchClasses;
 
-    BodyService(BodyRepository repository, HabitService habits, UserCalendars calendars) {
+    BodyService(BodyRepository repository, HabitService habits, UserCalendars calendars,
+            StretchClasses stretchClasses) {
         this.repository = repository;
         this.habits = habits;
         this.calendars = calendars;
+        this.stretchClasses = stretchClasses;
     }
 
     /** Only the days with something written. */
@@ -54,7 +58,8 @@ public class BodyService {
         habits.markAutomatically(userId, HabitKeys.WATER, date, request.waterMl() >= WATER_GOAL_ML);
         habits.markAutomatically(userId, HabitKeys.SLEEP, date,
                 request.sleepHours() != null && request.sleepHours().compareTo(SLEEP_GOAL_HOURS) >= 0);
-        habits.markAutomatically(userId, HabitKeys.STRETCH, date, request.stretchMinutes() > 0);
+        habits.markAutomatically(userId, HabitKeys.STRETCH, date,
+                request.stretchMinutes() > 0 || stretchClasses.attended(userId, date));
         return BodyDayResponse.of(repository.save(day));
     }
 }
