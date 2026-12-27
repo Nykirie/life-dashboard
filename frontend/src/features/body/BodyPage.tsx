@@ -9,9 +9,9 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
-import type { Workout } from '@/features/fitness/api'
-import { usePlans, useWorkoutsAround } from '@/features/fitness/hooks'
-import { plannedOn } from '@/features/fitness/weekdays'
+import { useSchedule, useWorkoutsAround } from '@/features/fitness/hooks'
+import { plannedOn } from '@/features/fitness/schedule'
+import { useWorkoutText } from '@/features/fitness/useWorkoutText'
 import { FoodToday } from '@/features/meals/FoodToday'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
@@ -42,13 +42,19 @@ function BodyContent({ me }: { me: Me }) {
   const from = shift(end, -6)
   const body = useBodyAround(from, end)
   const workouts = useWorkoutsAround(from, end)
-  const plans = usePlans()
+  const schedule = useSchedule(from, end)
+  const workoutText = useWorkoutText()
   const byDate = new Map(body.data?.map((d) => [d.date, d]))
+  // A stretching class counts as stretching too.
+  const withClasses = new Map(byDate)
+  for (const { kind, date: on, durationMinutes } of workouts.data ?? []) {
+    if (kind !== 'STRETCH') continue
+    const day = withClasses.get(on) ?? emptyDay(on)
+    withClasses.set(on, { ...day, stretchMinutes: day.stretchMinutes + (durationMinutes ?? 0) })
+  }
   const days = Array.from({ length: 7 }, (_, i) => shift(from, i))
   const ofDay = workouts.data?.filter((w) => w.date === date) ?? []
   const day = byDate.get(date) ?? emptyDay(date)
-  const workoutText = ({ title, durationMinutes }: Workout) =>
-    durationMinutes === null ? title : `${title} · ${t('body.minutes', { count: durationMinutes })}`
   const show = (target: string) => setChosen(target === today ? null : target)
   const go = (by: number) => show(shift(date, by))
 
@@ -70,7 +76,7 @@ function BodyContent({ me }: { me: Me }) {
           {formatDay(date, 'EEEE, d MMMM', locale)}
         </h2>
       </div>
-      <ErrorNote error={body.error ?? workouts.error ?? plans.error} />
+      <ErrorNote error={body.error ?? workouts.error ?? schedule.error} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title={t('body.trackerTitle')} icon={HeartPulse}>
           <div className="-my-3 divide-y divide-line *:py-3">
@@ -116,12 +122,12 @@ function BodyContent({ me }: { me: Me }) {
             )}
           </div>
         </Card>
-        {body.data && workouts.data && plans.data ? (
+        {body.data && workouts.data && schedule.data ? (
           <BuddyCard
             today={today}
             body={day}
-            planned={plannedOn(plans.data, date)}
-            workedOut={ofDay.length > 0}
+            planned={plannedOn(schedule.data, date).filter((i) => i.kind !== 'STRETCH')}
+            workedOut={ofDay.some((w) => w.kind !== 'STRETCH')}
             meals={me.enabledModules.includes('meals')}
           />
         ) : (
@@ -136,7 +142,7 @@ function BodyContent({ me }: { me: Me }) {
           days={days}
           chosen={date}
           onPick={show}
-          entries={byDate}
+          entries={withClasses}
           workoutDates={new Set(workouts.data?.map((w) => w.date))}
         />
         <MeasurementsCard

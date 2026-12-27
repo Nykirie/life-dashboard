@@ -2,10 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Pill } from '@/components/ui/Pill'
-import { WorkoutForm } from '@/features/fitness/WorkoutForm'
-import type { Plan } from '@/features/fitness/api'
-import { usePlans, useProgress } from '@/features/fitness/hooks'
-import { knownExercises, newWorkout } from '@/features/fitness/suggest'
+import { LogWorkout } from '@/features/fitness/LogWorkout'
+import type { TrainingItem } from '@/features/fitness/api'
 import { MealForm } from '@/features/meals/MealForm'
 import { withEaten } from '@/features/meals/api'
 import type { Meal, MealType } from '@/features/meals/api'
@@ -75,26 +73,14 @@ export function EatAction({ date, hour, entries }: EatProps) {
   )
 }
 
-/** Opens the planned workout, filled in with the last weights. */
-export function TrainAction({ plan, today }: { plan: Plan; today: string }) {
+/** Opens the planned workout with what is already known about it. */
+export function TrainAction({ item, today }: { item: TrainingItem; today: string }) {
   const { t } = useTranslation()
-  const plans = usePlans()
-  const progress = useProgress()
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Pill disabled={!progress.data} onClick={() => setOpen(true)}>
-        {t('fitness.log')}
-      </Pill>
-      <ErrorNote error={progress.error} />
-      {open && progress.data && (
-        <WorkoutForm
-          initial={newWorkout(today, plan, progress.data)}
-          today={today}
-          knownNames={knownExercises(plans.data ?? [], progress.data)}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      <Pill onClick={() => setOpen(true)}>{t('fitness.log')}</Pill>
+      {open && <LogWorkout today={today} item={item} onClose={() => setOpen(false)} />}
     </>
   )
 }

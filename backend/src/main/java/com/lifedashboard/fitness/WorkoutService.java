@@ -1,5 +1,7 @@
 package com.lifedashboard.fitness;
 
+import com.lifedashboard.body.BodyDayResponse;
+import com.lifedashboard.body.BodyService;
 import com.lifedashboard.common.error.ApiException;
 import com.lifedashboard.habit.HabitKeys;
 import com.lifedashboard.habit.HabitService;
@@ -27,13 +29,17 @@ public class WorkoutService {
     private final WorkoutPlanRepository plans;
     private final HabitService habits;
     private final UserCalendars calendars;
+    private final BodyService body;
+    private final StretchClasses stretchClasses;
 
     WorkoutService(WorkoutRepository repository, WorkoutPlanRepository plans, HabitService habits,
-            UserCalendars calendars) {
+            UserCalendars calendars, BodyService body, StretchClasses stretchClasses) {
         this.repository = repository;
         this.plans = plans;
         this.habits = habits;
         this.calendars = calendars;
+        this.body = body;
+        this.stretchClasses = stretchClasses;
     }
 
     /** The latest first. */
@@ -55,7 +61,7 @@ public class WorkoutService {
         Workout workout = find(userId, id);
         LocalDate oldDate = workout.getDate();
         WorkoutResponse saved = write(userId, workout, request);
-        tickHabit(userId, oldDate);
+        tickHabits(userId, oldDate);
         return saved;
     }
 
@@ -63,7 +69,7 @@ public class WorkoutService {
     void delete(UUID userId, UUID id) {
         Workout workout = find(userId, id);
         repository.delete(workout);
-        tickHabit(userId, workout.getDate());
+        tickHabits(userId, workout.getDate());
     }
 
     List<ExerciseProgressResponse> progress(UUID userId) {
@@ -111,12 +117,14 @@ public class WorkoutService {
         }
         workout.write(request);
         Workout saved = repository.save(workout);
-        tickHabit(userId, saved.getDate());
+        tickHabits(userId, saved.getDate());
         return WorkoutResponse.of(saved);
     }
 
-    private void tickHabit(UUID userId, LocalDate date) {
+    private void tickHabits(UUID userId, LocalDate date) {
         habits.markAutomatically(userId, HabitKeys.WORKOUT, date, repository.existsByUserIdAndDate(userId, date));
+        habits.markAutomatically(userId, HabitKeys.STRETCH, date, stretchClasses.attended(userId, date)
+                || body.find(userId, date).map(BodyDayResponse::stretchMinutes).orElse(0) > 0);
     }
 
     private Workout find(UUID userId, UUID id) {

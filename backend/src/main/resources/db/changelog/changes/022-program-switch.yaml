@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022-program-switch
+      author: life-dashboard
+      changes:
+        - addColumn:
+            tableName: training_programs
+            columns:
+              - column: { name: enabled, type: BOOLEAN, defaultValueBoolean: true, constraints: { nullable: false } }

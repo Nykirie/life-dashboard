@@ -84,7 +84,7 @@ export function GoalsCard() {
           onAction={() => setCreating(true)}
         />
       )}
-      <FitList more={(count) => t('dashboard.more', { count })}>
+      <FitList more={(count) => <Link to="/goals">{t('dashboard.more', { count })}</Link>}>
         <ul
           className={`flex grow flex-col gap-3 ${active && active.length > 3 ? 'justify-between' : ''}`}
         >

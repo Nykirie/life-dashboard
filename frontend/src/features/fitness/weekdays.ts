@@ -1,6 +1,5 @@
 import { addDays, format, parseISO } from 'date-fns'
 import type { WeekStart } from '@/features/auth/api'
-import type { Plan } from './api'
 
 export const WEEKDAYS = [
   'MONDAY',
@@ -21,7 +20,3 @@ export const weekdaysFrom = (start: WeekStart): Weekday[] =>
   start === 'SUNDAY' ? ['SUNDAY', ...WEEKDAYS.slice(0, 6)] : [...WEEKDAYS]
 
 export const weekdayOf = (date: string): Weekday => WEEKDAYS[(parseISO(date).getDay() + 6) % 7]
-
-/** The training days of the program that fall on the date. */
-export const plannedOn = (plans: Plan[], date: string) =>
-  plans.filter((plan) => plan.weekdays.includes(weekdayOf(date)))

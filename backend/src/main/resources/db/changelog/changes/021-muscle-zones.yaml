@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 021-muscle-zones
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              -- The back becomes four zones and the arms two; what was chosen for the whole is kept for its zones.
+              ALTER TABLE exercise_muscle_parts DROP CONSTRAINT exercise_muscle_parts_muscle_check;
+              INSERT INTO exercise_muscle_parts (exercise_id, muscle)
+                SELECT exercise_id, zone FROM exercise_muscle_parts JOIN (VALUES ('BACK', 'TRAPS'),
+                  ('BACK', 'MID_BACK'), ('BACK', 'LATS'), ('ARMS', 'BICEPS'), ('ARMS', 'TRICEPS')) AS zones (whole, zone)
+                  ON muscle = whole;
+              DELETE FROM exercise_muscle_parts WHERE muscle IN ('BACK', 'ARMS');
+              ALTER TABLE exercise_muscle_parts ADD CONSTRAINT exercise_muscle_parts_muscle_check CHECK (muscle IN (
+                'CHEST', 'SHOULDERS', 'TRICEPS', 'TRAPS', 'MID_BACK', 'LATS', 'BICEPS',
+                'GLUTES', 'FRONT_THIGH', 'BACK_THIGH', 'CALVES', 'CORE', 'LOWER_BACK'));
+              ALTER TABLE workouts DROP CONSTRAINT workouts_muscles_check;
+              UPDATE workouts SET muscles = array_remove(muscles, 'BACK')
+                || ARRAY['TRAPS', 'MID_BACK', 'LATS']::VARCHAR(12)[] WHERE 'BACK' = ANY (muscles);
+              UPDATE workouts SET muscles = array_remove(muscles, 'ARMS')
+                || ARRAY['BICEPS', 'TRICEPS']::VARCHAR(12)[] WHERE 'ARMS' = ANY (muscles);
+              ALTER TABLE workouts ADD CONSTRAINT workouts_muscles_check CHECK (muscles <@ ARRAY[
+                'CHEST', 'SHOULDERS', 'TRICEPS', 'TRAPS', 'MID_BACK', 'LATS', 'BICEPS',
+                'GLUTES', 'FRONT_THIGH', 'BACK_THIGH', 'CALVES', 'CORE', 'LOWER_BACK']::VARCHAR(12)[]);
+      rollback:
+        - empty: {}

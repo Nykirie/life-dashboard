@@ -22,6 +22,11 @@ beforeEach(() => {
   localStorage.clear()
   vi.spyOn(measurementsApi, 'all').mockResolvedValue([])
   vi.spyOn(fitnessApi, 'plans').mockResolvedValue([])
+  vi.spyOn(fitnessApi, 'programs').mockResolvedValue([
+    { id: 'g', name: 'Coach', notes: null, enabled: true },
+  ])
+  vi.spyOn(fitnessApi, 'slots').mockResolvedValue([])
+  vi.spyOn(fitnessApi, 'days').mockResolvedValue([])
   vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([])
   vi.spyOn(fitnessApi, 'progress').mockResolvedValue([])
   vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, enabledModules: ['fitness'] })
@@ -132,7 +137,7 @@ describe('BodyPage', () => {
       { date: yesterday, waterMl: 500, sleepHours: 5, stretchMinutes: 0 },
     ])
     vi.spyOn(fitnessApi, 'plans').mockResolvedValue([
-      { id: 'p', name: 'Legs', exercises: [], weekdays: [weekdayOf(yesterday)] },
+      { id: 'p', programId: 'g', name: 'Legs', exercises: [], weekdays: [weekdayOf(yesterday)] },
     ])
     renderWithProviders(<BodyPage />)
 
@@ -156,7 +161,7 @@ describe('BodyPage', () => {
     stored = { date: today, waterMl: 0, sleepHours: 8, stretchMinutes: 0 }
     vi.spyOn(bodyApi, 'range').mockImplementation(async () => (stored ? [stored] : []))
     vi.spyOn(fitnessApi, 'plans').mockResolvedValue([
-      { id: 'p', name: 'Legs', exercises: [], weekdays: [weekdayOf(today)] },
+      { id: 'p', programId: 'g', name: 'Legs', exercises: [], weekdays: [weekdayOf(today)] },
     ])
     renderWithProviders(<BodyPage />)
     const card = within(await screen.findByRole('region', { name: 'Little me' }))
@@ -169,8 +174,36 @@ describe('BodyPage', () => {
     expect(card.queryByRole('button', { name: '+1 bottle' })).not.toBeInTheDocument()
 
     await userEvent.click(card.getByRole('button', { name: 'Log it' }))
-    expect(await screen.findByDisplayValue('Legs')).toBeInTheDocument()
+    expect(await screen.findByRole('textbox', { name: 'What' })).toHaveValue('Legs')
     vi.useRealTimers()
+  })
+
+  it('dresses for a class of the usual week, but not for stretching', async () => {
+    const slot = { regular: true, weekdays: [weekdayOf(today)] }
+    vi.spyOn(bodyApi, 'range').mockResolvedValue([])
+    vi.spyOn(fitnessApi, 'slots').mockResolvedValue([
+      { ...slot, id: 's1', item: { kind: 'STRETCH', title: null, startTime: '09:00' } },
+      { ...slot, id: 's2', item: { kind: 'CLASS', title: 'Ann', startTime: '12:00' } },
+    ])
+    vi.spyOn(fitnessApi, 'workouts').mockResolvedValue([
+      {
+        id: 'w',
+        kind: 'STRETCH',
+        date: today,
+        title: 'Stretching',
+        planId: null,
+        durationMinutes: 40,
+        distanceKm: null,
+        muscles: null,
+        notes: null,
+        exercises: [],
+      },
+    ])
+    renderWithProviders(<BodyPage />)
+
+    expect(await screen.findByText("I'm ready for a class with Ann!")).toBeInTheDocument()
+    const stretching = screen.getByRole('row', { name: /^Stretching/ })
+    expect(within(stretching).getAllByRole('cell')[6]).toHaveTextContent('40')
   })
 
   it('keeps the measurements and shows how they changed', async () => {

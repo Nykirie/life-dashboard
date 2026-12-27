@@ -51,16 +51,41 @@ class ImportIntegrationTest extends ApiTestSupport {
         Cookie session = newSession();
         String data = """
                 {"workoutPlans":[{"name":"Day 1","exercises":[{"name":"Squat","sets":4,"reps":12}]}],
+                 "trainingSlots":[{"item":{"kind":"CLASS","title":"Ann","startTime":"12:00"},"regular":true,"weekdays":["MONDAY"]}],
+                 "trainingNames":[{"name":"Squat","translation":"Клек"}],
                  "stretches":[{"name":"Cobra","areas":["CORE"]}],"recipes":[{"name":"Soup"}],
                  "nutritionTargets":{"calories":1700}}""";
 
         call(POST, URL, session, data).andExpect(status().isOk())
-                .andExpect(jsonPath("$.workoutPlans").value(1)).andExpect(jsonPath("$.stretches").value(1))
+                .andExpect(jsonPath("$.workoutPlans").value(1)).andExpect(jsonPath("$.trainingSlots").value(1))
+                .andExpect(jsonPath("$.trainingNames").value(1)).andExpect(jsonPath("$.stretches").value(1))
                 .andExpect(jsonPath("$.recipes").value(1)).andExpect(jsonPath("$.nutritionTargets").value(true))
                 .andExpect(jsonPath("$.skipped").value(0));
         call(POST, URL, session, data).andExpect(jsonPath("$.nutritionTargets").value(false))
-                .andExpect(jsonPath("$.skipped").value(4));
+                .andExpect(jsonPath("$.skipped").value(6));
 
         call(GET, "/api/v1/workout-plans", session, null).andExpect(jsonPath("$[*].name", contains("Day 1")));
+    }
+
+    @Test
+    void run_addsExercises_underTheNameFromTheProgram() throws Exception {
+        Cookie session = newSession();
+        String exercise = """
+                {"nameBg":"%s","nameEn":"%s","muscles":["LATS","BICEPS"],"equipment":"CABLE","sets":3,"reps":10,
+                 "unit":"REPS","howTo":"Седни."}""";
+        String data = "{\"trainingNames\":[{\"name\":\"Гребане\",\"translation\":\"Seated row\"}],\"exercises\":["
+                + exercise.formatted("Гребане на скрипец", "Seated Row") + ","
+                + exercise.formatted("Планк", "Plank") + "]}";
+
+        call(POST, URL, session, data).andExpect(status().isOk()).andExpect(jsonPath("$.exercises").value(2));
+        call(POST, URL, session, data).andExpect(jsonPath("$.exercises").value(0))
+                .andExpect(jsonPath("$.skipped").value(3));
+
+        call(GET, "/api/v1/exercises", session, null).andExpect(jsonPath("$[*].name", contains("Гребане", "Планк")))
+                .andExpect(jsonPath("$[0].mainMuscle").value("LATS"));
+        call(GET, "/api/v1/training-names", session, null)
+                .andExpect(jsonPath("$[*].translation", contains("Seated row", "Plank")));
+        call(GET, "/api/v1/exercise-muscles", session, null)
+                .andExpect(jsonPath("$[0].muscles", contains("LATS", "BICEPS")));
     }
 }

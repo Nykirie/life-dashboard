@@ -6,24 +6,15 @@ import { Chip } from '@/components/ui/Chip'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
-import type { Me } from '@/features/auth/api'
-import { useMe } from '@/features/auth/useMe'
-import { emptyDay } from '@/features/body/api'
-import { useBodyRange, useSaveBody } from '@/features/body/hooks'
-import { useToday } from '@/lib/useToday'
 import { StretchForm } from './StretchForm'
 import { AREAS } from './api'
 import type { Area, Stretch } from './api'
 import { useStretchMutations, useStretches } from './hooks'
 
-const MINUTES = 10
-
-function StretchingContent({ me }: { me: Me }) {
+/** The user's own stretches, to filter by part of the body, add, change and delete. */
+export function SavedStretches() {
   const { t } = useTranslation()
-  const today = useToday(me.timeZone)
   const { data: stretches = [], isPending, error } = useStretches()
-  const body = useBodyRange(today, today)
-  const saveBody = useSaveBody()
   const { remove } = useStretchMutations()
   const [area, setArea] = useState<Area | null>(null)
   const [form, setForm] = useState<{ stretch?: Stretch } | null>(null)
@@ -32,25 +23,9 @@ function StretchingContent({ me }: { me: Me }) {
   const used = AREAS.filter((a) => stretches.some((s) => s.areas.includes(a)))
   const filter = area && used.includes(area) ? area : null
   const visible = stretches.filter((s) => !filter || s.areas.includes(filter))
-  const day = body.data?.[0] ?? emptyDay(today)
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-soft p-4">
-        <p className="min-w-40 flex-1">
-          {t('stretching.today')}{' '}
-          <strong className="font-semibold">
-            {t('body.minutes', { count: day.stretchMinutes })}
-          </strong>
-        </p>
-        <Button
-          disabled={!body.data || day.stretchMinutes + MINUTES > 600}
-          onClick={() => saveBody.mutate({ ...day, stretchMinutes: day.stretchMinutes + MINUTES })}
-        >
-          {t('stretching.log', { minutes: MINUTES })}
-        </Button>
-      </div>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label={t('stretching.areas')} className="flex flex-wrap gap-2">
           {used.map((a) => (
@@ -59,16 +34,12 @@ function StretchingContent({ me }: { me: Me }) {
             </Chip>
           ))}
         </div>
-        <Button
-          variant="secondary"
-          className="inline-flex items-center gap-1"
-          onClick={() => setForm({})}
-        >
+        <Button className="inline-flex items-center gap-1.5" onClick={() => setForm({})}>
           <Plus size={16} aria-hidden /> {t('stretching.new')}
         </Button>
       </div>
 
-      <ErrorNote error={error ?? body.error ?? saveBody.error ?? remove.error} />
+      <ErrorNote error={error ?? remove.error} />
       {isPending && <p>{t('common.loading')}</p>}
       {!isPending && !error && stretches.length === 0 && (
         <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm">
@@ -124,9 +95,4 @@ function StretchingContent({ me }: { me: Me }) {
       )}
     </div>
   )
-}
-
-export default function StretchingPage() {
-  const { data: me } = useMe()
-  return me ? <StretchingContent me={me} /> : null
 }

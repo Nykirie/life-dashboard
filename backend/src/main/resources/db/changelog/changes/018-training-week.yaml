@@ -1,0 +1,89 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018-training-programs
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE training_programs (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(120) NOT NULL,
+                notes TEXT,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE INDEX idx_training_programs_user ON training_programs (user_id, created_at);
+
+              -- The training days so far become one saved program.
+              INSERT INTO training_programs (id, user_id, name, created_at, updated_at)
+              SELECT gen_random_uuid(), u.id,
+                     CASE u.locale WHEN 'bg' THEN 'Моята програма' ELSE 'My program' END, now(), now()
+              FROM users u WHERE EXISTS (SELECT 1 FROM workout_plans p WHERE p.user_id = u.id);
+              ALTER TABLE workout_plans ADD COLUMN program_id UUID REFERENCES training_programs(id) ON DELETE CASCADE;
+              UPDATE workout_plans p SET program_id = t.id FROM training_programs t WHERE t.user_id = p.user_id;
+              ALTER TABLE workout_plans ALTER COLUMN program_id SET NOT NULL;
+              CREATE INDEX idx_workout_plans_program ON workout_plans (program_id);
+      rollback:
+        - sql:
+            sql: |
+              ALTER TABLE workout_plans DROP COLUMN program_id;
+              DROP TABLE training_programs;
+  - changeSet:
+      id: 018-workout-kinds
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE workouts ADD COLUMN kind VARCHAR(10);
+              -- With exercises it was in the gym; the rest is told by its name, and is a class when that says nothing.
+              UPDATE workouts w SET kind = CASE
+                WHEN plan_id IS NOT NULL OR EXISTS (SELECT 1 FROM workout_exercises e WHERE e.workout_id = w.id) THEN 'GYM'
+                WHEN title ~* '(stretch|mobility|стречинг|разтягане|мобилност)' THEN 'STRETCH'
+                WHEN title ~* '(\mrun|jog|бяган|крос)' THEN 'RUN'
+                ELSE 'CLASS' END;
+              ALTER TABLE workouts ALTER COLUMN kind SET NOT NULL;
+              ALTER TABLE workouts ADD CONSTRAINT workouts_kind_check CHECK (kind IN ('GYM', 'CLASS', 'STRETCH', 'RUN'));
+              ALTER TABLE workouts ADD COLUMN distance_km NUMERIC(6,2) CHECK (distance_km > 0);
+      rollback:
+        - dropColumn: { tableName: workouts, columnName: distance_km }
+        - dropColumn: { tableName: workouts, columnName: kind }
+  - changeSet:
+      id: 018-training-schedule
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE training_slots (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                kind VARCHAR(10) NOT NULL CHECK (kind IN ('GYM', 'CLASS', 'STRETCH', 'RUN')),
+                title VARCHAR(120),
+                start_time TIME,
+                regular BOOLEAN NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE INDEX idx_training_slots_user ON training_slots (user_id);
+              CREATE TABLE training_slot_weekdays (
+                slot_id UUID NOT NULL REFERENCES training_slots(id) ON DELETE CASCADE,
+                weekday VARCHAR(9) NOT NULL,
+                PRIMARY KEY (slot_id, weekday));
+
+              CREATE TABLE training_days (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                day_date DATE NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL,
+                CONSTRAINT training_days_user_date_key UNIQUE (user_id, day_date));
+              CREATE TABLE training_day_items (
+                day_id UUID NOT NULL REFERENCES training_days(id) ON DELETE CASCADE,
+                position INT NOT NULL,
+                kind VARCHAR(10) NOT NULL CHECK (kind IN ('GYM', 'CLASS', 'STRETCH', 'RUN')),
+                title VARCHAR(120),
+                start_time TIME,
+                PRIMARY KEY (day_id, position));
+      rollback:
+        - dropTable: { tableName: training_day_items }
+        - dropTable: { tableName: training_days }
+        - dropTable: { tableName: training_slot_weekdays }
+        - dropTable: { tableName: training_slots }

@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-exercise-muscles
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE exercise_muscles (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(120) NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE UNIQUE INDEX exercise_muscles_name_key ON exercise_muscles (user_id, lower(name));
+              CREATE TABLE exercise_muscle_parts (
+                exercise_id UUID NOT NULL REFERENCES exercise_muscles(id) ON DELETE CASCADE,
+                muscle VARCHAR(12) NOT NULL CHECK (muscle IN ('SHOULDERS', 'CHEST', 'BACK', 'ARMS', 'CORE',
+                  'GLUTES', 'FRONT_THIGH', 'BACK_THIGH', 'CALVES')),
+                PRIMARY KEY (exercise_id, muscle));
+      rollback:
+        - dropTable: { tableName: exercise_muscle_parts }
+        - dropTable: { tableName: exercise_muscles }
+  - changeSet:
+      id: 019-workout-muscles
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              -- NULL when nothing was chosen; empty when it was chosen that it trains none of them.
+              ALTER TABLE workouts ADD COLUMN muscles VARCHAR(12)[];
+              ALTER TABLE workouts ADD CONSTRAINT workouts_muscles_check CHECK (muscles <@ ARRAY['SHOULDERS', 'CHEST',
+                'BACK', 'ARMS', 'CORE', 'GLUTES', 'FRONT_THIGH', 'BACK_THIGH', 'CALVES']::VARCHAR(12)[]);
+      rollback:
+        - dropColumn: { tableName: workouts, columnName: muscles }

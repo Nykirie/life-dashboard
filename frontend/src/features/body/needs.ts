@@ -43,7 +43,7 @@ export const justAte = (entries: FoodDay['entries'], now: number) =>
 
 interface Day {
   body: BodyDay
-  /** The program has a workout for this weekday. */
+  /** There is a workout for this day, other than stretching. */
   planned: boolean
   workedOut: boolean
   /** null when food is not tracked. */

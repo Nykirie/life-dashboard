@@ -42,7 +42,7 @@ class ReviewIntegrationTest extends ApiTestSupport {
         call(PUT, "/api/v1/body/2026-03-03", session, "{\"waterMl\":1000,\"stretchMinutes\":5}");
         call(PUT, "/api/v1/body/2026-03-09", session, "{\"waterMl\":3000,\"stretchMinutes\":50}");
         call(PUT, "/api/v1/moods/2026-03-04", session, "{\"mood\":4}");
-        call(POST, "/api/v1/workouts", session, "{\"date\":\"2026-03-08\",\"title\":\"Run\",\"exercises\":[]}");
+        call(POST, "/api/v1/workouts", session, "{\"kind\":\"RUN\",\"date\":\"2026-03-08\",\"title\":\"Run\",\"exercises\":[]}");
 
         call(GET, URL + "2026-03-02", session, null).andExpect(jsonPath("$.summary.workouts").value(1))
                 .andExpect(jsonPath("$.summary.stretchMinutes").value(15))

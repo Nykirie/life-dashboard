@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020-training-names
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              -- The name as it is written in the programs and workouts, and what to call it in the other language.
+              CREATE TABLE training_names (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(120) NOT NULL,
+                translation VARCHAR(120) NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL);
+              CREATE UNIQUE INDEX training_names_name_key ON training_names (user_id, lower(name));
+              CREATE UNIQUE INDEX training_names_translation_key ON training_names (user_id, lower(translation));
+      rollback:
+        - dropTable: { tableName: training_names }

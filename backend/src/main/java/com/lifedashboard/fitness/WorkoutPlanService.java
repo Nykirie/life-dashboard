@@ -13,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkoutPlanService {
 
     private final WorkoutPlanRepository repository;
+    private final TrainingProgramService programs;
 
-    WorkoutPlanService(WorkoutPlanRepository repository) {
+    WorkoutPlanService(WorkoutPlanRepository repository, TrainingProgramService programs) {
         this.repository = repository;
+        this.programs = programs;
     }
 
     List<WorkoutPlanResponse> list(UUID userId) {
@@ -57,7 +59,7 @@ public class WorkoutPlanService {
     }
 
     private WorkoutPlanResponse add(UUID userId, WorkoutPlanRequest request, int sortOrder) {
-        WorkoutPlan plan = new WorkoutPlan(userId, sortOrder);
+        WorkoutPlan plan = new WorkoutPlan(userId, programs.idFor(userId, request.programId()), sortOrder);
         plan.write(request);
         return WorkoutPlanResponse.of(repository.save(plan));
     }
