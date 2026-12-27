@@ -87,7 +87,7 @@ function DashboardContent({ me }: { me: Me }) {
           <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
             {(has('tasks') || has('mood') || has('thoughts')) && (
               <div className="flex min-w-0 flex-col gap-5">
-                {has('tasks') && <TodayTasks data={data} />}
+                {has('tasks') && <TodayTasks data={data} weekStart={me.weekStart} />}
                 {(has('mood') || has('thoughts')) && (
                   <Card
                     title={t('mood.howWasIt')}

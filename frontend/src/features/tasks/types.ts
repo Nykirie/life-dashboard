@@ -36,6 +36,23 @@ export interface TaskInput {
   categoryId: string | null
 }
 
+/** A task with only a title and a day. */
+export const plainTask = (
+  title: string,
+  horizon: Horizon,
+  plannedDate: string | null,
+): TaskInput => ({
+  title,
+  notes: null,
+  horizon,
+  plannedDate,
+  startTime: null,
+  status: 'TODO',
+  priority: null,
+  estimatedMinutes: null,
+  categoryId: null,
+})
+
 export type TaskPatch = Partial<TaskInput>
 
 export interface Category {
