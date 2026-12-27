@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
-import { FillInLink } from '@/features/dashboard/FillInLink'
 import { monthStartOf, shiftDate } from '@/features/tasks/dates'
 import { useToday } from '@/lib/useToday'
 import { usePrefetch } from '@/lib/usePrefetch'
@@ -48,7 +47,7 @@ function MoodContent({ me }: { me: Me }) {
         ref={picker}
         className="grid scroll-mt-28 gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11.5rem]"
       >
-        <Card title={t('mood.howWasIt')} icon={Smile} action={readOnly && <FillInLink />}>
+        <Card title={t('mood.howWasIt')} icon={Smile}>
           <div className="space-y-4">
             <div>
               <DayPicker today={today} date={date} weekStart={me.weekStart} onPick={pick} />
