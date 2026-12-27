@@ -67,7 +67,7 @@ export function StepForm({ goal, step, group, onClose }: Props) {
           ))}
         </datalist>
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions save={t('save.step')} busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

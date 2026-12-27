@@ -213,7 +213,7 @@ export function TaskDrawer({ task, defaults, categories, onClose }: TaskDrawerPr
 
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={save.isPending}>
-            {t('common.save')}
+            {t('save.task')}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('common.cancel')}
@@ -228,7 +228,13 @@ export function TaskDrawer({ task, defaults, categories, onClose }: TaskDrawerPr
               >
                 {t('tasks.form.duplicate')}
               </Button>
-              <Button type="button" variant="danger" onClick={() => setConfirmingDelete(true)}>
+              {/* On the other end, away from Save. */}
+              <Button
+                type="button"
+                variant="danger"
+                className="ml-auto"
+                onClick={() => setConfirmingDelete(true)}
+              >
                 {t('tasks.form.delete')}
               </Button>
             </>

@@ -11,6 +11,27 @@
     "cancel": "Cancel",
     "delete": "Delete"
   },
+  "save": {
+    "task": "Save task",
+    "goal": "Save goal",
+    "step": "Save step",
+    "challenge": "Save challenge",
+    "habit": "Save habit",
+    "targets": "Save targets",
+    "meal": "Save meal",
+    "recipe": "Save recipe",
+    "thought": "Save thought",
+    "EXPENSE": "Save expense",
+    "INCOME": "Save income",
+    "bill": "Save bill",
+    "savingsGoal": "Save goal",
+    "stretch": "Save stretch",
+    "plan": "Save training day",
+    "workout": "Save workout",
+    "category": "Save category",
+    "profile": "Save profile",
+    "preferences": "Save settings"
+  },
   "auth": {
     "login": "Log in",
     "email": "Email",
@@ -543,7 +564,6 @@
     "stepsShort": "{{done}} of {{total}}",
     "next": "Next step",
     "allStepsDone": "Every step is done.",
-    "noSteps": "No steps yet.",
     "open": "Open goals",
     "step": {
       "add": "Add step",
@@ -555,7 +575,8 @@
       "toTask": "Make “{{text}}” a task",
       "toHabit": "Make “{{text}}” a habit",
       "deleteTitle": "Delete step?",
-      "deleteBody": "“{{title}}” will be deleted permanently."
+      "deleteBody": "“{{title}}” will be deleted permanently.",
+      "first": "Add a first step"
     }
   },
   "vision": {
@@ -720,7 +741,9 @@
     "deleteTitle": "Delete it?",
     "deletePlanBody": "“{{name}}” will be deleted from your program. Workouts you have already logged stay.",
     "deleteWorkoutBody": "The workout “{{name}}” will be deleted permanently.",
-    "nextNamed": "Next: {{name}}"
+    "nextNamed": "Next: {{name}}",
+    "addPlan": "Add a training day",
+    "addWorkout": "Log a workout"
   },
   "stretching": {
     "today": "Stretching today:",
@@ -997,7 +1020,11 @@
         "INCOME": "Received"
       },
       "deleteTitle": "Delete the monthly payment?",
-      "deleteBody": "“{{name}}” will no longer be expected. What was already paid stays."
+      "deleteBody": "“{{name}}” will no longer be expected. What was already paid stays.",
+      "add": {
+        "EXPENSE": "Add a bill",
+        "INCOME": "Add income"
+      }
     },
     "savings": {
       "new": "New goal or debt",
@@ -1046,6 +1073,8 @@
       "deleteTitle": "Delete it?",
       "deleteBody": "“{{name}}” and its history will be deleted for good."
     },
-    "newExpense": "New expense"
+    "newExpense": "New expense",
+    "firstExpense": "Add an expense",
+    "noMatch": "Nothing matches."
   }
 }

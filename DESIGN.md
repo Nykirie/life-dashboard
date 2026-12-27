@@ -48,13 +48,14 @@ before making anything new.
 - **Header:** the name of the app, the island and the settings on one line, straight on the page without a card.
 - **Card:** white, 1px border, 16px corners. Olive line icon, title, optional link on the right, hairline below.
 - **Button:** olive for the main action, white with a border for the others, red for deleting. 12px corners. One olive
-  button per group.
+  button per group. It says what it does ("Save task", not "Save"), and Delete stands on the other end of the row.
+- **Empty card:** a short sentence and a white button that adds the first thing.
 - **Chip:** fully round; tabs and filters. Olive when chosen.
 - **Tap button:** round, white, for adding a fixed amount (+1 bottle, +5 min).
 - **Check:** a circle that fills with olive.
 - **Row of a habit:** icon, name in bold ink, its state in sage, buttons on the right, check at the end; a bar below only when there is a goal. The same on every page.
 - **Link to another page:** grey in the corner of a card, olive and underlined with an arrow inside it. It never looks like a button.
-- **List and table:** rows between hairlines, no boxes and no stripes; small grey headings.
+- **List and table:** rows between hairlines, no boxes and no stripes; small grey headings in sentence case, never in capitals.
 - **Week and month:** one white sheet with thin lines between the days, tasks as sage blocks, today in an olive circle.
 - **Badge:** pastel with dark text: rose for high priority, yellow for medium, grey for low.
 - **Highlighted panel:** light sage, for the one thing to look at first.

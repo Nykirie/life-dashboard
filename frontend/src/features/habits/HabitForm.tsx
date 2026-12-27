@@ -124,7 +124,7 @@ export function HabitForm({ habit, initialName = '', today, onClose }: Props) {
         </Field>
         <ErrorNote error={create.error ?? update.error} />
         <Button type="submit" disabled={create.isPending || update.isPending}>
-          {t('common.save')}
+          {t('save.habit')}
         </Button>
       </form>
     </Drawer>

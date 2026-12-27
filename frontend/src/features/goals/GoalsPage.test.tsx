@@ -78,7 +78,7 @@ describe('GoalsPage', () => {
     const photo = new File(['x'], 'sea.png', { type: 'image/png' })
     await userEvent.upload(form.getByLabelText('Add image'), photo)
     expect(upload).not.toHaveBeenCalled()
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save goal' }))
 
     await waitFor(() =>
       expect(create).toHaveBeenCalledWith({
@@ -104,7 +104,7 @@ describe('GoalsPage', () => {
       form.getByLabelText('Add image'),
       new File(['x'], 'a.png', { type: 'image/png' }),
     )
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save goal' }))
 
     expect(await form.findByRole('alert')).toHaveTextContent('Only JPEG, PNG and WebP')
     expect(save).not.toHaveBeenCalled()
@@ -154,12 +154,12 @@ describe('steps of a goal', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Make “Stretch” a task' }))
     expect(createTask).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }))
     expect(createTask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Stretch' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
     await userEvent.click(screen.getByRole('button', { name: 'Make “Stretch” a habit' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save habit' }))
     await waitFor(() =>
       expect(createHabit).toHaveBeenCalledWith(expect.objectContaining({ name: 'Stretch' })),
     )

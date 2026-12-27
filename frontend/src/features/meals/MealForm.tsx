@@ -140,7 +140,7 @@ export function MealForm({
         </label>
         <ErrorNote error={saveMeal.error ?? removeMeal.error} />
         <div className="flex flex-wrap justify-between gap-2">
-          <FormActions busy={saveMeal.isPending} onCancel={onClose} />
+          <FormActions save={t('save.meal')} busy={saveMeal.isPending} onCancel={onClose} />
           {meal && (
             <Button
               type="button"

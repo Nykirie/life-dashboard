@@ -24,7 +24,7 @@ export function TargetsForm({ targets, onClose }: { targets: Macros | null; onCl
         <p className="text-sm">{t('meals.targetsHint')}</p>
         <MacroFields legend={t('meals.perDay')} value={value} onChange={setValue} />
         <ErrorNote error={saveTargets.error} />
-        <FormActions busy={saveTargets.isPending} onCancel={onClose} />
+        <FormActions save={t('save.targets')} busy={saveTargets.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

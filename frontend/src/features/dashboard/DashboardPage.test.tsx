@@ -217,6 +217,32 @@ describe('DashboardPage', () => {
     expect(screen.getByLabelText('Meal')).toHaveValue('DINNER')
   })
 
+  it('adds the first step of a goal without leaving the page', async () => {
+    const goal = {
+      id: 'g',
+      title: 'See the sea',
+      description: null,
+      tags: [],
+      imageFileId: null,
+      targetDate: null,
+      completedAt: null,
+      steps: [],
+    }
+    vi.spyOn(goalsApi, 'list').mockResolvedValue([goal])
+    const step = { groupTitle: null, text: 'Buy a ticket', done: false }
+    const create = vi.spyOn(goalsApi, 'createStep').mockResolvedValue({ ...step, id: 's' })
+    mockApi({}, { ...sampleMe, enabledModules: ['goals'] })
+    renderWithProviders(<DashboardPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: /See the sea/ }))
+    const form = within(screen.getByRole('dialog'))
+    await userEvent.type(form.getAllByRole('textbox')[0], 'Buy a ticket')
+    await userEvent.click(form.getByRole('button', { name: 'Save step' }))
+
+    expect(create).toHaveBeenCalledWith('g', step)
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('shows the next step of the active goals and ticks it', async () => {
     const step = { groupTitle: null, done: false }
     const goal = { description: null, tags: [], targetDate: null, imageFileId: null }

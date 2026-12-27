@@ -38,7 +38,7 @@ export function ThoughtEditor({ date, initial, onDone, short }: Props) {
         />
         <div className={`flex gap-2 ${short ? 'flex-col' : ''}`}>
           <Button type="submit" disabled={unchanged || save.isPending}>
-            {t('common.save')}
+            {t(short ? 'common.save' : 'save.thought')}
           </Button>
           {onDone && (
             <Button type="button" variant="secondary" onClick={onDone}>

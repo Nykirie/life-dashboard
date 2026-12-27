@@ -75,7 +75,7 @@ function ProfileForm({ me }: { me: Me }) {
           {(p) => <Input {...p} {...register('displayName')} />}
         </Field>
         <Button type="submit" disabled={save.isPending}>
-          {t('common.save')}
+          {t('save.profile')}
         </Button>
         <Status saved={save.isSuccess} error={save.isError ? errorMessage(t, save.error) : null} />
       </form>
@@ -150,7 +150,7 @@ function PreferencesForm({ me }: { me: Me }) {
           </Field>
         </div>
         <Button type="submit" disabled={save.isPending}>
-          {t('common.save')}
+          {t('save.preferences')}
         </Button>
         <Status saved={save.isSuccess} error={save.isError ? errorMessage(t, save.error) : null} />
       </form>

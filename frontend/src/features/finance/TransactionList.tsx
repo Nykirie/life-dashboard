@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import { Chip } from '@/components/ui/Chip'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { EmptyNote } from '@/components/ui/EmptyNote'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Input } from '@/components/ui/Field'
 import { IconButton } from '@/components/ui/IconButton'
@@ -19,9 +20,10 @@ const FILTERS = ['ALL', 'EXPENSE', 'INCOME'] as const
 interface Props {
   transactions: Transaction[]
   onEdit: (transaction: Transaction) => void
+  onAdd: () => void
 }
 
-export function TransactionList({ transactions, onEdit }: Props) {
+export function TransactionList({ transactions, onEdit, onAdd }: Props) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const money = useMoney()
@@ -56,7 +58,15 @@ export function TransactionList({ transactions, onEdit }: Props) {
         />
       </div>
       <ErrorNote error={remove.error} />
-      {shown.length === 0 && <p className="text-sm">{t('finance.nothing')}</p>}
+      {transactions.length === 0 ? (
+        <EmptyNote
+          text={t('finance.nothing')}
+          action={t('finance.firstExpense')}
+          onAction={onAdd}
+        />
+      ) : (
+        shown.length === 0 && <p className="text-sm">{t('finance.noMatch')}</p>
+      )}
       <ul className="divide-y divide-line text-sm">
         {shown.map((x) => (
           <li key={x.id} className="flex items-center gap-2 py-2">

@@ -109,7 +109,7 @@ describe('HabitsManagePage', () => {
     await userEvent.click(form.getByRole('button', { name: 'Use 💃' }))
     await userEvent.selectOptions(form.getByLabelText('How often'), 'WEEKLY_TARGET')
     await userEvent.selectOptions(form.getByLabelText('Times a week'), '2')
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save habit' }))
 
     expect(create).toHaveBeenCalledWith({
       name: 'Dance',
@@ -126,7 +126,7 @@ describe('HabitsManagePage', () => {
     setup('/habits/manage')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit Read' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save habit' }))
 
     expect(update.mock.calls[0][1]).not.toHaveProperty('name')
   })

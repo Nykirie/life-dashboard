@@ -56,7 +56,7 @@ describe('SettingsPage', () => {
     const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, weekStart: 'SUNDAY' })
 
     await userEvent.selectOptions(await screen.findByLabelText('Week starts on'), 'SUNDAY')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save settings' }))
 
     expect(await screen.findAllByText('Saved')).not.toHaveLength(0)
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ weekStart: 'SUNDAY' }))

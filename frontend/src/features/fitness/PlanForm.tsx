@@ -46,7 +46,7 @@ export function PlanForm({ plan, knownNames, onClose }: Props) {
         </Field>
         <ExerciseRows rows={rows} onChange={setRows} knownNames={knownNames} />
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions save={t('save.plan')} busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

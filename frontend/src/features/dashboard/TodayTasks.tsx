@@ -17,7 +17,7 @@ import { EmptyHead } from './EmptyHead'
 import { LightenDay } from './LightenDay'
 import type { Dashboard } from './types'
 
-const SUBHEADING = 'text-xs font-semibold uppercase tracking-wide text-muted'
+const SUBHEADING = 'text-sm font-medium text-muted'
 
 const PANEL_BUTTON = 'inline-flex items-center justify-center gap-2 !px-3'
 

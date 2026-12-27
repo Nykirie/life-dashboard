@@ -123,7 +123,7 @@ describe('FinancePage', () => {
     const form = within(screen.getByRole('dialog'))
     const amount = form.getByLabelText<HTMLInputElement>('Amount')
     await userEvent.type(amount, '0')
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save income' }))
 
     expect(amount.validationMessage).toBe('Enter an amount above 0.')
     expect(financeApi.saveTransaction).not.toHaveBeenCalled()
@@ -138,7 +138,7 @@ describe('FinancePage', () => {
     const form = within(screen.getByRole('dialog'))
     await userEvent.clear(form.getByLabelText('Amount'))
     await userEvent.type(form.getByLabelText('Amount'), '9,90')
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save expense' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(financeApi.saveTransaction).toHaveBeenCalledWith('t1', {
@@ -149,6 +149,16 @@ describe('FinancePage', () => {
       categoryId: 'groceries',
       notes: null,
     })
+  })
+
+  it('opens the form for income from the empty card', async () => {
+    vi.spyOn(financeApi, 'bills').mockResolvedValue([])
+    show('', 'bills')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add income' }))
+
+    const form = within(screen.getByRole('dialog'))
+    expect(form.getByRole('button', { name: 'Save income' })).toBeInTheDocument()
   })
 
   it('marks a bill as paid', async () => {

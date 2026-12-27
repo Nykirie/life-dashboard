@@ -108,6 +108,7 @@ export function MonthTab({ month, today, weekStart }: Props) {
             <div className="min-w-0 space-y-5">
               <TransactionList
                 transactions={data.transactions}
+                onAdd={() => setForm({ type: 'EXPENSE' })}
                 onEdit={(transaction) => setForm({ type: transaction.type, transaction })}
               />
             </div>

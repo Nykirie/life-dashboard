@@ -34,7 +34,7 @@ describe('ThoughtsPage', () => {
       await screen.findByRole('button', { name: 'Edit the thought of 9 December 2026' }),
     )
     await userEvent.type(screen.getByRole('textbox', { name: 'Thought' }), '!')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save thought' }))
 
     expect(save).toHaveBeenCalledWith('2026-12-09', 'Sun!')
   })

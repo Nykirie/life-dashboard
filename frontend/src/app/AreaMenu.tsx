@@ -20,9 +20,7 @@ export function AreaMenu({ group }: { group: NavGroup }) {
       aria-label={name}
       className="min-w-0 shrink-0 rounded-2xl bg-sage p-2 text-white md:flex md:w-60 md:flex-col md:p-3"
     >
-      <p className="hidden px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide md:block">
-        {name}
-      </p>
+      <p className="hidden px-3 pb-2 pt-1 text-sm font-medium md:block">{name}</p>
       <ul className="flex gap-1 overflow-x-auto md:flex-1 md:flex-col md:overflow-visible">
         {group.items.map((item) => (
           <li key={item.id} className="shrink-0">

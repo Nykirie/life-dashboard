@@ -167,7 +167,7 @@ export function ChallengeForm({ challenge, today, onClose }: Props) {
           {t('challenges.strict')}
         </label>
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions save={t('save.challenge')} busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

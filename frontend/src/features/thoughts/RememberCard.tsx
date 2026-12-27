@@ -26,7 +26,7 @@ export function RememberCard({ total, pageSize }: { total: number; pageSize: num
       className="relative overflow-hidden rounded-2xl bg-sage px-6 py-7 text-white md:px-10 md:py-9"
     >
       <Sprig className="pointer-events-none absolute -bottom-3 right-4 h-32 text-white/20" />
-      <p className="text-xs font-semibold uppercase tracking-wide">{t('thoughts.remember')}</p>
+      <p className="text-sm font-medium">{t('thoughts.remember')}</p>
       <blockquote
         aria-live="polite"
         className={`mt-3 max-w-4xl whitespace-pre-wrap break-words font-display leading-snug ${thought.text.length > 160 ? 'text-lg' : 'text-2xl md:text-3xl'}`}

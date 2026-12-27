@@ -102,7 +102,7 @@ describe('CategoriesSettings', () => {
     const name = within(screen.getByRole('listitem')).getByLabelText('Name')
     await userEvent.clear(name)
     await userEvent.type(name, 'Books')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save category' }))
 
     expect(update).toHaveBeenCalledWith('reading', {
       name: 'Books',
