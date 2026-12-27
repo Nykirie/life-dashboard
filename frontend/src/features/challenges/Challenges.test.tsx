@@ -46,6 +46,17 @@ describe('ChallengesPage', () => {
   })
 })
 
+describe('a challenge with locked past days', () => {
+  it('is only shown, without the reminder for yesterday', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue({ ...sampleMe, editPastDays: false })
+    vi.spyOn(challengesApi, 'list').mockResolvedValue([challenge()])
+    renderWithProviders(<ChallengesPage />)
+
+    expect(await screen.findByRole('checkbox', { name: /Read/ })).toBeDisabled()
+    expect(screen.queryByText(/Yesterday is not finished/)).not.toBeInTheDocument()
+  })
+})
+
 describe('a finished challenge', () => {
   it('starts again only after a warning that its days are deleted', async () => {
     vi.spyOn(challengesApi, 'list').mockResolvedValue([challenge({ status: 'FAILED' })])
@@ -74,7 +85,7 @@ describe('own challenges', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add rule' }))
     await userEvent.type(screen.getByLabelText('Rule 2'), 'Read')
     await userEvent.selectOptions(screen.getByLabelText('Habit for rule 2'), 'READ')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save challenge' }))
 
     expect(create).toHaveBeenCalledWith({
       name: 'Calm',
@@ -102,7 +113,7 @@ describe('own challenges', () => {
     await userEvent.click(calm.getByRole('button', { name: 'Edit' }))
     await userEvent.clear(screen.getByLabelText('Days'))
     await userEvent.type(screen.getByLabelText('Days'), '40')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save challenge' }))
 
     expect(save).toHaveBeenCalledWith(
       'c2',

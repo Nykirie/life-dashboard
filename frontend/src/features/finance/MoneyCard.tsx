@@ -34,9 +34,7 @@ export function MoneyCard({ today, value }: { today: string; value: MoneyToday }
         <QuickExpense today={today} />
         {value.dueBills.length > 0 && (
           <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
-              {t('finance.dueSoon')}
-            </h3>
+            <h3 className="mb-1 text-sm font-medium text-muted">{t('finance.dueSoon')}</h3>
             <ul className="divide-y divide-line text-sm">
               {value.dueBills.map((bill) => (
                 <li key={bill.id} className="flex items-center gap-2 py-1.5">

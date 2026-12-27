@@ -3,28 +3,31 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Field, Input } from '@/components/ui/Field'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { monthStartOf, shiftDate } from '@/features/tasks/dates'
 import { useToday } from '@/lib/useToday'
+import { usePrefetch } from '@/lib/usePrefetch'
+import { DayPicker } from './DayPicker'
 import { MoodCalendar } from './MoodCalendar'
 import { MoodMonthChart } from './MoodMonthChart'
 import { MoodPicker } from './MoodPicker'
 import { MoodYear } from './MoodYear'
 import { RecentDays } from './RecentDays'
-import { useMoodYear } from './hooks'
+import { moodYear, useMoodYear } from './hooks'
 
 const endOfMonth = (date: string) => shiftDate('day', shiftDate('month', monthStartOf(date), 1), -1)
 
 function MoodContent({ me }: { me: Me }) {
   const { t } = useTranslation()
   const today = useToday(me.timeZone)
+  const readOnly = !me.editPastDays
   // null follows today, also past midnight.
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
   const year = Number(date.slice(0, 4))
   const { data, isPending, error } = useMoodYear(year)
+  usePrefetch(moodYear(year - 1))
 
   const inMonth = (data ?? []).filter((d) => d.date.startsWith(date.slice(0, 7)))
   const picker = useRef<HTMLDivElement>(null)
@@ -46,25 +49,15 @@ function MoodContent({ me }: { me: Me }) {
       >
         <Card title={t('mood.howWasIt')} icon={Smile}>
           <div className="space-y-4">
-            <Field label={t('mood.day')} hint={t('mood.dayHint')}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="date"
-                  min="2000-01-01"
-                  max={today}
-                  value={date}
-                  onChange={(e) => {
-                    const day = e.target.value
-                    if (day >= '2000-01-01' && day <= today) pick(day)
-                  }}
-                />
-              )}
-            </Field>
+            <div>
+              <DayPicker today={today} date={date} weekStart={me.weekStart} onPick={pick} />
+              {!readOnly && <p className="mt-1.5 text-xs text-muted">{t('mood.dayHint')}</p>}
+            </div>
             {data && (
               <MoodPicker
                 key={date}
                 date={date}
+                readOnly={readOnly}
                 value={data.find((d) => d.date === date) ?? null}
               />
             )}

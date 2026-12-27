@@ -17,6 +17,13 @@ describe('apiRequest', () => {
     expect(headers.get('X-XSRF-TOKEN')).toBe('abc123')
   })
 
+  it('accepts an answer without a body after creating something', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
+    await expect(
+      apiRequest('/meal-plan/entries', { method: 'POST', body: '{}' }),
+    ).resolves.toBeUndefined()
+  })
+
   it('does not call the unauthorized handler for wrong credentials', async () => {
     const handler = vi.fn()
     setUnauthorizedHandler(handler)

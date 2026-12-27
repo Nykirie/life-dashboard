@@ -87,12 +87,11 @@ function DashboardContent({ me }: { me: Me }) {
           <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
             {(has('tasks') || has('mood') || has('thoughts')) && (
               <div className="flex min-w-0 flex-col gap-5">
-                {has('tasks') && <TodayTasks data={data} />}
+                {has('tasks') && <TodayTasks data={data} weekStart={me.weekStart} />}
                 {(has('mood') || has('thoughts')) && (
                   <Card
                     title={t('mood.howWasIt')}
                     icon={Smile}
-                    className="flex flex-1 flex-col"
                     action={
                       has('mood') && (
                         <Link to="/mood" className="shrink-0 text-sm text-muted hover:underline">
@@ -101,7 +100,7 @@ function DashboardContent({ me }: { me: Me }) {
                       )
                     }
                   >
-                    <div className="flex flex-1 flex-col gap-3">
+                    <div className="space-y-3">
                       {has('mood') && <MoodPicker short date={today} value={data.mood} />}
                       {has('thoughts') && <ThoughtToday date={today} thought={data.thought} />}
                     </div>
@@ -126,6 +125,7 @@ function DashboardContent({ me }: { me: Me }) {
             <ChallengesCard
               challenges={data.challenges}
               today={today}
+              editPastDays={me.editPastDays}
               listedKeys={has('habits') ? data.habits.flatMap((h) => h.habit.systemKey ?? []) : []}
             />
           )}

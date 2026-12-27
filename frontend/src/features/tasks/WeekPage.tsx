@@ -9,11 +9,12 @@ import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { useDateLocale } from '@/lib/useDateLocale'
+import { usePrefetch } from '@/lib/usePrefetch'
 import { useToday } from '@/lib/useToday'
 import { TaskDrawer } from './TaskDrawer'
 import { WeekView } from './WeekView'
 import { isIsoDate, monthStartOf, periodLabel, shiftDate, weekDays } from './dates'
-import { useCategories, useInbox, useTaskMutations, useTasksRange } from './hooks'
+import { tasksRange, useCategories, useInbox, useTaskMutations, useTasksRange } from './hooks'
 import { categoryLabel } from './labels'
 import { STATUSES } from './types'
 import type { Task, TaskInput, TaskStatus } from './types'
@@ -40,7 +41,15 @@ function WeekContent({ me }: { me: Me }) {
   const days = weekDays(date, me.weekStart)
 
   // From the first of the month, where the tasks for the whole month stand.
-  const range = useTasksRange(monthStartOf(days[0]), days[6])
+  const rangeOf = (day: string): [string, string] => {
+    const week = weekDays(day, me.weekStart)
+    return [monthStartOf(week[0]), week[6]]
+  }
+  const range = useTasksRange(...rangeOf(date))
+  usePrefetch(
+    tasksRange(...rangeOf(shiftDate('week', date, -1))),
+    tasksRange(...rangeOf(shiftDate('week', date, 1))),
+  )
   const inbox = useInbox()
   const categories = useCategories('TASK')
   const mutations = useTaskMutations()

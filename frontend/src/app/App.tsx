@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
@@ -24,7 +24,7 @@ import { AccountPage, CategoriesPage, PreferencesPage } from '@/features/setting
 import WeekPage from '@/features/tasks/WeekPage'
 import ThoughtsPage from '@/features/thoughts/ThoughtsPage'
 import VisionBoardPage from '@/features/vision/VisionBoardPage'
-import { setUnauthorizedHandler } from '@/lib/apiClient'
+import { ApiError, setUnauthorizedHandler } from '@/lib/apiClient'
 import AppLayout from './AppLayout'
 import ComingSoonPage from './ComingSoonPage'
 import ModuleRoute from './ModuleRoute'
@@ -33,7 +33,16 @@ import NotFoundPage from './NotFoundPage'
 import RequireAuth from './RequireAuth'
 import { navGroups, routePath } from './navigation'
 
+/** While developing, a failed request is also written to the console, which Vite sends to its own output. */
+const logError = (error: unknown) => {
+  if (!import.meta.env.DEV) return
+  if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') return
+  console.error('Request failed', error)
+}
+
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: logError }),
+  mutationCache: new MutationCache({ onError: logError }),
   defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
 })
 

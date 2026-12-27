@@ -4,19 +4,21 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { formatDay } from '@/features/tasks/dates'
+import { formatDay, shiftDate } from '@/features/tasks/dates'
 import { formatNumber } from '@/lib/numbers'
 import { useDateLocale } from '@/lib/useDateLocale'
+import { usePrefetch } from '@/lib/usePrefetch'
 import { MealForm } from './MealForm'
 import { TargetsForm } from './TargetsForm'
 import { MEAL_TYPES, withEaten } from './api'
 import type { Meal } from './api'
-import { useMealMutations, useMealWeek, useRecipes } from './hooks'
+import { mealWeek, useMealMutations, useMealWeek, useRecipes } from './hooks'
 
 export function WeekTab({ weekStart, today }: { weekStart: string; today: string }) {
   const { t, i18n } = useTranslation()
   const locale = useDateLocale()
   const { data, isPending, error } = useMealWeek(weekStart)
+  usePrefetch(mealWeek(shiftDate('week', weekStart, -1)), mealWeek(shiftDate('week', weekStart, 1)))
   const recipes = useRecipes()
   const { saveMeal, copyPreviousWeek, clearWeek } = useMealMutations()
   const [form, setForm] = useState<{ meal?: Meal; date: string } | null>(null)

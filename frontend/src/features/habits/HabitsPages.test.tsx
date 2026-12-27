@@ -17,8 +17,8 @@ import type { Habit } from './types'
 const today = todayIn(sampleMe.timeZone)
 const run = habit({ id: 'h-run', systemKey: null, name: 'Run', sortOrder: 1 })
 
-function setup(route: string, habits: Habit[] = [habit(), run]) {
-  vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+function setup(route: string, habits: Habit[] = [habit(), run], me = sampleMe) {
+  vi.spyOn(meApi, 'get').mockResolvedValue(me)
   vi.spyOn(habitsApi, 'list').mockResolvedValue(habits)
   vi.spyOn(habitsApi, 'year').mockResolvedValue(habitYear)
   vi.spyOn(dashboardApi, 'get').mockResolvedValue(
@@ -64,6 +64,16 @@ describe('HabitsPage', () => {
     expect(setDone).toHaveBeenCalledWith('h-read', '2026-11-03', true)
   })
 
+  it('locks every day when past days are locked', async () => {
+    vi.spyOn(habitsApi, 'month').mockResolvedValue(
+      habitMonth({ month: '2026-11', habits: [row(habit({ startDate: '2026-11-02' }))] }),
+    )
+    setup('/habits?month=2026-11', undefined, { ...sampleMe, editPastDays: false })
+
+    expect(await screen.findByRole('button', { name: 'Read, 3 November' })).toBeDisabled()
+    expect(await screen.findByRole('checkbox', { name: 'Read' })).toBeDisabled()
+  })
+
   it('locks future days', async () => {
     const tomorrow = addDays(parseISO(today), 1)
     vi.spyOn(habitsApi, 'month').mockResolvedValue(
@@ -99,7 +109,7 @@ describe('HabitsManagePage', () => {
     await userEvent.click(form.getByRole('button', { name: 'Use 💃' }))
     await userEvent.selectOptions(form.getByLabelText('How often'), 'WEEKLY_TARGET')
     await userEvent.selectOptions(form.getByLabelText('Times a week'), '2')
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save habit' }))
 
     expect(create).toHaveBeenCalledWith({
       name: 'Dance',
@@ -116,7 +126,7 @@ describe('HabitsManagePage', () => {
     setup('/habits/manage')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Edit Read' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save habit' }))
 
     expect(update.mock.calls[0][1]).not.toHaveProperty('name')
   })

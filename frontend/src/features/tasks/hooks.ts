@@ -2,17 +2,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DASHBOARD_KEY } from '@/features/dashboard/hooks'
 import type { Dashboard } from '@/features/dashboard/types'
 import { categoriesApi, tasksApi } from './api'
+import { plainTask } from './types'
 import type { CategoryKind, Task, TaskInput, TaskPatch } from './types'
 
 export const TASKS_KEY = ['tasks'] as const
 export const CATEGORIES_KEY = ['categories'] as const
 
+export const tasksRange = (from: string, to: string) => ({
+  queryKey: [...TASKS_KEY, 'range', from, to],
+  queryFn: () => tasksApi.range(from, to),
+})
 export const useTasksRange = (from: string, to: string, enabled = true) =>
-  useQuery({
-    queryKey: [...TASKS_KEY, 'range', from, to],
-    queryFn: () => tasksApi.range(from, to),
-    enabled,
-  })
+  useQuery({ ...tasksRange(from, to), enabled })
 
 export const useInbox = (enabled = true) =>
   useQuery({ queryKey: [...TASKS_KEY, 'inbox'], queryFn: tasksApi.inbox, enabled })
@@ -70,6 +71,23 @@ export function useTaskMutations() {
           queryClient.cancelQueries({ queryKey: DASHBOARD_KEY }),
         ])
         applyPatch(id, patch)
+      },
+      onSettled: refresh,
+    }),
+    /** One after another, so that a failure leaves the rest as they were. */
+    reschedule: useMutation({
+      mutationFn: async (changes: { id: string; patch: TaskPatch }[]) => {
+        for (const { id, patch } of changes) await tasksApi.update(id, patch)
+      },
+      onSettled: refresh,
+    }),
+    /** Tasks without a day, in the order in which they are written. */
+    createMany: useMutation({
+      mutationFn: async (input: { titles: string[]; onCreated: (done: number) => void }) => {
+        for (const [i, title] of input.titles.entries()) {
+          await tasksApi.create(plainTask(title, 'NONE', null))
+          input.onCreated(i + 1)
+        }
       },
       onSettled: refresh,
     }),

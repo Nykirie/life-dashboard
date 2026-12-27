@@ -10,12 +10,12 @@ export const useReflections = (enabled = true) =>
   useQuery({ queryKey: LIST_KEY, queryFn: reflectionsApi.list, enabled })
 
 /** Always read again on opening: the summary depends on every other module. */
-export const useReflection = (month: string) =>
-  useQuery({
-    queryKey: monthKey(month),
-    queryFn: () => reflectionsApi.get(month),
-    staleTime: 0,
-  })
+export const reflectionOf = (month: string) => ({
+  queryKey: monthKey(month),
+  queryFn: () => reflectionsApi.get(month),
+  staleTime: 0,
+})
+export const useReflection = (month: string) => useQuery(reflectionOf(month))
 
 export function useSaveReflection(month: string) {
   const queryClient = useQueryClient()

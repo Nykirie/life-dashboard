@@ -74,7 +74,7 @@ describe('WeekPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'New task' }))
     await userEvent.type(screen.getByLabelText('Title'), 'Buy flowers')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }))
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -92,7 +92,7 @@ describe('WeekPage', () => {
     renderWithProviders(<WeekPage />, { route: '/week' })
 
     await userEvent.click(await screen.findByRole('button', { name: 'New task' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }))
 
     expect(await screen.findByText('This field is required')).toBeInTheDocument()
     expect(create).not.toHaveBeenCalled()
@@ -121,7 +121,7 @@ describe('WeekPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'New task' }))
     await userEvent.type(screen.getByLabelText('Title'), 'X')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }))
 
     expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent(
       'This category is not available',
@@ -172,7 +172,7 @@ describe('WeekPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Add a task on 11 December' }))
     await userEvent.type(screen.getByLabelText('Title'), 'Dinner')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }))
 
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ horizon: 'DAY', plannedDate: '2026-12-11', title: 'Dinner' }),

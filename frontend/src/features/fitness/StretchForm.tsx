@@ -81,7 +81,7 @@ export function StretchForm({ stretch, onClose }: { stretch?: Stretch; onClose: 
           </div>
         </fieldset>
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions save={t('save.stretch')} busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { EmptyNote } from '@/components/ui/EmptyNote'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { formatDay } from '@/features/tasks/dates'
@@ -23,7 +24,7 @@ export function BillsTab({ today }: { today: string }) {
   const { data: bills = [], isPending, error } = useBills()
   const pay = usePayBill()
   const remove = useRemoveBill()
-  const [form, setForm] = useState<{ bill?: Bill } | null>(null)
+  const [form, setForm] = useState<{ bill?: Bill; type?: TransactionType } | null>(null)
   const [deleting, setDeleting] = useState<Bill | null>(null)
 
   return (
@@ -54,7 +55,13 @@ export function BillsTab({ today }: { today: string }) {
                 )
               }
             >
-              {own.length === 0 && <p className="text-sm">{t(`finance.bills.empty.${type}`)}</p>}
+              {own.length === 0 && !isPending && !error && (
+                <EmptyNote
+                  text={t(`finance.bills.empty.${type}`)}
+                  action={t(`finance.bills.add.${type}`)}
+                  onAction={() => setForm({ type })}
+                />
+              )}
               <ul className="divide-y divide-line text-sm">
                 {own.map((bill) => (
                   <li key={bill.id} className="flex flex-wrap items-center gap-2 py-2">

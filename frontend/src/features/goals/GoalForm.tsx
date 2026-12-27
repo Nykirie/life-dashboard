@@ -138,7 +138,7 @@ export function GoalForm({ goal, usedTags, onClose }: Props) {
         <ErrorNote error={save.error} />
         <div className="flex gap-2">
           <Button type="submit" disabled={save.isPending}>
-            {t('common.save')}
+            {t('save.goal')}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('common.cancel')}

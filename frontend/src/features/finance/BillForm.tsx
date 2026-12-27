@@ -13,10 +13,17 @@ import { useSaveBill } from './hooks'
 
 const TYPES: TransactionType[] = ['EXPENSE', 'INCOME']
 
-export function BillForm({ bill, onClose }: { bill?: Bill; onClose: () => void }) {
+interface Props {
+  bill?: Bill
+  /** For a new one. */
+  type?: TransactionType
+  onClose: () => void
+}
+
+export function BillForm({ bill, type: firstType = 'EXPENSE', onClose }: Props) {
   const { t } = useTranslation()
   const save = useSaveBill()
-  const [type, setType] = useState<TransactionType>(bill?.type ?? 'EXPENSE')
+  const [type, setType] = useState<TransactionType>(bill?.type ?? firstType)
   const [name, setName] = useState(bill?.name ?? '')
   const [amount, setAmount] = useState(numberText(bill?.amount ?? null))
   const [dueDay, setDueDay] = useState(String(bill?.dueDay ?? 1))
@@ -105,7 +112,11 @@ export function BillForm({ bill, onClose }: { bill?: Bill; onClose: () => void }
           )}
         </Field>
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions
+          save={t(type === 'INCOME' ? 'save.INCOME' : 'save.bill')}
+          busy={save.isPending}
+          onCancel={onClose}
+        />
       </form>
     </Drawer>
   )

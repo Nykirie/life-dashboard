@@ -120,7 +120,7 @@ export function TransactionForm({ today, type: firstType, transaction, onClose }
           )}
         </Field>
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions save={t(`save.${type}`)} busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

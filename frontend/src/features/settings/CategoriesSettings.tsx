@@ -161,7 +161,7 @@ export function CategoriesSettings({ kind = 'TASK' }: { kind?: CategoryKind }) {
               {editing === c.id ? (
                 <CategoryForm
                   initial={{ name: categoryLabel(t, c), color: c.color, event: c.event }}
-                  submitLabel={t('common.save')}
+                  submitLabel={t('save.category')}
                   canBeEvent={kind === 'TASK'}
                   pending={update.isPending}
                   error={update.isError ? errorMessage(t, update.error) : null}

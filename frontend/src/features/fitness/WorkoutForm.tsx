@@ -96,7 +96,7 @@ export function WorkoutForm({ id, initial, today, knownNames, onClose }: Props) 
           )}
         </Field>
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions save={t('save.workout')} busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

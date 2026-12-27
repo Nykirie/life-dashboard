@@ -5,13 +5,13 @@ import type { ReviewText, WeeklyReview } from './api'
 const reviewKey = (weekStart: string) => ['weekly-reviews', weekStart]
 
 /** Always read again on opening: the summary depends on every other module. */
+export const reviewOf = (weekStart: string) => ({
+  queryKey: reviewKey(weekStart),
+  queryFn: () => reviewApi.get(weekStart),
+  staleTime: 0,
+})
 export const useReview = (weekStart: string, enabled = true) =>
-  useQuery({
-    queryKey: reviewKey(weekStart),
-    queryFn: () => reviewApi.get(weekStart),
-    staleTime: 0,
-    enabled,
-  })
+  useQuery({ ...reviewOf(weekStart), enabled })
 
 export function useSaveReview(weekStart: string) {
   const queryClient = useQueryClient()

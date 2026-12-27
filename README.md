@@ -72,4 +72,4 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
-Backend: http://localhost:8080 · Frontend dev server: http://localhost:5173
+Backend: http://localhost:8080 · Frontend dev server: http://localhost:5173 (errors of the page are also printed in its output)

@@ -12,11 +12,17 @@ const TOGGLE_KEY = ['habit-toggle'] as const
 export const useHabits = () =>
   useQuery({ queryKey: [...HABITS_KEY, 'list'], queryFn: habitsApi.list })
 
-export const useHabitMonth = (month: string) =>
-  useQuery({ queryKey: [...HABITS_KEY, 'month', month], queryFn: () => habitsApi.month(month) })
+export const habitMonth = (month: string) => ({
+  queryKey: [...HABITS_KEY, 'month', month],
+  queryFn: () => habitsApi.month(month),
+})
+export const useHabitMonth = (month: string) => useQuery(habitMonth(month))
 
-export const useHabitYear = (year: number) =>
-  useQuery({ queryKey: [...HABITS_KEY, 'year', year], queryFn: () => habitsApi.year(year) })
+export const habitYear = (year: number) => ({
+  queryKey: [...HABITS_KEY, 'year', year],
+  queryFn: () => habitsApi.year(year),
+})
+export const useHabitYear = (year: number) => useQuery(habitYear(year))
 
 export const useHabitStats = (id: string) =>
   useQuery({ queryKey: [...HABITS_KEY, 'stats', id], queryFn: () => habitsApi.stats(id) })

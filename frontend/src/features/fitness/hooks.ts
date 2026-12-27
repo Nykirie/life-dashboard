@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { QueryKey } from '@tanstack/react-query'
 import { DASHBOARD_KEY } from '@/features/dashboard/hooks'
 import { HABITS_KEY } from '@/features/habits/hooks'
+import { dayRange } from '@/lib/dayRange'
 import { fitnessApi } from './api'
 import type { PlanInput, StretchInput, WorkoutInput } from './api'
 
@@ -16,6 +17,10 @@ export const useWorkouts = (from: string, to: string) =>
     queryKey: [...WORKOUTS_KEY, from, to],
     queryFn: () => fitnessApi.workouts(from, to),
   })
+
+/** For moving from day to day without a blank screen between them. */
+export const useWorkoutsAround = (from: string, to: string) =>
+  useQuery(dayRange(WORKOUTS_KEY, from, to, fitnessApi.workouts))
 
 export const useProgress = () =>
   useQuery({ queryKey: [...WORKOUTS_KEY, 'progress'], queryFn: fitnessApi.progress })

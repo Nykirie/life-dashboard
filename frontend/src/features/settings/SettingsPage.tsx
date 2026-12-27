@@ -13,6 +13,7 @@ import { ME_KEY, useMe } from '@/features/auth/useMe'
 import { errorMessage } from '@/lib/errors'
 import { CategoriesSettings } from './CategoriesSettings'
 import { OptionalPages } from './OptionalPages'
+import { PastDays } from './PastDays'
 
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'BGN', 'CHF']
 
@@ -74,7 +75,7 @@ function ProfileForm({ me }: { me: Me }) {
           {(p) => <Input {...p} {...register('displayName')} />}
         </Field>
         <Button type="submit" disabled={save.isPending}>
-          {t('common.save')}
+          {t('save.profile')}
         </Button>
         <Status saved={save.isSuccess} error={save.isError ? errorMessage(t, save.error) : null} />
       </form>
@@ -149,7 +150,7 @@ function PreferencesForm({ me }: { me: Me }) {
           </Field>
         </div>
         <Button type="submit" disabled={save.isPending}>
-          {t('common.save')}
+          {t('save.preferences')}
         </Button>
         <Status saved={save.isSuccess} error={save.isError ? errorMessage(t, save.error) : null} />
       </form>
@@ -233,7 +234,10 @@ export function PreferencesPage() {
   if (!me) return null
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <OptionalPages me={me} />
+      <div className="min-w-0 space-y-5">
+        <OptionalPages me={me} />
+        <PastDays me={me} />
+      </div>
       <PreferencesForm key={me.locale} me={me} />
     </div>
   )

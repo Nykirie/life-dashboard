@@ -85,7 +85,7 @@ export function SavingsForm({ goal, onClose }: { goal?: SavingsGoal; onClose: ()
         </div>
         <p className="text-xs text-muted">{t('finance.savings.hint')}</p>
         <ErrorNote error={save.error} />
-        <FormActions busy={save.isPending} onCancel={onClose} />
+        <FormActions save={t('save.savingsGoal')} busy={save.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

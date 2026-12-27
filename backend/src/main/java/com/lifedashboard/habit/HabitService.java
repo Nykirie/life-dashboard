@@ -133,9 +133,7 @@ public class HabitService {
     @Transactional
     void markDone(UUID userId, UUID id, LocalDate date) {
         Habit habit = findActive(userId, id);
-        if (date.isAfter(calendars.of(userId).today())) {
-            throw ApiException.badRequest("date.future.notAllowed", "The date is in the future");
-        }
+        calendars.requireEditable(userId, date);
         if (date.isBefore(habit.getStartDate())) {
             throw ApiException.badRequest("habit.log.beforeStart", "The date is before the habit started");
         }
@@ -145,12 +143,19 @@ public class HabitService {
     @Transactional
     void unmarkDone(UUID userId, UUID id, LocalDate date) {
         findActive(userId, id);
+        calendars.requireEditable(userId, date);
         logs.remove(id, date);
     }
 
-    /** BR-HAB-10: another module knows whether the starter habit was done. A tick made by hand is never taken away. */
+    /**
+     * BR-HAB-10: another module knows whether the starter habit was done. A tick made by hand is never taken away,
+     * and a locked past day stays as it is (BR-GEN-6).
+     */
     @Transactional
     public void markAutomatically(UUID userId, String systemKey, LocalDate date, boolean done) {
+        if (calendars.isLockedPast(userId, date)) {
+            return;
+        }
         for (Habit habit : openHabits(userId, systemKey, date)) {
             if (done) {
                 logs.add(userId, habit.getId(), date, true);

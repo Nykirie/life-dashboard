@@ -6,14 +6,17 @@ import type { BillInput, SavingsInput, TransactionInput } from './api'
 
 export const FINANCE_KEY = ['finance'] as const
 
-export const useFinanceMonth = (month: string) =>
-  useQuery({
-    queryKey: [...FINANCE_KEY, 'month', month],
-    queryFn: () => financeApi.month(month),
-  })
+export const financeMonth = (month: string) => ({
+  queryKey: [...FINANCE_KEY, 'month', month],
+  queryFn: () => financeApi.month(month),
+})
+export const useFinanceMonth = (month: string) => useQuery(financeMonth(month))
 
-export const useFinanceYear = (year: number) =>
-  useQuery({ queryKey: [...FINANCE_KEY, 'year', year], queryFn: () => financeApi.year(year) })
+export const financeYear = (year: number) => ({
+  queryKey: [...FINANCE_KEY, 'year', year],
+  queryFn: () => financeApi.year(year),
+})
+export const useFinanceYear = (year: number) => useQuery(financeYear(year))
 
 export const useBills = () =>
   useQuery({ queryKey: [...FINANCE_KEY, 'bills'], queryFn: financeApi.bills })

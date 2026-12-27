@@ -92,7 +92,7 @@ export function RecipeFormDrawer({ recipe, onClose }: { recipe?: Recipe; onClose
         </Field>
         <ImagePicker value={image} onChange={setImage} />
         <ErrorNote error={saveRecipe.error} />
-        <FormActions busy={saveRecipe.isPending} onCancel={onClose} />
+        <FormActions save={t('save.recipe')} busy={saveRecipe.isPending} onCancel={onClose} />
       </form>
     </Drawer>
   )

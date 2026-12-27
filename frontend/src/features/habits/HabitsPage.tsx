@@ -19,16 +19,18 @@ import { useDashboard } from '@/features/dashboard/hooks'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useToday } from '@/lib/useToday'
+import { usePrefetch } from '@/lib/usePrefetch'
 import { HabitChecklist, HabitStarterPrompt } from './HabitChecklist'
 import { MonthGrid } from './MonthGrid'
 import { YearCard } from './YearCard'
-import { useHabitMonth, useHabits } from './hooks'
+import { habitMonth, useHabitMonth, useHabits } from './hooks'
 import { habitBar, habitLabel } from './labels'
 
 function HabitsContent({ me }: { me: Me }) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   const today = useToday(me.timeZone)
+  const readOnly = !me.editPastDays
   const [params, setParams] = useSearchParams()
   const requested = params.get('month')
   const current = today.slice(0, 7)
@@ -40,6 +42,7 @@ function HabitsContent({ me }: { me: Me }) {
 
   const habits = useHabits()
   const monthQuery = useHabitMonth(month)
+  usePrefetch(habitMonth(format(addMonths(parseISO(firstDay), -1), 'yyyy-MM')))
   const dashboard = useDashboard(today)
   const data = monthQuery.data
 
@@ -90,7 +93,7 @@ function HabitsContent({ me }: { me: Me }) {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title={t('habits.today')} icon={CheckCheck}>
           {dashboard.data ? (
-            <HabitChecklist habits={dashboard.data.habits} date={today} />
+            <HabitChecklist habits={dashboard.data.habits} date={today} readOnly={readOnly} />
           ) : (
             <p>{t('common.loading')}</p>
           )}
@@ -116,7 +119,7 @@ function HabitsContent({ me }: { me: Me }) {
             <p className="text-sm">{t('habits.emptyMonth')}</p>
           ) : (
             <>
-              <MonthGrid rows={data.habits} days={days} today={today} />
+              <MonthGrid rows={data.habits} days={days} today={today} readOnly={readOnly} />
               <p className="mt-3 text-xs text-muted">{t('habits.forgiven')}</p>
             </>
           )

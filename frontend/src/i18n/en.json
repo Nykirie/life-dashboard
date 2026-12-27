@@ -11,6 +11,27 @@
     "cancel": "Cancel",
     "delete": "Delete"
   },
+  "save": {
+    "task": "Save task",
+    "goal": "Save goal",
+    "step": "Save step",
+    "challenge": "Save challenge",
+    "habit": "Save habit",
+    "targets": "Save targets",
+    "meal": "Save meal",
+    "recipe": "Save recipe",
+    "thought": "Save thought",
+    "EXPENSE": "Save expense",
+    "INCOME": "Save income",
+    "bill": "Save bill",
+    "savingsGoal": "Save goal",
+    "stretch": "Save stretch",
+    "plan": "Save training day",
+    "workout": "Save workout",
+    "category": "Save category",
+    "profile": "Save profile",
+    "preferences": "Save settings"
+  },
   "auth": {
     "login": "Log in",
     "email": "Email",
@@ -70,6 +91,9 @@
     "date": {
       "future": {
         "notAllowed": "You can't check a future day"
+      },
+      "past": {
+        "notAllowed": "Past days are locked. You can change this in Settings."
       }
     },
     "habit": {
@@ -191,10 +215,41 @@
     "addTaskButton": "Add task",
     "openWeek": "Open week",
     "more": "{{count}} more",
-    "moreTasks": "Open week to see more",
     "openHabits": "Open habit tracker",
     "myDay": "My day",
-    "openBoard": "Open vision board"
+    "openBoard": "Open vision board",
+    "lighten": {
+      "title": "Lighten my day",
+      "hint": "Choose what stays for today. Nothing is deleted.",
+      "nextWeek": "Next week",
+      "move_one": "Move {{count}} task",
+      "move_other": "Move {{count}} tasks",
+      "keepAll": "Keep all for today",
+      "moved_zero": "Everything stays for today.",
+      "moved_one": "{{count}} task moved to another day this week.",
+      "moved_other": "{{count}} tasks are spread over this week.",
+      "movedNext_zero": "Everything stays for today.",
+      "movedNext_one": "{{count}} task moved to next week.",
+      "movedNext_other": "{{count}} tasks are spread over next week.",
+      "undo": "Undo",
+      "nothing": "Nothing is left to do today.",
+      "spread": "The rest is spread over the days left this week.",
+      "spreadNext": "Today is {{day}}, so the rest is spread over next week."
+    },
+    "emptyHead": {
+      "title": "Empty my head",
+      "label": "Write everything, one thing on each line",
+      "placeholder": "Book the dentist\nCall the bank\nGift for Mum",
+      "hint": "Each line becomes a task without a day. Give it one in the weekly planner when you are ready.",
+      "make_one": "Make {{count}} task",
+      "make_other": "Make {{count}} tasks",
+      "makeEmpty": "Make tasks",
+      "made_one": "{{count}} task without a day is in the weekly planner.",
+      "made_other": "{{count}} tasks without a day are in the weekly planner.",
+      "again": "Write more",
+      "required": "Write at least one thing first",
+      "tooLong": "A line can have up to {{max}} characters"
+    }
   },
   "settings": {
     "profile": "Profile",
@@ -212,6 +267,12 @@
       "title": "What to show",
       "challengesHint": "Your own challenges: how many days and with what rules. They get a page in the menu and a card on the home screen. Turning it off only hides them.",
       "boardHint": "Your picture is on top of the home screen and has its own page in the menu."
+    },
+    "pastDays": {
+      "title": "Past days",
+      "question": "Can I change past days?",
+      "on": "Yes. Habits, body, mood, energy and challenges can also be corrected for days that are over.",
+      "off": "No. Habits, body, mood, energy and challenges are filled in only on the Dashboard and only for today. The other pages just show them."
     }
   },
   "notFound": {
@@ -502,9 +563,7 @@
     "stepsShort": "{{done}} of {{total}}",
     "next": "Next step",
     "allStepsDone": "Every step is done.",
-    "noSteps": "No steps yet.",
     "open": "Open goals",
-    "openForMore": "Open goals to see more",
     "step": {
       "add": "Add step",
       "addTo": "Add step to “{{name}}”",
@@ -515,7 +574,8 @@
       "toTask": "Make “{{text}}” a task",
       "toHabit": "Make “{{text}}” a habit",
       "deleteTitle": "Delete step?",
-      "deleteBody": "“{{title}}” will be deleted permanently."
+      "deleteBody": "“{{title}}” will be deleted permanently.",
+      "first": "Add a first step"
     }
   },
   "vision": {
@@ -546,7 +606,7 @@
     "today": "How is today?",
     "openYear": "Whole year",
     "howWasIt": "How was the day?",
-    "day": "Day",
+    "chooseDay": "Choose a day",
     "dayHint": "You can also go back and rate an earlier day.",
     "notRated": "Not rated",
     "average": "Average {{value}} of 5",
@@ -611,8 +671,6 @@
     "water": "Water",
     "liters": "{{done}} of {{goal}} l",
     "ml": "ml",
-    "moreWater": "Add {{ml}} ml of water",
-    "lessWater": "Take away {{ml}} ml of water",
     "sleep": "Sleep",
     "hours": "{{hours}} h",
     "notEntered": "Not entered",
@@ -635,14 +693,11 @@
     "sleepHours": "Sleep, h",
     "stretchMinutes": "Stretching, min",
     "yes": "Yes",
-    "bottle": "+1 bottle",
-    "bottleLess": "−1 bottle",
+    "bottle": "Bottle",
     "moreBottle": "Add 1 bottle of water",
     "lessBottle": "Remove 1 bottle of water",
     "bottleSize": "Bottle size",
-    "bottleLiters": "{{liters}} l",
-    "hoursOf": "{{done}} of {{goal}} h",
-    "otherAmount": "Other amount"
+    "hoursOf": "{{done}} of {{goal}} h"
   },
   "fitness": {
     "next": "Next in your program",
@@ -685,7 +740,9 @@
     "deleteTitle": "Delete it?",
     "deletePlanBody": "“{{name}}” will be deleted from your program. Workouts you have already logged stay.",
     "deleteWorkoutBody": "The workout “{{name}}” will be deleted permanently.",
-    "nextNamed": "Next: {{name}}"
+    "nextNamed": "Next: {{name}}",
+    "addPlan": "Add a training day",
+    "addWorkout": "Log a workout"
   },
   "stretching": {
     "today": "Stretching today:",
@@ -717,6 +774,8 @@
     "food": "Food",
     "open": "Open menu",
     "kcal": "kcal",
+    "kcalLeft": "kcal left",
+    "kcalOver": "kcal over",
     "g": "g",
     "ofTarget": "{{done}} of {{target}} {{unit}}",
     "proteinShort": "{{value}} g protein",
@@ -960,7 +1019,11 @@
         "INCOME": "Received"
       },
       "deleteTitle": "Delete the monthly payment?",
-      "deleteBody": "“{{name}}” will no longer be expected. What was already paid stays."
+      "deleteBody": "“{{name}}” will no longer be expected. What was already paid stays.",
+      "add": {
+        "EXPENSE": "Add a bill",
+        "INCOME": "Add income"
+      }
     },
     "savings": {
       "new": "New goal or debt",
@@ -1009,6 +1072,8 @@
       "deleteTitle": "Delete it?",
       "deleteBody": "“{{name}}” and its history will be deleted for good."
     },
-    "newExpense": "New expense"
+    "newExpense": "New expense",
+    "firstExpense": "Add an expense",
+    "noMatch": "Nothing matches."
   }
 }

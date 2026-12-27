@@ -56,7 +56,7 @@ describe('SettingsPage', () => {
     const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, weekStart: 'SUNDAY' })
 
     await userEvent.selectOptions(await screen.findByLabelText('Week starts on'), 'SUNDAY')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save settings' }))
 
     expect(await screen.findAllByText('Saved')).not.toHaveLength(0)
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ weekStart: 'SUNDAY' }))
@@ -76,6 +76,20 @@ describe('SettingsPage', () => {
     await waitFor(() => expect(toggle).toBeChecked())
     expect(update.mock.calls[0][0]).toEqual({ showChallenges: true })
     expect(create).not.toHaveBeenCalled()
+  })
+
+  it('locks the past days', async () => {
+    vi.spyOn(meApi, 'get').mockResolvedValue(sampleMe)
+    const update = vi.spyOn(meApi, 'update').mockResolvedValue({ ...sampleMe, editPastDays: false })
+    renderWithProviders(<PreferencesPage />)
+
+    const toggle = await screen.findByRole('switch', { name: 'Can I change past days?' })
+    expect(toggle).toBeChecked()
+    await userEvent.click(toggle)
+
+    await waitFor(() => expect(toggle).not.toBeChecked())
+    expect(update.mock.calls[0][0]).toEqual({ editPastDays: false })
+    expect(screen.getByText(/only on the Dashboard and only for today/)).toBeInTheDocument()
   })
 
   it('switches the vision board on', async () => {

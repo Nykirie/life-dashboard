@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   server: {
     port: 5173,
+    // Errors of the page show up here too, so they can be read in the IDE.
+    forwardConsole: { unhandledErrors: true, logLevels: ['error', 'warn'] },
     proxy: { '/api': 'http://localhost:8080' },
   },
   test: {

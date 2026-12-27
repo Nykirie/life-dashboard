@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public record MeResponse(UUID id, String email, String displayName, String locale, String timeZone,
         WeekStart weekStart, String currency, boolean showChallenges, boolean showVisionBoard,
-        List<String> enabledModules) {
+        boolean editPastDays, List<String> enabledModules) {
 
     /** The challenges and the vision board are off until the user switches them on. */
     static MeResponse of(User user, List<String> modules) {
@@ -15,6 +15,6 @@ public record MeResponse(UUID id, String email, String displayName, String local
                 .toList();
         return new MeResponse(user.getId(), user.getEmail(), user.getDisplayName(), user.getLocale(),
                 user.getTimeZone(), user.getWeekStart(), user.getCurrency(),
-                user.isShowChallenges(), user.isShowVisionBoard(), enabledModules);
+                user.isShowChallenges(), user.isShowVisionBoard(), user.isEditPastDays(), enabledModules);
     }
 }

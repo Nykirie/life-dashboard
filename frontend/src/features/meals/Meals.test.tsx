@@ -73,7 +73,7 @@ describe('MealsPage', () => {
     const form = within(screen.getByRole('dialog'))
     await userEvent.type(form.getByLabelText('What is it?'), 'Eggs')
     await userEvent.type(form.getByLabelText('Calories, kcal'), '150')
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save meal' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(mealsApi.saveMeal).toHaveBeenCalledWith(undefined, {

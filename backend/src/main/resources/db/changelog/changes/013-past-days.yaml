@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-past-days
+      author: life-dashboard
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column: { name: edit_past_days, type: BOOLEAN, defaultValueBoolean: true, constraints: { nullable: false } }

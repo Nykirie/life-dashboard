@@ -15,7 +15,7 @@ interface TaskRowProps {
   /** Extra action or label shown at the end (Move to today, Schedule). */
   trailing?: ReactNode
   compact?: boolean
-  /** In a narrow column the title goes under the checkbox and is written in full. */
+  /** In a narrow column the title is written in full and the handle shows under the pointer. */
   stacked?: boolean
 }
 
@@ -34,19 +34,19 @@ export function TaskRow({
 
   return (
     <div
-      className={`flex items-center gap-2.5 text-sm ${stacked ? 'xl:flex-wrap xl:gap-y-1' : ''} ${compact ? 'px-2 py-1.5' : 'border-b border-line py-2 last:border-0'}`}
+      className={`flex text-sm ${stacked ? 'group relative items-start gap-1.5' : 'items-center gap-2.5'} ${compact ? `${stacked ? 'px-1.5' : 'px-2'} py-1.5` : 'border-b border-line py-2 last:border-0'}`}
     >
-      {handle}
+      {!stacked && handle}
       <input
         type="checkbox"
         checked={done}
         onChange={() => onToggle(task)}
         aria-label={t('tasks.markDone', { title: task.title })}
-        className="size-4.5 shrink-0"
+        className={`size-4.5 shrink-0 ${stacked ? 'mt-px' : ''}`}
       />
       {category && (
         <span
-          className="size-2.5 shrink-0 rounded-full"
+          className={`size-2.5 shrink-0 rounded-full ${stacked ? 'mt-1.25' : ''}`}
           style={{ backgroundColor: category.color }}
           title={categoryLabel(t, category)}
         />
@@ -54,7 +54,7 @@ export function TaskRow({
       <button
         type="button"
         onClick={() => onOpen(task)}
-        className={`min-w-0 flex-1 text-left hover:underline ${stacked ? 'break-words xl:basis-full' : 'truncate'} ${done ? 'text-muted line-through' : ''}`}
+        className={`min-w-0 flex-1 text-left hover:underline ${stacked ? 'break-words' : 'truncate'} ${done ? 'text-muted line-through' : ''}`}
       >
         {task.startTime && <span className="mr-1 text-muted">{task.startTime.slice(0, 5)}</span>}
         {task.title}
@@ -68,6 +68,11 @@ export function TaskRow({
         </span>
       )}
       {trailing}
+      {stacked && (
+        <span className="rounded bg-sage-soft xl:absolute xl:right-1 xl:top-2 xl:opacity-0 xl:focus-within:opacity-100 xl:group-hover:opacity-100 xl:pointer-coarse:opacity-100">
+          {handle}
+        </span>
+      )}
     </div>
   )
 }

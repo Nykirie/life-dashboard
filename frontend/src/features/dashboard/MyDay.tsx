@@ -49,7 +49,6 @@ export function MyDay({ data, has }: Props) {
     <Card
       title={t('dashboard.myDay')}
       icon={HeartPulse}
-      className="flex grow flex-col"
       action={
         has('habits') && (
           <Link to="/habits" className="shrink-0 text-sm text-muted hover:underline">
@@ -58,21 +57,20 @@ export function MyDay({ data, has }: Props) {
         )
       }
     >
-      {/* The rows share the height of the card, so it ends level with the ones beside it. */}
-      <div className="-mt-2.5 flex flex-1 flex-col divide-y divide-line *:flex *:flex-auto *:flex-col *:justify-center *:py-2.5">
+      <div className="-my-2.5 divide-y divide-line *:py-2.5">
         {body && (
           <>
             <div>
-              <WaterRow day={day} end={check('WATER')} short />
+              <WaterRow day={day} end={check('WATER')} />
             </div>
             <div>
-              <SleepRow day={day} end={check('SLEEP')} short />
+              <SleepRow day={day} end={check('SLEEP')} />
             </div>
             <div>
               <WorkoutRow today={date} end={check('WORKOUT')} />
             </div>
             <div>
-              <StretchRow day={day} end={check('STRETCH')} short />
+              <StretchRow day={day} end={check('STRETCH')} />
             </div>
           </>
         )}

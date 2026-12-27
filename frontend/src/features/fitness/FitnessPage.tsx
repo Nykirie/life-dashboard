@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { EmptyNote } from '@/components/ui/EmptyNote'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
@@ -101,7 +102,13 @@ function FitnessContent({ me }: { me: Me }) {
                 />
               }
             >
-              {plans.data.length === 0 && <p className="text-sm">{t('fitness.noPlans')}</p>}
+              {plans.data.length === 0 && (
+                <EmptyNote
+                  text={t('fitness.noPlans')}
+                  action={t('fitness.addPlan')}
+                  onAction={() => setPlanForm({})}
+                />
+              )}
               <ul className="divide-y divide-line">
                 {plans.data.map((plan) => (
                   <li key={plan.id} className="flex items-start gap-1 py-2">
@@ -141,7 +148,13 @@ function FitnessContent({ me }: { me: Me }) {
             <div className="min-w-0 space-y-5">
               <ProgressCard progress={progress.data} />
               <Card title={t('fitness.history')} icon={History}>
-                {workouts.data.length === 0 && <p className="text-sm">{t('fitness.noWorkouts')}</p>}
+                {workouts.data.length === 0 && (
+                  <EmptyNote
+                    text={t('fitness.noWorkouts')}
+                    action={t('fitness.addWorkout')}
+                    onAction={() => start()}
+                  />
+                )}
                 <ul className="divide-y divide-line">
                   {workouts.data.map((workout) => {
                     const { id, ...initial } = workout

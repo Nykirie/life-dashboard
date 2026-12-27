@@ -9,12 +9,13 @@ interface Props {
   today: string
   /** Habits that already have a check elsewhere; their rules are not repeated. */
   listedKeys: string[]
+  editPastDays: boolean
   /** It has the whole row for itself. */
   wide: boolean
 }
 
 /** A running challenge on the home screen. */
-export function ChallengeToday({ challenge, today, listedKeys, wide }: Props) {
+export function ChallengeToday({ challenge, today, listedKeys, editPastDays, wide }: Props) {
   const { t } = useTranslation()
   const { name, dayNumber, durationDays, rules } = challenge
   const rest = rulesOn(challenge, today).filter(
@@ -34,7 +35,7 @@ export function ChallengeToday({ challenge, today, listedKeys, wide }: Props) {
           style={{ width: `${Math.min(100, (dayNumber / durationDays) * 100)}%` }}
         />
       </div>
-      {dayToSave(challenge, today) && (
+      {editPastDays && dayToSave(challenge, today) && (
         <p className="mb-2 rounded-xl bg-soft p-3 text-sm">
           <Link to="/challenges" className="underline">
             {t('challenges.saveYesterday')}

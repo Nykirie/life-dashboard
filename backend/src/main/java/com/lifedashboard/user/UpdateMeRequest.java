@@ -11,5 +11,6 @@ public record UpdateMeRequest(
         WeekStart weekStart,
         @Pattern(regexp = "[A-Za-z]{3}") String currency,
         Boolean showChallenges,
-        Boolean showVisionBoard) {
+        Boolean showVisionBoard,
+        Boolean editPastDays) {
 }

@@ -5,7 +5,8 @@ import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
-import { useFinanceYear } from './hooks'
+import { usePrefetch } from '@/lib/usePrefetch'
+import { financeYear, useFinanceYear } from './hooks'
 import { useMoney } from './money'
 
 export function YearTab({ year }: { year: number }) {
@@ -13,6 +14,7 @@ export function YearTab({ year }: { year: number }) {
   const locale = useDateLocale()
   const money = useMoney()
   const { data, isPending, error } = useFinanceYear(year)
+  usePrefetch(financeYear(year - 1))
   const used = data?.filter((m) => m.income > 0 || m.expenses > 0) ?? []
   const income = used.reduce((sum, m) => sum + m.income, 0)
   const expenses = used.reduce((sum, m) => sum + m.expenses, 0)

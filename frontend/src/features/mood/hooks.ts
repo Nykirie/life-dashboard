@@ -10,8 +10,11 @@ const SAVE_KEY = ['moods', 'save'] as const
 
 const yearKey = (year: number) => [...MOOD_KEY, year]
 
-export const useMoodYear = (year: number) =>
-  useQuery({ queryKey: yearKey(year), queryFn: () => moodApi.year(year) })
+export const moodYear = (year: number) => ({
+  queryKey: yearKey(year),
+  queryFn: () => moodApi.year(year),
+})
+export const useMoodYear = (year: number) => useQuery(moodYear(year))
 
 /** A tap shows at once. Quick taps are saved one after another, and the last one decides. */
 export function useSaveMood() {

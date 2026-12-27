@@ -52,7 +52,7 @@ describe('FitnessPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Log it' }))
     const form = within(screen.getByRole('dialog'))
     expect(form.getByLabelText('Weight, kg')).toHaveValue(40)
-    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await userEvent.click(form.getByRole('button', { name: 'Save workout' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(save).toHaveBeenCalledWith(undefined, {
