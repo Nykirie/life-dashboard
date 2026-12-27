@@ -5,11 +5,16 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import java.time.DayOfWeek;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /** A training day of the program, repeated every week. */
@@ -31,6 +36,13 @@ class WorkoutPlan extends BaseEntity {
     @OrderColumn(name = "position")
     private List<PlanExercise> exercises = new ArrayList<>();
 
+    /** Empty when the day has no fixed place in the week. */
+    @ElementCollection
+    @CollectionTable(name = "workout_plan_weekdays", joinColumns = @JoinColumn(name = "plan_id"))
+    @Column(name = "weekday", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Set<DayOfWeek> weekdays = new HashSet<>();
+
     protected WorkoutPlan() {
     }
 
@@ -39,10 +51,12 @@ class WorkoutPlan extends BaseEntity {
         this.sortOrder = sortOrder;
     }
 
-    void write(String name, List<PlanExercise> exercises) {
-        this.name = name;
+    void write(WorkoutPlanRequest request) {
+        this.name = request.name().strip();
         this.exercises.clear();
-        this.exercises.addAll(exercises);
+        this.exercises.addAll(request.exercises());
+        this.weekdays.retainAll(request.weekdays());
+        this.weekdays.addAll(request.weekdays());
     }
 
     String getName() {
@@ -55,5 +69,9 @@ class WorkoutPlan extends BaseEntity {
 
     List<PlanExercise> getExercises() {
         return exercises;
+    }
+
+    Set<DayOfWeek> getWeekdays() {
+        return weekdays;
     }
 }

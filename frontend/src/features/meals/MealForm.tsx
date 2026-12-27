@@ -16,6 +16,8 @@ interface Props {
   meal?: Meal
   /** Chosen at first for a new meal. */
   mealType?: MealType
+  /** A new meal is already eaten. */
+  eaten?: boolean
   date: string
   recipes: Recipe[]
   onClose: () => void
@@ -24,6 +26,7 @@ interface Props {
 export function MealForm({
   meal,
   mealType: initialType,
+  eaten: initialEaten = false,
   date: initialDate,
   recipes,
   onClose,
@@ -36,7 +39,7 @@ export function MealForm({
   const [text, setText] = useState(meal && !meal.recipeId ? meal.name : '')
   const [macros, setMacros] = useState(() => toMacroDraft(meal?.recipeId ? null : meal?.macros))
   const [servings, setServings] = useState(String(meal?.servings ?? 1))
-  const [eaten, setEaten] = useState(meal?.eaten ?? false)
+  const [eaten, setEaten] = useState(meal?.eaten ?? initialEaten)
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()

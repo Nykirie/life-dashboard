@@ -57,6 +57,16 @@ class PastDaysIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void height_isEmptyUntilEntered_andStaysOnOtherChanges() throws Exception {
+        Cookie session = newSession();
+        call(GET, "/api/v1/me", session, null).andExpect(jsonPath("$.heightCm").isEmpty());
+        call(PATCH, "/api/v1/me", session, "{\"heightCm\":167}").andExpect(jsonPath("$.heightCm").value(167));
+        editPastDays(session, true);
+        call(GET, "/api/v1/me", session, null).andExpect(jsonPath("$.heightCm").value(167.0));
+        call(PATCH, "/api/v1/me", session, "{\"heightCm\":16}").andExpect(status().isBadRequest());
+    }
+
+    @Test
     void lockedHabits_canBeTickedOnlyToday() throws Exception {
         Cookie session = newSession();
         String id = read(POST, "/api/v1/habits", session,

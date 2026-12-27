@@ -11,14 +11,17 @@ import { SLEEP_GOAL_HOURS, STRETCH_FULL_MINUTES, WATER_GOAL_ML, emptyDay } from 
 import type { BodyDay } from './api'
 
 interface Props {
-  /** From the oldest to the newest; the newest is the one that is open. */
+  /** From the oldest to the newest. */
   days: string[]
+  /** The day that is open. */
+  chosen: string
+  onPick: (day: string) => void
   entries: Map<string, BodyDay>
   workoutDates: Set<string>
 }
 
 /** The week at a glance: the same drops and moons as in the tracker, one for each day. */
-export function LastDays({ days, entries, workoutDates }: Props) {
+export function LastDays({ days, chosen, onPick, entries, workoutDates }: Props) {
   const { t, i18n } = useTranslation()
   const locale = useDateLocale()
   const number = (value: number | null) => (
@@ -73,22 +76,25 @@ export function LastDays({ days, entries, workoutDates }: Props) {
 
   return (
     <Card title={t('body.lastDays')} icon={CalendarDays}>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full table-fixed text-sm tabular-nums">
           <thead className="text-xs">
             <tr>
-              <td className="w-28" />
-              {days.map((day, i) => (
-                <th
-                  key={day}
-                  scope="col"
-                  aria-label={formatDay(day, 'EEEE, d MMMM', locale)}
-                  className={`w-11 pb-2 text-center ${i === days.length - 1 ? 'font-semibold' : 'font-normal text-muted'}`}
-                >
-                  <span className="block first-letter:uppercase">
-                    {formatDay(day, 'EEEEEE', locale)}
-                  </span>
-                  {formatDay(day, 'd', locale)}
+              <td className="w-27" />
+              {days.map((day) => (
+                <th key={day} scope="col" className="w-9.5 pb-2 text-center font-normal">
+                  <button
+                    type="button"
+                    aria-label={formatDay(day, 'EEEE, d MMMM', locale)}
+                    aria-pressed={day === chosen}
+                    onClick={() => onPick(day)}
+                    className={`rounded-lg px-1.5 py-1 focus-visible:outline-2 focus-visible:outline-accent ${day === chosen ? 'bg-sage-soft font-semibold' : 'text-muted hover:bg-soft'}`}
+                  >
+                    <span className="block first-letter:uppercase">
+                      {formatDay(day, 'EEEEEE', locale)}
+                    </span>
+                    {formatDay(day, 'd', locale)}
+                  </button>
                 </th>
               ))}
             </tr>

@@ -50,7 +50,7 @@ public class UserService {
         try {
             user.updatePreferences(request.displayName(), request.locale(), request.timeZone(),
                     request.weekStart(), request.currency(), request.showChallenges(), request.showVisionBoard(),
-                    request.editPastDays());
+                    request.editPastDays(), request.heightCm());
         } catch (DateTimeException e) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "TIME_ZONE_INVALID", "Unknown time zone");
         }

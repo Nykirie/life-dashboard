@@ -16,6 +16,7 @@ export const sampleMe: Me = {
   showChallenges: false,
   showVisionBoard: false,
   editPastDays: true,
+  heightCm: null,
   enabledModules: ['tasks', 'habits', 'thoughts'],
 }
 

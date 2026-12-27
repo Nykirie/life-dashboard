@@ -15,6 +15,7 @@ const plan = (id: string, name: string): Plan => ({
   id,
   name,
   exercises: [{ name: 'Squat', sets: 4, reps: 12 }],
+  weekdays: [],
 })
 const plans = [plan('a', 'Day 1'), plan('b', 'Day 2')]
 const workout = (planId: string | null): Workout => ({
@@ -63,6 +64,21 @@ describe('FitnessPage', () => {
       notes: null,
       exercises: [{ name: 'Squat', sets: 4, reps: 12, weightKg: 40 }],
     })
+  })
+
+  it('puts a training day on days of the week', async () => {
+    const save = vi.spyOn(fitnessApi, 'savePlan').mockResolvedValue(plans[0])
+    vi.spyOn(fitnessApi, 'plans').mockResolvedValue([{ ...plans[0], weekdays: ['FRIDAY'] }])
+    renderWithProviders(<FitnessPage />)
+
+    expect(await screen.findByText('Fri')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Day 1' }))
+    const form = within(screen.getByRole('dialog'))
+    await userEvent.click(form.getByRole('button', { name: 'Fri', pressed: true }))
+    await userEvent.click(form.getByRole('button', { name: 'Mon', pressed: false }))
+    await userEvent.click(form.getByRole('button', { name: 'Save training day' }))
+
+    expect(save).toHaveBeenCalledWith('a', expect.objectContaining({ weekdays: ['MONDAY'] }))
   })
 
   it('describes the progress of an exercise', async () => {

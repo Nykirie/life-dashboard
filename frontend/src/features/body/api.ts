@@ -14,6 +14,7 @@ export interface BodyDay extends BodyValues {
 /** The same goals as on the server, which ticks the habits from here on. */
 export const WATER_GOAL_ML = 2000
 export const SLEEP_GOAL_HOURS = 8
+export const MAX_WATER_ML = 10_000
 /** Only for drawing: any stretching ticks the habit. */
 export const STRETCH_FULL_MINUTES = 10
 

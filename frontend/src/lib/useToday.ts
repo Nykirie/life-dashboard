@@ -16,3 +16,8 @@ export const useToday = (timeZone: string): string =>
 
 /** The current hour (0–23) on this computer. */
 export const useHour = (): number => useSyncExternalStore(subscribe, () => new Date().getHours())
+
+const MINUTE = 60_000
+/** The current time to the minute, in milliseconds. */
+export const useNow = (): number =>
+  useSyncExternalStore(subscribe, () => Math.floor(Date.now() / MINUTE) * MINUTE)

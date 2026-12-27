@@ -273,6 +273,12 @@
       "question": "Can I change past days?",
       "on": "Yes. Habits, body, mood, energy and challenges can also be corrected for days that are over.",
       "off": "No. Habits, body, mood, energy and challenges are filled in only on the Dashboard and only for today. The other pages just show them."
+    },
+    "height": {
+      "title": "Height",
+      "hint": "Used to work out the BMI on Body today.",
+      "label": "Height, cm",
+      "save": "Save height"
     }
   },
   "notFound": {
@@ -697,7 +703,55 @@
     "moreBottle": "Add 1 bottle of water",
     "lessBottle": "Remove 1 bottle of water",
     "bottleSize": "Bottle size",
-    "hoursOf": "{{done}} of {{goal}} h"
+    "hoursOf": "{{done}} of {{goal}} h",
+    "buddy": {
+      "title": "Little me",
+      "sleepy": "sleepy",
+      "thirsty": "thirsty",
+      "hungry": "hungry",
+      "now": {
+        "feels": "I'm {{feelings}}.",
+        "well": "I feel great!",
+        "ready": "I'm ready for {{name}}!"
+      },
+      "then": {
+        "feels": "I was {{feelings}}.",
+        "well": "I felt great!",
+        "ready": "I was ready for {{name}}, but we didn't train."
+      },
+      "unknown": "Nothing is written down for this day.",
+      "workedOut": "We did our workout!",
+      "sayHi": "Say hi to little me",
+      "great": "What a great day!",
+      "drink": "+1 bottle",
+      "ate": "I ate {{name}}"
+    },
+    "left": {
+      "title": "Left for today",
+      "bottles_one": "{{count}} bottle of water",
+      "bottles_other": "{{count}} bottles of water",
+      "kcal": "about {{value}} kcal",
+      "nothing": "The goals for today are reached.",
+      "titleThen": "Was left",
+      "nothingThen": "The goals for the day were reached."
+    },
+    "sizes": {
+      "title": "Body measurements",
+      "edit": "Update",
+      "save": "Save measurements",
+      "weightKg": "Weight",
+      "bustCm": "Bust",
+      "waistCm": "Waist",
+      "hipsCm": "Hips",
+      "kg": "kg",
+      "cm": "cm",
+      "change": "{{change}} since {{date}}",
+      "measured": "measured on {{date}}",
+      "bmi": "BMI",
+      "bmiRange": "normal is 18.5 to 24.9",
+      "bmiHeight": "Add your height in Settings",
+      "bmiWeight": "Add your weight above"
+    }
   },
   "fitness": {
     "next": "Next in your program",
@@ -742,7 +796,8 @@
     "deleteWorkoutBody": "The workout “{{name}}” will be deleted permanently.",
     "nextNamed": "Next: {{name}}",
     "addPlan": "Add a training day",
-    "addWorkout": "Log a workout"
+    "addWorkout": "Log a workout",
+    "weekdays": "On which days?"
   },
   "stretching": {
     "today": "Stretching today:",
@@ -1075,5 +1130,12 @@
     "newExpense": "New expense",
     "firstExpense": "Add an expense",
     "noMatch": "Nothing matches."
+  },
+  "errorPage": {
+    "title": "This can't be opened right now",
+    "text": "Everything you have saved is safe.",
+    "waits": "It will open by itself in a moment.",
+    "reload": "Try to load the page again.",
+    "retry": "Try again"
   }
 }

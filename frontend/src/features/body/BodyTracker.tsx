@@ -7,13 +7,12 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Select } from '@/components/ui/Field'
 import { Pill } from '@/components/ui/Pill'
 import { formatNumber } from '@/lib/numbers'
-import { SLEEP_GOAL_HOURS, WATER_GOAL_ML } from './api'
+import { MAX_WATER_ML, SLEEP_GOAL_HOURS, WATER_GOAL_ML } from './api'
 import type { BodyDay } from './api'
 import { BodyLine, BodyRow } from './BodyRow'
 import { BOTTLE_SIZES_ML, useBottle } from './bottle'
 import { useSaveBody } from './hooks'
 
-const MAX_WATER_ML = 10_000
 const MAX_STRETCH_MINUTES = 600
 /** From 0 to 14 hours, every half hour. */
 const SLEEP_CHOICES = Array.from({ length: 29 }, (_, i) => i / 2)

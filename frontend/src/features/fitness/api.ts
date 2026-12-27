@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/apiClient'
+import type { Weekday } from './weekdays'
 
 export interface PlanExercise {
   name: string
@@ -14,6 +15,8 @@ export interface WorkoutExercise extends PlanExercise {
 export interface PlanInput {
   name: string
   exercises: PlanExercise[]
+  /** Empty when it has no fixed place in the week. */
+  weekdays: Weekday[]
 }
 
 export interface Plan extends PlanInput {

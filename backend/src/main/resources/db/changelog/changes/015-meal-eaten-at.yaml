@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 015-meal-eaten-at
+      author: life-dashboard
+      changes:
+        - addColumn:
+            tableName: meal_plan_entries
+            columns:
+              - column: { name: eaten_at, type: TIMESTAMPTZ }
+        # The last change is the closest thing known for meals that are already ticked.
+        - sql: { sql: "UPDATE meal_plan_entries SET eaten_at = updated_at WHERE eaten" }
+      rollback:
+        - dropColumn: { tableName: meal_plan_entries, columnName: eaten_at }

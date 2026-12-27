@@ -71,6 +71,26 @@ class BodyIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void measurements_keepOnlyWhatWasMeasured_andNothingRemovesTheDay() throws Exception {
+        Cookie session = newSession();
+        String url = "/api/v1/body/measurements";
+        call(PUT, url + "/" + TODAY, session, "{\"weightKg\":61.4,\"waistCm\":70}").andExpect(status().isNoContent());
+        call(PUT, url + "/" + TODAY.minusDays(7), session, "{\"weightKg\":62}").andExpect(status().isNoContent());
+        call(GET, url, session, null).andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].weightKg").value(62.0))
+                .andExpect(jsonPath("$[1].date").value(TODAY.toString()))
+                .andExpect(jsonPath("$[1].weightKg").value(61.4))
+                .andExpect(jsonPath("$[1].hipsCm").value(nullValue()));
+        call(GET, url, newSession(), null).andExpect(jsonPath("$", hasSize(0)));
+
+        call(PUT, url + "/" + TODAY, session, "{}").andExpect(status().isNoContent());
+        call(GET, url, session, null).andExpect(jsonPath("$", hasSize(1)));
+
+        call(PUT, url + "/" + TODAY, session, "{\"weightKg\":5}").andExpect(status().isBadRequest());
+        call(PUT, url + "/" + TODAY.plusDays(1), session, "{\"weightKg\":61}").andExpect(status().isBadRequest());
+    }
+
+    @Test
     void save_refusesFutureDaysAndImpossibleValues() throws Exception {
         Cookie session = newSession();
         call(PUT, "/api/v1/body/" + TODAY.plusDays(1), session, "{\"waterMl\":1,\"stretchMinutes\":0}")

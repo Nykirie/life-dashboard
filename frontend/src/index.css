@@ -42,6 +42,48 @@
   --font-logo: 'Snell Roundhand', 'Savoye LET', 'Segoe Script', cursive;
 }
 
+/* The little person on the body page. */
+@theme {
+  --animate-buddy-breathe: buddy-breathe 4s ease-in-out infinite;
+  --animate-buddy-blink: buddy-blink 5s linear infinite;
+  --animate-buddy-snooze: buddy-snooze 3s ease-in-out infinite;
+
+  --animate-buddy-hop: buddy-hop 0.5s ease-out 2;
+  --animate-buddy-wave: buddy-wave 0.5s ease-in-out infinite;
+
+  @keyframes buddy-hop {
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+  @keyframes buddy-wave {
+    50% {
+      transform: rotate(14deg);
+    }
+  }
+  @keyframes buddy-breathe {
+    50% {
+      transform: scaleY(1.012);
+    }
+  }
+  @keyframes buddy-blink {
+    0%,
+    95%,
+    100% {
+      transform: scaleY(1);
+    }
+    97.5% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes buddy-snooze {
+    50% {
+      transform: translateY(-4px);
+      opacity: 0.5;
+    }
+  }
+}
+
 /* Big headings and numbers are light rather than bold. */
 @utility font-display {
   font-weight: 400;

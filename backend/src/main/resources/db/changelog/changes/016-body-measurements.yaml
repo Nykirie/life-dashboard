@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 016-body-measurements
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE body_measurements (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                measured_on DATE NOT NULL,
+                weight_kg NUMERIC(4,1) CHECK (weight_kg BETWEEN 20 AND 400),
+                bust_cm NUMERIC(4,1) CHECK (bust_cm BETWEEN 30 AND 300),
+                waist_cm NUMERIC(4,1) CHECK (waist_cm BETWEEN 30 AND 300),
+                hips_cm NUMERIC(4,1) CHECK (hips_cm BETWEEN 30 AND 300),
+                created_at TIMESTAMPTZ NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL,
+                CONSTRAINT body_measurements_user_date_key UNIQUE (user_id, measured_on));
+      rollback:
+        - dropTable: { tableName: body_measurements }

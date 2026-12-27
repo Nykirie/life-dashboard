@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-body-height
+      author: life-dashboard
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE users ADD COLUMN height_cm NUMERIC(4,1) CHECK (height_cm BETWEEN 100 AND 250);
+      rollback:
+        - dropColumn: { tableName: users, columnName: height_cm }

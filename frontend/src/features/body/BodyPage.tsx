@@ -4,23 +4,31 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
+import { Chip } from '@/components/ui/Chip'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { IconButton } from '@/components/ui/IconButton'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import type { Workout } from '@/features/fitness/api'
-import { useWorkoutsAround } from '@/features/fitness/hooks'
+import { usePlans, useWorkoutsAround } from '@/features/fitness/hooks'
+import { plannedOn } from '@/features/fitness/weekdays'
 import { FoodToday } from '@/features/meals/FoodToday'
 import { formatDay } from '@/features/tasks/dates'
 import { useDateLocale } from '@/lib/useDateLocale'
 import { useToday } from '@/lib/useToday'
 import { BodyLine, BodyRow } from './BodyRow'
 import { SleepRow, StretchRow, WaterRow } from './BodyTracker'
+import { BuddyCard } from './BuddyCard'
 import { LastDays } from './LastDays'
+import { LeftToday } from './LeftToday'
+import { MeasurementsCard } from './MeasurementsCard'
 import { emptyDay } from './api'
 import { useBodyAround } from './hooks'
 
 const shift = (date: string, days: number) => format(addDays(parseISO(date), days), 'yyyy-MM-dd')
+
+/** Three in a row where the week fits without scrolling; the measurements need the least room. */
+const THREE = '@min-[1190px]:grid-cols-[1.15fr_1.15fr_0.8fr]'
 
 function BodyContent({ me }: { me: Me }) {
   const { t } = useTranslation()
@@ -29,32 +37,40 @@ function BodyContent({ me }: { me: Me }) {
   const readOnly = !me.editPastDays
   const [chosen, setChosen] = useState<string | null>(null)
   const date = chosen ?? today
-  const from = shift(date, -6)
-  const body = useBodyAround(from, date)
-  const workouts = useWorkoutsAround(from, date)
+  // The last week stays while its days are looked at; an older day brings the week before it.
+  const end = date > shift(today, -7) ? today : date
+  const from = shift(end, -6)
+  const body = useBodyAround(from, end)
+  const workouts = useWorkoutsAround(from, end)
+  const plans = usePlans()
   const byDate = new Map(body.data?.map((d) => [d.date, d]))
   const days = Array.from({ length: 7 }, (_, i) => shift(from, i))
   const ofDay = workouts.data?.filter((w) => w.date === date) ?? []
   const day = byDate.get(date) ?? emptyDay(date)
   const workoutText = ({ title, durationMinutes }: Workout) =>
     durationMinutes === null ? title : `${title} · ${t('body.minutes', { count: durationMinutes })}`
-  const go = (by: number) => setChosen(shift(date, by) === today ? null : shift(date, by))
+  const show = (target: string) => setChosen(target === today ? null : target)
+  const go = (by: number) => show(shift(date, by))
 
   return (
-    <div className="space-y-5">
+    <div className="@container space-y-5">
+      {/* The date is last, so that the buttons stay in place while it changes. */}
       <div className="flex items-center gap-2">
         <IconButton icon={ChevronLeft} label={t('body.previousDay')} onClick={() => go(-1)} />
-        <h2 className="font-medium text-xl first-letter:uppercase" aria-live="polite">
-          {formatDay(date, 'EEEE, d MMMM', locale)}
-        </h2>
         <IconButton
           icon={ChevronRight}
           label={t('body.nextDay')}
           disabled={date === today}
           onClick={() => go(1)}
         />
+        <Chip on={date === today} onClick={() => setChosen(null)}>
+          {t('tasks.today')}
+        </Chip>
+        <h2 className="ml-2 font-medium text-xl first-letter:uppercase" aria-live="polite">
+          {formatDay(date, 'EEEE, d MMMM', locale)}
+        </h2>
       </div>
-      <ErrorNote error={body.error ?? workouts.error} />
+      <ErrorNote error={body.error ?? workouts.error ?? plans.error} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title={t('body.trackerTitle')} icon={HeartPulse}>
           <div className="-my-3 divide-y divide-line *:py-3">
@@ -88,18 +104,45 @@ function BodyContent({ me }: { me: Me }) {
                 </BodyLine>
               </BodyRow>
             </div>
+            {body.data && (
+              <div>
+                <LeftToday
+                  date={date}
+                  isToday={date === today}
+                  waterMl={day.waterMl}
+                  meals={me.enabledModules.includes('meals')}
+                />
+              </div>
+            )}
           </div>
         </Card>
-        {/* Kept free for the pet that is still to come. */}
-        <div
-          aria-hidden
-          className="hidden rounded-2xl border border-line bg-white shadow-xs lg:block"
-        />
+        {body.data && workouts.data && plans.data ? (
+          <BuddyCard
+            today={today}
+            body={day}
+            planned={plannedOn(plans.data, date)}
+            workedOut={ofDay.length > 0}
+            meals={me.enabledModules.includes('meals')}
+          />
+        ) : (
+          <div className="min-h-64 animate-pulse rounded-2xl bg-soft" />
+        )}
+      </div>
+      <div
+        className={`grid gap-5 lg:grid-cols-2 ${me.enabledModules.includes('meals') ? THREE : ''}`}
+      >
         {me.enabledModules.includes('meals') && <FoodToday date={date} />}
         <LastDays
           days={days}
+          chosen={date}
+          onPick={show}
           entries={byDate}
           workoutDates={new Set(workouts.data?.map((w) => w.date))}
+        />
+        <MeasurementsCard
+          heightCm={me.heightCm}
+          date={date}
+          readOnly={readOnly && date !== today}
         />
       </div>
     </div>
