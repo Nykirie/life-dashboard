@@ -3,13 +3,13 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/Card'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Field, Input } from '@/components/ui/Field'
 import type { Me } from '@/features/auth/api'
 import { useMe } from '@/features/auth/useMe'
 import { FillInLink } from '@/features/dashboard/FillInLink'
 import { monthStartOf, shiftDate } from '@/features/tasks/dates'
 import { useToday } from '@/lib/useToday'
 import { usePrefetch } from '@/lib/usePrefetch'
+import { DayPicker } from './DayPicker'
 import { MoodCalendar } from './MoodCalendar'
 import { MoodMonthChart } from './MoodMonthChart'
 import { MoodPicker } from './MoodPicker'
@@ -50,21 +50,10 @@ function MoodContent({ me }: { me: Me }) {
       >
         <Card title={t('mood.howWasIt')} icon={Smile} action={readOnly && <FillInLink />}>
           <div className="space-y-4">
-            <Field label={t('mood.day')} hint={readOnly ? undefined : t('mood.dayHint')}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="date"
-                  min="2000-01-01"
-                  max={today}
-                  value={date}
-                  onChange={(e) => {
-                    const day = e.target.value
-                    if (day >= '2000-01-01' && day <= today) pick(day)
-                  }}
-                />
-              )}
-            </Field>
+            <div>
+              <DayPicker today={today} date={date} weekStart={me.weekStart} onPick={pick} />
+              {!readOnly && <p className="mt-1.5 text-xs text-muted">{t('mood.dayHint')}</p>}
+            </div>
             {data && (
               <MoodPicker
                 key={date}

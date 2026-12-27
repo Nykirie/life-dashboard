@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { meApi } from '@/features/auth/api'
@@ -71,7 +71,7 @@ describe('MoodPage', () => {
     renderWithProviders(<MoodPage />)
 
     await userEvent.click(await screen.findByRole('button', { name: /: Great, Not rated/ }))
-    expect(screen.getByLabelText('Day')).toHaveValue(yesterday)
+    expect(screen.getByTitle('Choose a day')).toHaveTextContent('yesterday')
   })
 
   it('shows the year with its average and rates a past day', async () => {
@@ -83,7 +83,12 @@ describe('MoodPage', () => {
     const save = vi.spyOn(moodApi, 'save').mockResolvedValue(undefined)
     renderWithProviders(<MoodPage />)
 
-    fireEvent.change(await screen.findByLabelText('Day'), { target: { value: '2025-03-02' } })
+    await userEvent.click(await screen.findByTitle('Choose a day'))
+    const calendar = within(screen.getByRole('dialog', { name: 'Choose a day' }))
+    while (!calendar.queryByText('March 2025'))
+      await userEvent.click(calendar.getByRole('button', { name: 'Previous month' }))
+    await userEvent.click(calendar.getByRole('button', { name: '2 March 2025' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     expect(
       await screen.findByRole('img', { name: 'Mood: 2 rated days, average 4.5 of 5' }),
@@ -96,7 +101,10 @@ describe('MoodPage', () => {
     expect(save).toHaveBeenCalledWith('2025-03-02', { mood: 2, energy: null })
 
     await userEvent.click(screen.getByRole('button', { name: 'Previous month' }))
-    expect(screen.getByLabelText('Day')).toHaveValue('2025-02-28')
+    expect(screen.getByTitle('Choose a day')).toHaveTextContent('28 February 2025')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Previous day' }))
+    expect(screen.getByTitle('Choose a day')).toHaveTextContent('27 February 2025')
   })
 })
 

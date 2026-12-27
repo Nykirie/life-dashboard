@@ -607,7 +607,7 @@
     "today": "How is today?",
     "openYear": "Whole year",
     "howWasIt": "How was the day?",
-    "day": "Day",
+    "chooseDay": "Choose a day",
     "dayHint": "You can also go back and rate an earlier day.",
     "notRated": "Not rated",
     "average": "Average {{value}} of 5",
